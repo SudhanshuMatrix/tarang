@@ -246,25 +246,11 @@ export default function FootballLoader({ isLoading = true, onFinished = () => {}
         />
       </div>
 
-      {/* Interactive Sound & Arena Entry State */}
-      {isLoading ? (
-        <div className="mt-4 flex items-center justify-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-300 text-[11px] sm:text-xs font-outfit tracking-wider animate-pulse">
-          <span>🔊</span>
-          <span>Preparing sound & arena...</span>
-        </div>
-      ) : (
-        <div className="mt-5 sm:mt-6 flex flex-col items-center gap-2 animate-in fade-in duration-300">
-          <button
-            type="button"
-            onClick={handleInteraction}
-            className="group relative px-6 py-3 sm:px-8 sm:py-3.5 rounded-2xl bg-gradient-to-r from-orange-500 via-amber-400 to-yellow-300 text-black font-space font-black text-xs sm:text-sm tracking-wider uppercase shadow-[0_0_30px_rgba(255,140,0,0.85)] hover:shadow-[0_0_50px_rgba(255,160,0,1)] hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer flex items-center gap-2.5 animate-bounce"
-          >
-            <span className="text-base sm:text-lg animate-pulse">🔊</span>
-            <span>CLICK TO START YOUR JOURNEY</span>
-            <span className="text-sm sm:text-base group-hover:translate-x-1 transition-transform">➔</span>
-          </button>
-          <p className="font-outfit text-[11px] sm:text-xs text-amber-300/80 tracking-widest uppercase font-medium">
-            Tap anywhere to enter with sound
+      {/* Simple Text Prompt once loaded */}
+      {!isLoading && (
+        <div className="mt-4 sm:mt-5 animate-in fade-in duration-300 text-center">
+          <p className="font-space text-xs sm:text-sm uppercase tracking-[0.22em] text-amber-300 font-bold animate-pulse">
+            Click to start your journey
           </p>
         </div>
       )}
