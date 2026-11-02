@@ -260,8 +260,8 @@ export default function AdminPage({ onBackToHome = () => {} }) {
     (reg) => !reg.isTeamGame && reg.category?.toLowerCase() !== 'faculty' && reg.year?.toLowerCase() !== 'faculty' && !reg.department?.toLowerCase().includes('faculty')
   );
 
-  // Master Export to CSV (Includes every single, team, and faculty registration)
-  const handleExportCSV = () => {
+  // Master Export to Excel (.csv with UTF-8 BOM for Microsoft Excel)
+  const handleExportExcel = () => {
     if (filteredRegistrations.length === 0) {
       alert('No registrations available to export.');
       return;
@@ -285,6 +285,12 @@ export default function AdminPage({ onBackToHome = () => {} }) {
       'Full Squad Roster / Event Details'
     ];
 
+    const escapeField = (val) => {
+      if (val === null || val === undefined) return '""';
+      const str = String(val).replace(/"/g, '""');
+      return `"${str}"`;
+    };
+
     const rows = filteredRegistrations.map((r) => {
       const isFaculty = r.category?.toLowerCase() === 'faculty' || r.year?.toLowerCase() === 'faculty' || r.department?.toLowerCase().includes('faculty');
       const entryType = r.isTeamGame ? 'Team' : isFaculty ? 'Faculty' : 'Individual';
@@ -292,7 +298,7 @@ export default function AdminPage({ onBackToHome = () => {} }) {
       let detailsStr = '';
       if (r.isTeamGame && Array.isArray(r.compiledRoster) && r.compiledRoster.length > 0) {
         detailsStr = r.compiledRoster
-          .map((p, idx) => `${idx + 1}. ${p.name || ''} (${p.rollNo || 'N/A'}${p.branch ? ' - ' + p.branch : ''})`)
+          .map((p, idx) => `${idx + 1}. ${p.name || ''} (${p.rollNo || 'N/A'}${p.role ? ' - ' + p.role : ''}${p.branch ? ', ' + p.branch : ''})`)
           .join('; ');
       } else if (r.selectedSubEvents && r.selectedSubEvents.length > 0) {
         detailsStr = `Track & Field: ${r.selectedSubEvents.join(', ')}`;
@@ -301,46 +307,38 @@ export default function AdminPage({ onBackToHome = () => {} }) {
       }
 
       return [
-        r.regId,
-        `"${r.timestamp || ''}"`,
-        `"${entryType}"`,
-        `"${r.sportTitle || ''}"`,
-        `"${r.category || ''}"`,
-        `"${r.teamName || 'N/A'}"`,
-        `"${r.name || ''}"`,
-        `"${r.rollNo || ''}"`,
-        `"${r.department || ''}"`,
-        `"${r.year || ''}"`,
-        `"${r.phone || ''}"`,
-        `"${r.email || ''}"`,
-        `"${r.venue || ''}"`,
+        escapeField(r.regId),
+        escapeField(r.timestamp),
+        escapeField(entryType),
+        escapeField(r.sportTitle),
+        escapeField(r.category),
+        escapeField(r.teamName || 'N/A'),
+        escapeField(r.name),
+        escapeField(r.rollNo),
+        escapeField(r.department),
+        escapeField(r.year),
+        escapeField(r.phone),
+        escapeField(r.email),
+        escapeField(r.venue),
         r.isTeamGame && r.compiledRoster ? r.compiledRoster.length : 1,
-        `"${detailsStr.replace(/"/g, '""')}"`
-      ];
+        escapeField(detailsStr)
+      ].join(',');
     });
 
-    const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map((e) => e.join(','))].join('\n');
-    const encodedUri = encodeURI(csvContent);
+    const csvData = [headers.join(','), ...rows].join('\r\n');
+    // Prepend UTF-8 BOM (\uFEFF) so Microsoft Excel opens it cleanly with all characters and formatting
+    const blob = new Blob(['\uFEFF' + csvData], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
-    link.setAttribute('href', encodedUri);
-    link.setAttribute('download', `TARANG_4.0_Master_Registrations_${new Date().toISOString().split('T')[0]}.csv`);
+    link.href = url;
+    link.setAttribute('download', `TARANG_4.0_Official_Registrations_Excel_${new Date().toISOString().split('T')[0]}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   };
 
-  // Trigger Native PDF Print (Master Export: Everything - Singles, Teams, Faculty)
-  const handlePrintPDF = () => {
-    if (filteredRegistrations.length === 0) {
-      alert('No registrations available to export.');
-      return;
-    }
-    // Ensure pure white background and clean document rendering
-    document.documentElement.classList.remove('dark');
-    document.documentElement.style.backgroundColor = '#ffffff';
-    document.body.style.backgroundColor = '#ffffff';
-    window.print();
-  };
+  const handleExportCSV = handleExportExcel;
 
   // Calculate statistics
   const totalRegistrations = registrations.length;
@@ -478,15 +476,15 @@ export default function AdminPage({ onBackToHome = () => {} }) {
             </div>
           </div>
 
-          {/* Action CTAs: One Single Clean Export for Tables */}
+          {/* Action CTAs: Export to Excel */}
           <div className="flex items-center gap-2.5 flex-wrap">
             <button
-              onClick={handlePrintPDF}
-              className="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-space font-bold text-xs uppercase tracking-wider flex items-center gap-2 transition-colors cursor-pointer shadow-lg"
-              title="Export Tournament Tables (PDF)"
+              onClick={handleExportExcel}
+              className="px-4 py-2.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-black font-space font-bold text-xs uppercase tracking-wider flex items-center gap-2 transition-colors cursor-pointer shadow-lg shadow-emerald-500/20"
+              title="Export Master Registrations to Excel (.csv)"
             >
-              <Printer className="w-4 h-4" />
-              <span>EXPORT TABLES</span>
+              <Download className="w-4 h-4" />
+              <span>EXPORT EXCEL</span>
             </button>
 
             <button

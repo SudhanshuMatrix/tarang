@@ -23,8 +23,7 @@ The backend is a lightweight, zero-dependency Node.js HTTP server configured wit
 - **Live KPI Dashboard**: Total Entries, Total Athletes (including squad members), Team Entries, Individual Entries, and Push-Ups Challenge count.
 - **Filters & Search**: Filter by sport, category (Boys/Girls/Faculty), department, or search by athlete name, roll no, team name, email, or registration ID.
 - **Squad Roster Inspector**: Click "View Squad" on any team entry to view full squad rosters, roles, and roll numbers.
-- **Export as PDF**: Click **EXPORT AS PDF** to generate an official formatted letterhead document with sign-off blocks and save it as PDF directly via print.
-- **Export CSV**: Download an Excel-compatible spreadsheet of all registrations.
+- **Export as Excel**: Click **EXPORT EXCEL** to instantly download a complete spreadsheet of all team and individual tournament registrations formatted for Microsoft Excel.
 
 ---
 
