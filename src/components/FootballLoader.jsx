@@ -13,21 +13,44 @@ import { portalAudio } from '../utils/portalAudio';
 export default function FootballLoader({ isLoading = true, onFinished = () => {} }) {
   const [shouldRender, setShouldRender] = useState(true);
   const [fadeAlpha, setFadeAlpha] = useState(1);
+  const [isEntering, setIsEntering] = useState(false);
+  const [earlyClick, setEarlyClick] = useState(false);
 
-  const handleInteraction = () => {
+  const triggerEntry = () => {
+    if (isEntering) return;
+    setIsEntering(true);
+
+    // 1. Activate audio on this exact user gesture
     portalAudio.unlockAudio();
+    portalAudio.playOnLoopStart();
+
+    // 2. Smoothly fade out the loader overlay
+    setFadeAlpha(0);
+    setTimeout(() => {
+      setShouldRender(false);
+      onFinished();
+    }, 450);
   };
 
-  useEffect(() => {
-    if (!isLoading) {
-      setFadeAlpha(0);
-      const timer = setTimeout(() => {
-        setShouldRender(false);
-        onFinished();
-      }, 550);
-      return () => clearTimeout(timer);
+  const handleInteraction = (e) => {
+    if (e && e.stopPropagation) {
+      e.stopPropagation();
     }
-  }, [isLoading, onFinished]);
+    if (isLoading) {
+      // Unlock audio early and remember user wanted to start
+      portalAudio.unlockAudio();
+      setEarlyClick(true);
+    } else {
+      triggerEntry();
+    }
+  };
+
+  // If user clicked while still loading, proceed automatically as soon as loading completes
+  useEffect(() => {
+    if (!isLoading && earlyClick && !isEntering) {
+      triggerEntry();
+    }
+  }, [isLoading, earlyClick, isEntering]);
 
   if (!shouldRender) return null;
 
@@ -38,7 +61,7 @@ export default function FootballLoader({ isLoading = true, onFinished = () => {}
       className="fixed inset-0 z-[9999] bg-[#030305] flex flex-col items-center justify-center select-none transition-opacity duration-500 ease-out h-[100dvh] w-screen px-4 overflow-hidden cursor-pointer"
       style={{
         opacity: fadeAlpha,
-        pointerEvents: isLoading ? 'auto' : 'none'
+        pointerEvents: shouldRender ? 'auto' : 'none'
       }}
     >
       <style>{`
@@ -196,27 +219,55 @@ export default function FootballLoader({ isLoading = true, onFinished = () => {}
         <h1 className="font-space font-black text-xl sm:text-2xl md:text-3xl tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-orange-400 via-amber-300 to-yellow-400">
           TARANG 4.0
         </h1>
-        <div className="flex items-center justify-center gap-2">
-          <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-amber-400 animate-ping" />
-          <p className="font-outfit text-[11px] sm:text-xs md:text-sm uppercase tracking-[0.22em] text-neutral-300 font-semibold">
-            IGNITING SPORTS ARENA...
-          </p>
-        </div>
+        {isLoading ? (
+          <div className="flex items-center justify-center gap-2">
+            <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-amber-400 animate-ping" />
+            <p className="font-outfit text-[11px] sm:text-xs md:text-sm uppercase tracking-[0.22em] text-neutral-300 font-semibold">
+              IGNITING SPORTS ARENA...
+            </p>
+          </div>
+        ) : (
+          <div className="flex items-center justify-center gap-2">
+            <span className="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_10px_#34d399]" />
+            <p className="font-outfit text-[11px] sm:text-xs md:text-sm uppercase tracking-[0.22em] text-emerald-400 font-bold">
+              SPORTS ARENA READY
+            </p>
+          </div>
+        )}
       </div>
 
       {/* Responsive Sleek Progress Indicator */}
       <div className="w-36 sm:w-48 h-1 bg-white/10 rounded-full mt-3 sm:mt-4 overflow-hidden">
         <div
-          className="h-full bg-gradient-to-r from-orange-500 via-amber-400 to-yellow-300 rounded-full animate-[pulse_0.8s_ease-in-out_infinite]"
+          className={`h-full bg-gradient-to-r from-orange-500 via-amber-400 to-yellow-300 rounded-full ${
+            isLoading ? 'animate-[pulse_0.8s_ease-in-out_infinite]' : 'shadow-[0_0_12px_rgba(255,180,0,0.9)]'
+          }`}
           style={{ width: '100%' }}
         />
       </div>
 
-      {/* Interactive Sound & Arena Entry Cue */}
-      <div className="mt-4 flex items-center justify-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-300 text-[11px] sm:text-xs font-outfit tracking-wider animate-pulse">
-        <span>🔊</span>
-        <span>Tap anywhere for sound</span>
-      </div>
+      {/* Interactive Sound & Arena Entry State */}
+      {isLoading ? (
+        <div className="mt-4 flex items-center justify-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-300 text-[11px] sm:text-xs font-outfit tracking-wider animate-pulse">
+          <span>🔊</span>
+          <span>Preparing sound & arena...</span>
+        </div>
+      ) : (
+        <div className="mt-5 sm:mt-6 flex flex-col items-center gap-2 animate-in fade-in duration-300">
+          <button
+            type="button"
+            onClick={handleInteraction}
+            className="group relative px-6 py-3 sm:px-8 sm:py-3.5 rounded-2xl bg-gradient-to-r from-orange-500 via-amber-400 to-yellow-300 text-black font-space font-black text-xs sm:text-sm tracking-wider uppercase shadow-[0_0_30px_rgba(255,140,0,0.85)] hover:shadow-[0_0_50px_rgba(255,160,0,1)] hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer flex items-center gap-2.5 animate-bounce"
+          >
+            <span className="text-base sm:text-lg animate-pulse">🔊</span>
+            <span>CLICK TO START YOUR JOURNEY</span>
+            <span className="text-sm sm:text-base group-hover:translate-x-1 transition-transform">➔</span>
+          </button>
+          <p className="font-outfit text-[11px] sm:text-xs text-amber-300/80 tracking-widest uppercase font-medium">
+            Tap anywhere to enter with sound
+          </p>
+        </div>
+      )}
     </div>
   );
 }
