@@ -1,0 +1,226 @@
+{
+  "principal": {
+    "name": "Dr. Ashish Kumar Srivastava",
+    "role": "Chief Patron & Principal",
+    "institution": "Government Engineering College, Vaishali",
+    "quote": "Sports and athletic agility are the forge where resilience, discipline, and brotherhood are minted. TARANG 4.0 is not merely an athletic contest; it is the heartbeat of our campus culture, uniting students and faculty in the pursuit of physical mastery, fair play, and everlasting camaraderie.",
+    "avatar": "/faculty/Principal sir.jpeg"
+  },
+  "facultyCoordinators": [
+    {
+      "id": "fac-1",
+      "name": "Prof. Nishant Kumar",
+      "role": "Sports In-Charge",
+      "department": "Faculty Sports Council, GEC Vaishali",
+      "email": "nishant.sports@gecvaishali.ac.in",
+      "avatar": "/faculty/Nishant sir Sports incharge.jpeg"
+    },
+    {
+      "id": "fac-2",
+      "name": "Prof. Sumit Lal",
+      "role": "Joint Sports In-Charge",
+      "department": "Faculty Sports Council, GEC Vaishali",
+      "email": "sumit.lal@gecvaishali.ac.in",
+      "avatar": "/faculty/Sumit lal sir Joint sports incharge.jpeg"
+    }
+  ],
+  "secretaries": [
+    {
+      "id": "sec-1",
+      "name": "Ravin Singh",
+      "role": "Sports Secretary",
+      "branch": "Student Sports Council",
+      "contact": "+91 98765 43210",
+      "avatar": "/team/Ravin singh Sports secretary.jpeg",
+      "showOnHome": true
+    },
+    {
+      "id": "sec-2",
+      "name": "Aman Kumar Suman",
+      "role": "Joint Sports Secretary",
+      "branch": "Student Sports Council",
+      "contact": "+91 98765 43211",
+      "avatar": "/team/Aman Kumar Suman Joint sports secretary.jpeg",
+      "showOnHome": true
+    },
+    {
+      "id": "sec-3",
+      "name": "Sports Secretary (Girls)",
+      "role": "Female Sports Secretary",
+      "branch": "Student Sports Council",
+      "contact": "+91 98765 43212",
+      "avatar": "/team/Female sports secretary.jpeg",
+      "showOnHome": true
+    }
+  ],
+  "websiteManagement": [
+    {
+      "id": "web-1",
+      "name": "Shudhanshu Kumar",
+      "role": "Website Management",
+      "branch": "Computer Science & Engineering",
+      "contact": "github.com/SudhanshuMatrix",
+      "avatar": "/team/Shudhanshu Kumar Website Management.png",
+      "showOnHome": false
+    }
+  ],
+  "mentors": [
+    {
+      "id": "men-1",
+      "name": "Piyush Kumar",
+      "role": "Cricket Mentor",
+      "game": "Cricket",
+      "branch": "Discipline Mentor",
+      "avatar": "/team/Piyush Kumar Cricket.jpeg"
+    },
+    {
+      "id": "men-2",
+      "name": "Manshu Kumar",
+      "role": "Badminton Mentor (Boys)",
+      "game": "Badminton",
+      "branch": "Discipline Mentor",
+      "avatar": "/team/Manshu kumar Badminton mentor (boys).jpeg"
+    },
+    {
+      "id": "men-3",
+      "name": "Harshita Raj",
+      "role": "Badminton Mentor (Girls)",
+      "game": "Badminton",
+      "branch": "Discipline Mentor",
+      "avatar": "/team/Harshita Raj Game - badminton.jpeg"
+    },
+    {
+      "id": "men-4",
+      "name": "Shashank Kumar Shandilya",
+      "role": "Volleyball Mentor",
+      "game": "Volleyball",
+      "branch": "Discipline Mentor",
+      "avatar": "/team/Shashank Kumar shandilya volleyball.jpeg"
+    },
+    {
+      "id": "men-5",
+      "name": "Muskan Kumari",
+      "role": "Volleyball Mentor (Girls)",
+      "game": "Volleyball",
+      "branch": "Discipline Mentor",
+      "avatar": "/team/Name-Muskan Kumari Game- volleyball.jpeg"
+    },
+    {
+      "id": "men-6",
+      "name": "Pritam Kumar",
+      "role": "Basketball Mentor",
+      "game": "Basketball",
+      "branch": "Discipline Mentor",
+      "avatar": "/team/Pritam kumar Basketball.jpeg"
+    },
+    {
+      "id": "men-7",
+      "name": "Shobha",
+      "role": "Basketball Mentor (Girls)",
+      "game": "Basketball",
+      "branch": "Discipline Mentor",
+      "avatar": "/team/Shobha Basketball mentor (girls).jpeg"
+    },
+    {
+      "id": "men-8",
+      "name": "Sudhanshu Ranjan",
+      "role": "Athletics Mentor",
+      "game": "Athletics",
+      "branch": "Discipline Mentor",
+      "avatar": "/team/Name Sudhanshu Ranjan Game Athletics.jpeg"
+    },
+    {
+      "id": "men-9",
+      "name": "Veer",
+      "role": "Joint Athletics Mentor (Boys)",
+      "game": "Athletics",
+      "branch": "Discipline Mentor",
+      "avatar": "/team/Veer Joint Athletic mentor (boy).jpeg"
+    },
+    {
+      "id": "men-10",
+      "name": "Alok",
+      "role": "Chess Mentor",
+      "game": "Chess",
+      "branch": "Discipline Mentor",
+      "avatar": "/team/Alok Chess.jpeg"
+    },
+    {
+      "id": "men-11",
+      "name": "Arushi Kumari",
+      "role": "Chess Mentor (Girls)",
+      "game": "Chess",
+      "branch": "Discipline Mentor",
+      "avatar": "/team/Name - Arushi kumari Game - Chess.jpeg"
+    },
+    {
+      "id": "men-12",
+      "name": "Aryan Raj",
+      "role": "Table Tennis Mentor",
+      "game": "Table Tennis",
+      "branch": "Discipline Mentor",
+      "avatar": "/team/Aryan Raj Table Tennis.jpeg"
+    },
+    {
+      "id": "men-13",
+      "name": "Sneha Roy",
+      "role": "Table Tennis Mentor (Girls)",
+      "game": "Table Tennis",
+      "branch": "Discipline Mentor",
+      "avatar": "/team/Sneha Roy Table Tennis.jpeg"
+    },
+    {
+      "id": "men-14",
+      "name": "Ashish Kumar",
+      "role": "Carrom Mentor",
+      "game": "Carrom",
+      "branch": "Discipline Mentor",
+      "avatar": "/team/Ashish Kumar carrom.jpeg"
+    },
+    {
+      "id": "men-15",
+      "name": "Simran Kumari",
+      "role": "Carrom Mentor (Girls)",
+      "game": "Carrom",
+      "branch": "Discipline Mentor",
+      "avatar": "/team/Simran kumari carrom mentor  (Girls).jpeg"
+    },
+    {
+      "id": "men-16",
+      "name": "Shruti Shreya",
+      "role": "Kabaddi Mentor",
+      "game": "Kabaddi",
+      "branch": "Discipline Mentor",
+      "avatar": "/team/Shruti shreya Game kabaddi.jpeg"
+    }
+  ],
+  "studentCoordinators": [
+    {
+      "id": "sec-1",
+      "name": "Ravin Singh",
+      "role": "Sports Secretary",
+      "branch": "Student Sports Council",
+      "contact": "+91 98765 43210",
+      "avatar": "/team/Ravin singh Sports secretary.jpeg",
+      "showOnHome": true
+    },
+    {
+      "id": "sec-2",
+      "name": "Aman Kumar Suman",
+      "role": "Joint Sports Secretary",
+      "branch": "Student Sports Council",
+      "contact": "+91 98765 43211",
+      "avatar": "/team/Aman Kumar Suman Joint sports secretary.jpeg",
+      "showOnHome": true
+    },
+    {
+      "id": "sec-3",
+      "name": "Sports Secretary (Girls)",
+      "role": "Female Sports Secretary",
+      "branch": "Student Sports Council",
+      "contact": "+91 98765 43212",
+      "avatar": "/team/Female sports secretary.jpeg",
+      "showOnHome": true
+    }
+  ]
+}

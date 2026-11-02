@@ -1,0 +1,279 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: #030305;
+  color: #ffffff;
+  font-family: 'Outfit', sans-serif;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Custom glowing effects */
+.glow-text-orange {
+  text-shadow: 0 0 15px rgba(255, 140, 0, 0.7), 0 0 30px rgba(255, 90, 0, 0.4);
+}
+
+.glow-box-orange {
+  box-shadow: 0 0 25px rgba(255, 140, 0, 0.5), 0 0 50px rgba(255, 80, 0, 0.25);
+}
+
+.glow-button {
+  background: linear-gradient(135deg, #FFA726 0%, #FF7A00 50%, #F57C00 100%);
+  box-shadow: 0 0 24px rgba(255, 138, 0, 0.6), 0 0 50px rgba(255, 110, 0, 0.35);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.glow-button:hover {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 0 35px rgba(255, 160, 0, 0.85), 0 0 65px rgba(255, 110, 0, 0.5);
+}
+
+/* Glass backdrop for info cards */
+.glass-panel {
+  background: rgba(10, 10, 12, 0.45);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Dr Strange canvas container */
+.portal-canvas-wrapper {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #08080a;
+}
+::-webkit-scrollbar-thumb {
+  background: #ff7a00;
+  border-radius: 3px;
+}
+
+/* Continuous text marquee */
+@keyframes marquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  display: inline-flex;
+  width: max-content;
+  animation: marquee 28s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+/* Print optimization for Full-Page Athlete Pass & Admin Table Export */
+@media print {
+  :root,
+  html,
+  html.dark,
+  body,
+  #root {
+    color-scheme: light !important;
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    color: #000000 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    color-adjust: exact !important;
+    text-shadow: none !important;
+    box-shadow: none !important;
+  }
+
+  @page {
+    margin: 8mm;
+    size: A4 portrait;
+  }
+
+  body {
+    margin: 0 !important;
+    padding: 0 !important;
+    min-height: auto !important;
+    height: auto !important;
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+  }
+
+  /* Reset all containers to pure white with zero background image or black gradient */
+  div,
+  section,
+  main,
+  article,
+  aside {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    background-image: none !important;
+    color: #000000 !important;
+  }
+
+  /* Reset modal backdrop overlays in print */
+  .fixed,
+  .fixed.inset-0 {
+    position: static !important;
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  /* Hide all website UI, navigation, headers, footers, and dashboards */
+  header,
+  footer,
+  nav,
+  main,
+  .print\:hidden {
+    display: none !important;
+  }
+
+  /* ─────────────────────────────────────────────────────────────
+     1. FULL PAGE EVENT ENTRY PASS (Clean White Background & Amber Borders)
+  ───────────────────────────────────────────────────────────── */
+  #athlete-pass-card {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-height: 275mm !important;
+    height: auto !important;
+    margin: 0 auto !important;
+    padding: 8mm 10mm !important;
+    border: 3px solid #d97706 !important;
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    color: #000000 !important;
+    border-radius: 10px !important;
+    box-sizing: border-box !important;
+    page-break-inside: avoid !important;
+    page-break-after: avoid !important;
+    break-inside: avoid !important;
+    break-after: avoid !important;
+    position: relative !important;
+    overflow: hidden !important;
+  }
+
+  #athlete-pass-card * {
+    color: #000000 !important;
+    text-shadow: none !important;
+  }
+
+  #athlete-pass-card .pass-gradient-accent {
+    background: linear-gradient(to right, #ea580c, #f59e0b, #eab308) !important;
+    height: 6px !important;
+    display: block !important;
+  }
+
+  #athlete-pass-card .pass-box {
+    background: #f8fafc !important;
+    background-color: #f8fafc !important;
+    border: 1px solid #cbd5e1 !important;
+    color: #000000 !important;
+  }
+
+  #athlete-pass-card .pass-box-amber {
+    background: #fffbeb !important;
+    background-color: #fffbeb !important;
+    border: 1.5px solid #f59e0b !important;
+    color: #000000 !important;
+  }
+
+  /* ─────────────────────────────────────────────────────────────
+     2. ADMIN ROSTER TABLES (100% White Background, Crisp Black Borders)
+  ───────────────────────────────────────────────────────────── */
+  #print-roster-document {
+    display: block !important;
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    color: #000000 !important;
+    width: 100% !important;
+    min-height: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+  }
+
+  #print-roster-document,
+  #print-roster-document div,
+  #print-roster-document table {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  #print-roster-document * {
+    color: #000000 !important;
+  }
+
+  #print-roster-document table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    page-break-inside: auto !important;
+  }
+
+  #print-roster-document tr {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+
+  #print-roster-document th,
+  #print-roster-document td {
+    border: 1px solid #000000 !important;
+    color: #000000 !important;
+  }
+
+  #print-roster-document thead tr {
+    background-color: #f0f0f0 !important;
+  }
+
+  #print-roster-document .bg-neutral-200 {
+    background-color: #e5e5e5 !important;
+  }
+
+  #print-roster-document .bg-neutral-100 {
+    background-color: #f5f5f5 !important;
+  }
+
+  #print-roster-document .bg-amber-100 {
+    background-color: #fef3c7 !important;
+  }
+
+  #print-roster-document .bg-blue-100 {
+    background-color: #dbeafe !important;
+  }
+}

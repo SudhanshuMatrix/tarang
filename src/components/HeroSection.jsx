@@ -1,0 +1,99 @@
+import React, { useEffect } from 'react';
+import InfoBar from './InfoBar';
+import DrStrangePortal from './DrStrangePortal';
+import { portalAudio } from '../utils/portalAudio';
+
+export default function HeroSection({ onOpenModal = () => {} }) {
+  // Play audio INSTANTLY as soon as the loop starts drawing (zero lag)
+  const handlePortalStart = () => {
+    portalAudio.playOnLoopStart(4.2);
+  };
+
+  // Browser Autoplay Fallback:
+  // If the browser suspends AudioContext until user interaction,
+  // the first click/keypress resumes it immediately with zero lag.
+  useEffect(() => {
+    const handleFirstGesture = () => {
+      portalAudio.resumeIfPending();
+      window.removeEventListener('pointerdown', handleFirstGesture);
+      window.removeEventListener('keydown', handleFirstGesture);
+    };
+
+    window.addEventListener('pointerdown', handleFirstGesture, { once: true });
+    window.addEventListener('keydown', handleFirstGesture, { once: true });
+
+    return () => {
+      window.removeEventListener('pointerdown', handleFirstGesture);
+      window.removeEventListener('keydown', handleFirstGesture);
+      portalAudio.stop();
+    };
+  }, []);
+
+  return (
+    <div
+      id="home"
+      className="relative min-h-screen w-full bg-[#030305] text-white flex flex-col justify-between overflow-hidden select-none pt-24 sm:pt-28"
+    >
+      {/* 1. Main Background: Epic Sports Dusk Sunset & Stadium Silhouettes */}
+      <div
+        className="absolute inset-0 bg-cover bg-center md:bg-[center_top_20%] bg-no-repeat z-0 transform scale-[1.01]"
+        style={{
+          backgroundImage: "url('/hero-bg.jpg')",
+        }}
+      />
+
+      {/* 2. Atmospheric Lighting & Depth Gradients */}
+      {/* Top subtle vignette for crisp navbar contrast */}
+      <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-[#030305]/90 via-[#030305]/40 to-transparent z-10 pointer-events-none" />
+
+      {/* Center atmospheric radial warmth bloom */}
+      <div
+        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] rounded-full pointer-events-none z-10"
+        style={{
+          background: 'radial-gradient(circle, rgba(255, 110, 0, 0.18) 0%, rgba(255, 70, 0, 0.05) 50%, transparent 72%)',
+        }}
+      />
+
+      {/* Bottom vignette for bottom info bar contrast */}
+      <div className="absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-[#030305]/95 via-[#030305]/70 to-transparent z-10 pointer-events-none" />
+
+      {/* 3. Center Hero Stage: Doctor Strange Portal + TARANG 4.0 Logo + Centered Typography */}
+      <main className="relative z-20 flex-1 flex flex-col items-center justify-center px-4 sm:px-6 my-auto -mt-2 sm:-mt-4">
+        {/* Unified Logo & Portal Container with locked 16:9 aspect ratio */}
+        <div className="relative w-full max-w-[720px] sm:max-w-[780px] md:max-w-[850px] aspect-[1024/576] flex items-center justify-center">
+          {/* Doctor Strange Eldritch Portal Layer */}
+          <DrStrangePortal onStart={handlePortalStart} />
+
+          {/* TARANG 4.0 Logo Image */}
+          <img
+            src="/tarang-logo-transparent.png"
+            alt="TARANG 4.0"
+            className="absolute inset-0 w-full h-full object-contain pointer-events-none z-20 drop-shadow-[0_15px_35px_rgba(0,0,0,0.85)] filter contrast-125"
+            style={{
+              filter: 'drop-shadow(0 0 25px rgba(255, 110, 0, 0.35)) drop-shadow(0 15px 30px rgba(0, 0, 0, 0.9))',
+            }}
+          />
+        </div>
+
+        {/* Hero Tagline & Centered Typography */}
+        <div className="relative z-20 text-center -mt-6 sm:-mt-8 md:-mt-10 space-y-1.5 sm:space-y-2">
+          {/* Tagline Header with Orange Dash */}
+          <div className="inline-flex items-center justify-center gap-2.5 sm:gap-3">
+            <span className="w-5 sm:w-7 h-[2.5px] bg-gradient-to-r from-orange-500 to-amber-400 rounded-full shadow-[0_0_10px_rgba(255,140,0,0.9)]" />
+            <h2 className="font-space font-extrabold text-[13px] sm:text-[15px] md:text-[17px] tracking-[0.24em] text-neutral-100 uppercase drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
+              MORE THAN JUST A GAME
+            </h2>
+          </div>
+
+          {/* Secondary Subtitle */}
+          <p className="font-outfit font-normal text-xs sm:text-sm md:text-[15px] tracking-[0.16em] text-neutral-300 drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]">
+            Sports. Spirit. Together.
+          </p>
+        </div>
+      </main>
+
+      {/* 4. Bottom Info Bar: All 3 Items strictly in ONE ROW + Right-Aligned GET READY Button */}
+      <InfoBar onGetReadyClick={() => onOpenModal('REGISTER')} />
+    </div>
+  );
+}

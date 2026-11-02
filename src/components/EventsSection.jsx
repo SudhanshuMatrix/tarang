@@ -1,0 +1,371 @@
+import React, { useState, useEffect } from 'react';
+import {
+  Trophy,
+  Flame,
+  Zap,
+  Target,
+  Shield,
+  Crown,
+  Crosshair,
+  Gauge,
+  Activity,
+  Dumbbell,
+  Users,
+  Search,
+  Filter,
+  ArrowRight,
+  Sparkles,
+  ChevronDown,
+} from 'lucide-react';
+import defaultEvents from '../data/events.json';
+
+// Icon mapping
+const iconMap = {
+  Trophy: Trophy,
+  Flame: Flame,
+  Zap: Zap,
+  Target: Target,
+  Shield: Shield,
+  Crown: Crown,
+  Crosshair: Crosshair,
+  Gauge: Gauge,
+  Activity: Activity,
+  Dumbbell: Dumbbell,
+  Users: Users,
+};
+
+// Custom icons provided in public/events/
+const defaultEventIcons = {
+  cricket: '/events/cricket-game-svgrepo-com.svg',
+  volleyball: '/events/volleyball-svgrepo-com.svg',
+  badminton: '/events/badminton-svgrepo-com.svg',
+  'table-tennis': '/events/table-tennis-racket-and-ball-svgrepo-com.svg',
+  kabaddi: '/events/kabaddi.png',
+  chess: '/events/chess-chess-piece-svgrepo-com.svg',
+  carrom: '/events/carrom.png',
+  athletics: '/events/athletics-svgrepo-com.svg',
+  basketball: '/events/basketball-svgrepo-com.svg',
+  weightlifting: '/events/biceps.png',
+  'tug-of-war': '/events/struggle.png',
+  'push-ups': '/events/push-up.png',
+  'push-up': '/events/push-up.png',
+};
+
+export default function EventsSection({ onSelectEventForRegister = () => {} }) {
+  const [eventsList, setEventsList] = useState(defaultEvents);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState('ALL');
+  const [selectedEligibility, setSelectedEligibility] = useState('ALL');
+
+  // Attempt to fetch fresh data from public/data/events.json if available
+  useEffect(() => {
+    fetch('/data/events.json')
+      .then((res) => {
+        if (res.ok) return res.json();
+        throw new Error('Not found');
+      })
+      .then((data) => {
+        if (Array.isArray(data) && data.length > 0) {
+          setEventsList(data);
+        }
+      })
+      .catch(() => {
+        // Fallback to imported defaultEvents
+      });
+  }, []);
+
+  const categories = [
+    'ALL',
+    'Team Sport',
+    'Racquet Sports',
+    'Track & Field',
+    'Mind Sports',
+    'Board & Precision',
+    'Strength & Power',
+  ];
+
+  const eligibilityFilters = ['ALL', 'Boys', 'Girls', 'Faculty'];
+
+  // Filter events
+  const filteredEvents = eventsList.filter((event) => {
+    const matchesSearch =
+      event.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      event.tagline.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      event.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (event.subEvents &&
+        event.subEvents.some((sub) => sub.toLowerCase().includes(searchQuery.toLowerCase())));
+
+    const matchesCategory =
+      selectedCategory === 'ALL' ||
+      event.category.toLowerCase() === selectedCategory.toLowerCase();
+
+    const matchesEligibility =
+      selectedEligibility === 'ALL' ||
+      event.eligibility.some((e) =>
+        e.toLowerCase().includes(selectedEligibility.toLowerCase())
+      );
+
+    return matchesSearch && matchesCategory && matchesEligibility;
+  });
+
+  return (
+    <section id="events" className="relative z-20 py-20 md:py-28 px-4 sm:px-6 md:px-12 lg:px-16 overflow-hidden">
+      
+      {/* Ambient background glows */}
+      <div className="absolute top-1/4 right-0 w-96 h-96 bg-orange-500/10 rounded-full blur-[120px] pointer-events-none" />
+      <div className="absolute bottom-1/4 left-0 w-96 h-96 bg-amber-500/10 rounded-full blur-[120px] pointer-events-none" />
+
+      <div className="max-w-7xl mx-auto relative z-10">
+        
+        {/* Section Header */}
+        <div className="text-center max-w-3xl mx-auto space-y-4 mb-12">
+          <h2 className="font-space font-extrabold text-3xl sm:text-4xl md:text-5xl text-white tracking-tight uppercase leading-tight">
+            OFFICIAL <span className="bg-gradient-to-r from-amber-400 via-orange-400 to-yellow-400 bg-clip-text text-transparent">CHAMPIONSHIP DISCIPLINES</span>
+          </h2>
+
+          <p className="font-outfit text-neutral-300 text-sm sm:text-base md:text-lg leading-relaxed">
+            From thunderous cricket boundaries to tactical chess moves and explosive track sprints — explore all 12 disciplines slated for TARANG 4.0.
+          </p>
+        </div>
+
+        {/* ── Search & Filter Controls ── */}
+        <div className="space-y-4 mb-10">
+          
+          <div className="flex flex-col md:flex-row items-center justify-between gap-4">
+            {/* Search Input */}
+            <div className="relative w-full md:w-96">
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400" />
+              <input
+                type="text"
+                placeholder="Search games, sprints, rules..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full pl-11 pr-4 py-3 rounded-2xl bg-black/60 border border-white/10 focus:border-amber-500/60 focus:outline-none text-white text-sm placeholder-neutral-500 font-outfit transition-colors shadow-inner"
+              />
+              {searchQuery && (
+                <button
+                  onClick={() => setSearchQuery('')}
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-xs text-neutral-400 hover:text-white"
+                >
+                  Clear
+                </button>
+              )}
+            </div>
+
+            {/* Desktop Eligibility Pills (Boys / Girls / Faculty) */}
+            <div className="hidden md:flex items-center gap-1.5 sm:gap-2 flex-wrap">
+              <span className="text-xs text-neutral-400 font-space tracking-wider uppercase mr-1">
+                Category:
+              </span>
+              {eligibilityFilters.map((elig) => (
+                <button
+                  key={elig}
+                  onClick={() => setSelectedEligibility(elig)}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-space font-semibold tracking-wide transition-all ${
+                    selectedEligibility === elig
+                      ? 'bg-amber-500 text-black shadow-[0_0_15px_rgba(255,165,0,0.4)]'
+                      : 'bg-white/5 text-neutral-300 hover:bg-white/10 hover:text-white border border-white/10'
+                  }`}
+                >
+                  {elig}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* ── MOBILE VERSION: ELEGANT FILTER DROPDOWNS (< md) ── */}
+          <div className="grid grid-cols-2 gap-2.5 md:hidden pt-1">
+            {/* 1. Discipline Category Dropdown */}
+            <div className="space-y-1">
+              <span className="text-[10px] text-neutral-400 font-space uppercase tracking-wider block">
+                Discipline:
+              </span>
+              <div className="relative">
+                <select
+                  value={selectedCategory}
+                  onChange={(e) => setSelectedCategory(e.target.value)}
+                  className="w-full appearance-none pl-3 pr-8 py-2.5 rounded-xl bg-black/80 border border-amber-500/40 text-amber-300 font-space text-xs font-semibold focus:border-amber-400 focus:outline-none cursor-pointer shadow-sm truncate"
+                >
+                  {categories.map((cat) => (
+                    <option key={cat} value={cat} className="bg-neutral-900 text-white">
+                      {cat === 'ALL' ? 'All Disciplines' : cat}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown className="w-4 h-4 text-amber-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              </div>
+            </div>
+
+            {/* 2. Open To / Eligibility Dropdown */}
+            <div className="space-y-1">
+              <span className="text-[10px] text-neutral-400 font-space uppercase tracking-wider block">
+                Open To:
+              </span>
+              <div className="relative">
+                <select
+                  value={selectedEligibility}
+                  onChange={(e) => setSelectedEligibility(e.target.value)}
+                  className="w-full appearance-none pl-3 pr-8 py-2.5 rounded-xl bg-black/80 border border-amber-500/40 text-amber-300 font-space text-xs font-semibold focus:border-amber-400 focus:outline-none cursor-pointer shadow-sm truncate"
+                >
+                  {eligibilityFilters.map((elig) => (
+                    <option key={elig} value={elig} className="bg-neutral-900 text-white">
+                      {elig === 'ALL' ? 'All Categories' : elig}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown className="w-4 h-4 text-amber-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              </div>
+            </div>
+          </div>
+
+          {/* Desktop Category Tabs (>= md) */}
+          <div className="hidden md:flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none font-space text-xs">
+            {categories.map((cat) => (
+              <button
+                key={cat}
+                onClick={() => setSelectedCategory(cat)}
+                className={`px-4 py-2 rounded-xl whitespace-nowrap transition-all duration-200 uppercase tracking-wider font-semibold ${
+                  selectedCategory === cat
+                    ? 'border border-orange-500/60 bg-gradient-to-r from-orange-500/20 to-amber-500/20 text-amber-300 shadow-[0_0_15px_rgba(255,120,0,0.2)]'
+                    : 'border border-white/10 bg-black/30 text-neutral-400 hover:text-white hover:border-white/25'
+                }`}
+              >
+                {cat === 'ALL' ? 'All Disciplines' : cat}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* ── Events Cards Grid ── */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
+          {filteredEvents.map((event) => {
+            const FallbackIcon = iconMap[event.icon] || Trophy;
+            const customIconSrc = event.iconUrl || defaultEventIcons[event.id];
+
+            return (
+              <div
+                key={event.id}
+                className="group relative flex flex-col justify-between rounded-3xl bg-black/50 border border-white/10 hover:border-amber-500/40 backdrop-blur-md overflow-hidden transition-all duration-300 h-full"
+              >
+                {/* Top Glowing Header Strip */}
+                <div className={`h-1.5 w-full bg-gradient-to-r ${event.color || 'from-amber-500 to-orange-500'}`} />
+
+                <div className="p-6 sm:p-7 space-y-5 flex-1 flex flex-col">
+                  
+                  {/* Top Bar: Dedicated Custom Icon from public/events/ + Category Badge */}
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-500/20 via-black/50 to-orange-500/10 border border-orange-500/35 p-2.5 flex items-center justify-center group-hover:scale-110 transition-transform shadow-[0_0_20px_rgba(255,140,0,0.25)] shrink-0 bg-black/40 backdrop-blur-sm overflow-hidden">
+                      {customIconSrc ? (
+                        <img
+                          src={customIconSrc}
+                          alt={event.title}
+                          className="w-full h-full object-contain filter drop-shadow-[0_2px_8px_rgba(255,165,0,0.45)]"
+                          onError={(e) => {
+                            e.target.style.display = 'none';
+                          }}
+                        />
+                      ) : (
+                        <FallbackIcon className="w-6 h-6 text-amber-400" />
+                      )}
+                    </div>
+
+                    <div className="flex flex-col items-end gap-1.5">
+                      <span className="text-[11px] font-space font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg border border-white/10 bg-white/5 text-neutral-300">
+                        {event.category}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Title & Tagline */}
+                  <div className="space-y-1">
+                    <h3 className="font-space font-extrabold text-2xl text-white group-hover:text-amber-300 transition-colors uppercase tracking-tight min-h-[32px] flex items-center">
+                      {event.title}
+                    </h3>
+                    <p className="font-outfit text-xs text-amber-400/90 font-medium">
+                      {event.tagline}
+                    </p>
+                  </div>
+
+                  {/* Eligibility Badges */}
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <span className="text-[11px] text-neutral-400 font-space uppercase">Open To:</span>
+                    {event.eligibility.map((group) => (
+                      <span
+                        key={group}
+                        className="px-2.5 py-0.5 rounded-md border border-amber-500/30 bg-amber-950/30 text-amber-300 text-[11px] font-space font-semibold tracking-wide"
+                      >
+                        {group}
+                      </span>
+                    ))}
+                  </div>
+
+                  {/* Description */}
+                  <p className="font-outfit text-xs sm:text-sm text-neutral-400 leading-relaxed flex-1">
+                    {event.description}
+                  </p>
+
+                  {/* Sub-events for Athletics */}
+                  {event.subEvents && (
+                    <div className="space-y-2 pt-2 border-t border-white/10">
+                      <span className="text-xs font-space font-bold text-amber-300 uppercase tracking-wider block">
+                        Included Track &amp; Field Events:
+                      </span>
+                      <div className="flex flex-wrap gap-1.5">
+                        {event.subEvents.map((sub) => (
+                          <span
+                            key={sub}
+                            className="px-2.5 py-1 rounded-lg bg-orange-500/10 border border-orange-500/25 text-orange-200 text-[11px] font-space"
+                          >
+                            {sub}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                </div>
+
+                {/* Card Footer Action */}
+                <div className="p-4 sm:p-6 bg-black/40 border-t border-white/10 flex items-center justify-between mt-auto">
+                  <span className="text-[11px] text-neutral-400 font-space tracking-wider uppercase">
+                    Registration Open
+                  </span>
+                  <button
+                    onClick={() => onSelectEventForRegister(event.title)}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-space font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer active:scale-95"
+                  >
+                    <span>Register</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Empty State */}
+        {filteredEvents.length === 0 && (
+          <div className="text-center py-16 px-4 rounded-3xl bg-black/40 border border-white/10 max-w-lg mx-auto">
+            <Filter className="w-10 h-10 text-neutral-500 mx-auto mb-3" />
+            <h3 className="font-space font-bold text-lg text-white">No matching events found</h3>
+            <p className="font-outfit text-xs text-neutral-400 mt-1">
+              Try adjusting your search query or reset the category filters.
+            </p>
+            <button
+              onClick={() => {
+                setSearchQuery('');
+                setSelectedCategory('ALL');
+                setSelectedEligibility('ALL');
+              }}
+              className="mt-4 px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-space text-white uppercase tracking-wider transition-colors"
+            >
+              Reset Filters
+            </button>
+          </div>
+        )}
+
+      </div>
+    </section>
+  );
+}

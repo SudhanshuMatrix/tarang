@@ -1,0 +1,238 @@
+[
+  {
+    "id": "cricket",
+    "title": "Cricket",
+    "tagline": "The Gentleman's Game of Power & Strategy",
+    "category": "Team Sport",
+    "eligibility": ["Boys", "Faculty"],
+    "teamSize": "11 Players + 4 Substitutes",
+    "venue": "Main Cricket Ground",
+    "icon": "Trophy",
+    "iconUrl": "/events/cricket-game-svgrepo-com.svg",
+    "color": "from-amber-500 to-orange-600",
+    "badgeColor": "border-amber-500/40 bg-amber-500/10 text-amber-400",
+    "description": "High-octane T10/T20 format on the main pitch featuring boundary-smashing power hitters, deceptive swing bowlers, and sharp fielding squads.",
+    "rules": [
+      "Standard ICC / BCCI limited-overs playing conditions apply",
+      "Matches will be played with standard white/red tournament leather balls",
+      "Rolling substitution allowed as per festival guidelines"
+    ]
+  },
+  {
+    "id": "volleyball",
+    "title": "Volleyball",
+    "tagline": "High Spikes, Resilient Blocks & Court Dominance",
+    "category": "Team Sport",
+    "eligibility": ["Boys", "Girls", "Faculty"],
+    "teamSize": "6 Players + 3 Substitutes",
+    "venue": "Outdoor Volleyball Court",
+    "icon": "Flame",
+    "iconUrl": "/events/volleyball-svgrepo-com.svg",
+    "color": "from-orange-500 to-red-600",
+    "badgeColor": "border-orange-500/40 bg-orange-500/10 text-orange-400",
+    "description": "Electrifying spikes, flying digs, and tactical setting across competitive categories for Boys, Girls, and Faculty.",
+    "rules": [
+      "Best of 3 sets (25 points rally scoring system)",
+      "Deciding 3rd set played to 15 points",
+      "Net touches and rotational faults strictly enforced"
+    ]
+  },
+  {
+    "id": "badminton",
+    "title": "Badminton",
+    "tagline": "Speed, Deceptive Drops & Lightning Reflexes",
+    "category": "Racquet Sports",
+    "eligibility": ["Boys", "Girls", "Faculty"],
+    "teamSize": "Singles & Doubles",
+    "venue": "Indoor Badminton Arena",
+    "icon": "Zap",
+    "iconUrl": "/events/badminton-svgrepo-com.svg",
+    "color": "from-yellow-400 to-amber-600",
+    "badgeColor": "border-yellow-500/40 bg-yellow-500/10 text-yellow-400",
+    "description": "Fierce smashes and delicate net drops on professional wooden/synthetic indoor courts.",
+    "rules": [
+      "BWF standard 21-point rally scoring system",
+      "Matches played with Yonex Mavis 350 tournament shuttles",
+      "Separate knockouts for Singles and Doubles categories"
+    ]
+  },
+  {
+    "id": "table-tennis",
+    "title": "Table Tennis",
+    "tagline": "Microsecond Decisions & Hyper-Spin Precision",
+    "category": "Racquet Sports",
+    "eligibility": ["Boys", "Girls", "Faculty (Individual)"],
+    "teamSize": "Singles & Doubles (Faculty Individual)",
+    "venue": "Student Activity Center (SAC)",
+    "icon": "Target",
+    "iconUrl": "/events/table-tennis-racket-and-ball-svgrepo-com.svg",
+    "color": "from-orange-400 to-amber-500",
+    "badgeColor": "border-amber-400/40 bg-amber-400/10 text-amber-300",
+    "description": "Blistering top-spin loops, backhand chops, and tactical services in high-stakes table tennis battles.",
+    "rules": [
+      "ITTF rules: Best of 5 games, 11 points per game",
+      "Serve switches every 2 points",
+      "Tournament grade 40+ mm seamless celluloid balls"
+    ]
+  },
+  {
+    "id": "kabaddi",
+    "title": "Kabaddi",
+    "tagline": "Raw Strength, Ferocious Raids & Mud Grit",
+    "category": "Team Sport",
+    "eligibility": ["Boys", "Girls"],
+    "teamSize": "7 On-Mat + 3 Reserves",
+    "venue": "Main Kabaddi Arena",
+    "icon": "Shield",
+    "iconUrl": "/events/kabaddi.png",
+    "color": "from-red-500 to-orange-600",
+    "badgeColor": "border-red-500/40 bg-red-500/10 text-red-400",
+    "description": "Breath control, chain tackles, daring super raids, and ankle catches on the traditional battle ground.",
+    "rules": [
+      "Pro Kabaddi rules: 20 minutes each half with a 5-minute break",
+      "Do-or-Die raid system and Super Tackle bonuses active",
+      "Bonus line and lobby rules strictly applied"
+    ]
+  },
+  {
+    "id": "chess",
+    "title": "Chess",
+    "tagline": "Mastering the 64 Squares of Strategic Warfare",
+    "category": "Mind Sports",
+    "eligibility": ["Boys", "Girls", "Faculty"],
+    "teamSize": "Individual (Swiss League)",
+    "venue": "Central Conference Hall",
+    "icon": "Crown",
+    "iconUrl": "/events/chess-chess-piece-svgrepo-com.svg",
+    "color": "from-cyan-400 to-blue-600",
+    "badgeColor": "border-cyan-500/40 bg-cyan-500/10 text-cyan-400",
+    "description": "Deep tactical calculations, time management, and endgame precision under rapid chess clock conditions.",
+    "rules": [
+      "FIDE Rapid time control: 15 mins + 10s increment per move",
+      "Swiss-system tournament format over 5-7 rounds",
+      "Touch-move rule strictly observed; arbiter decisions final"
+    ]
+  },
+  {
+    "id": "carrom",
+    "title": "Carrom",
+    "tagline": "Pinpoint Precision, Smooth Pockets & White Men Sniping",
+    "category": "Board & Precision",
+    "eligibility": ["Boys", "Girls", "Faculty"],
+    "teamSize": "Singles & Doubles",
+    "venue": "SAC Hall 2",
+    "icon": "Crosshair",
+    "iconUrl": "/events/carrom.png",
+    "color": "from-emerald-400 to-teal-600",
+    "badgeColor": "border-emerald-500/40 bg-emerald-500/10 text-emerald-400",
+    "description": "Fine-touch rebounds, scissors strikes, board angles, and bagging the Queen with cover.",
+    "rules": [
+      "All India Carrom Federation (AICF) standard rules",
+      "Points to 25 or 8 boards, whichever occurs first",
+      "Proper boric powder application regulated by match referee"
+    ]
+  },
+  {
+    "id": "athletics",
+    "title": "Athletics",
+    "tagline": "The Ultimate Test of Speed, Stride & Pure Power",
+    "category": "Track & Field",
+    "eligibility": ["Boys", "Girls"],
+    "teamSize": "Individual & 4x100m Relay Squad",
+    "venue": "Olympic Standard Track & Field",
+    "icon": "Gauge",
+    "iconUrl": "/events/athletics-svgrepo-com.svg",
+    "color": "from-amber-400 to-orange-500",
+    "badgeColor": "border-amber-400/40 bg-amber-400/10 text-amber-300",
+    "description": "The heartbeat of TARANG 4.0 featuring explosive sprints, team baton exchanges, flight in long jump, and heavy throws.",
+    "subEvents": [
+      "Sprint Races (100m & 200m)",
+      "Relay Race (4x100m)",
+      "Long Jump",
+      "Shot Put",
+      "Discus Throw",
+      "Javelin Throw"
+    ],
+    "rules": [
+      "Electronic timing & certified judges for sprints",
+      "3 attempts allowed in field events (Shot Put, Discus, Javelin, Long Jump)",
+      "Spikes permitted on designated track surfaces only"
+    ]
+  },
+  {
+    "id": "basketball",
+    "title": "Basketball",
+    "tagline": "Rim Rockers, Full-Court Hustle & Beyond the Arc",
+    "category": "Team Sport",
+    "eligibility": ["Boys", "Girls"],
+    "teamSize": "5 on Court + 5 Substitutes",
+    "venue": "Campus Basketball Arena",
+    "icon": "Activity",
+    "iconUrl": "/events/basketball-svgrepo-com.svg",
+    "color": "from-orange-500 to-amber-500",
+    "badgeColor": "border-orange-500/40 bg-orange-500/10 text-orange-300",
+    "description": "High-octane hoops featuring fast-break transitions, locking defense, and downtown three-pointers.",
+    "rules": [
+      "FIBA rules: 4 quarters of 10 minutes running clock",
+      "24-second shot clock in effect",
+      "Team foul penalties and bonus free throws applied"
+    ]
+  },
+  {
+    "id": "weightlifting",
+    "title": "Weightlifting",
+    "tagline": "The Iron Arena of Maximum Power & Discipline",
+    "category": "Strength & Power",
+    "eligibility": ["Boys", "Girls", "Faculty"],
+    "teamSize": "Individual (Weight Categories)",
+    "venue": "College Gymnasium",
+    "icon": "Dumbbell",
+    "iconUrl": "/events/biceps.png",
+    "color": "from-rose-500 to-red-600",
+    "badgeColor": "border-rose-500/40 bg-rose-500/10 text-rose-400",
+    "description": "Testing the raw boundaries of human biomechanics across Snatch, Clean & Jerk, and Power Bench/Deadlift lifts.",
+    "rules": [
+      "Official IWF weigh-in 2 hours prior to competition start",
+      "3 attempts per lift with progressive weight calls",
+      "Referees evaluate lockouts, foot movement, and bar drop"
+    ]
+  },
+  {
+    "id": "tug-of-war",
+    "title": "Tug of War",
+    "tagline": "Unshakable Stance, Collective Strength & Pure Grit",
+    "category": "Team Power",
+    "eligibility": ["Boys", "Girls"],
+    "teamSize": "8 Members per Squad",
+    "venue": "Central Lawn Arena",
+    "icon": "Users",
+    "iconUrl": "/events/struggle.png",
+    "color": "from-amber-500 to-red-600",
+    "badgeColor": "border-amber-500/40 bg-amber-500/10 text-amber-400",
+    "description": "Synchronized cadence, digging heels into the turf, and fighting inch by inch until the victory ribbon crosses the marker.",
+    "rules": [
+      "Best of 3 pulls; teams switch sides between pulls",
+      "No locking rope around the body except for the anchor",
+      "Cleats and special grip footwear regulated by match referee"
+    ]
+  },
+  {
+    "id": "push-ups",
+    "title": "Push-Ups",
+    "tagline": "Max Reps, Pure Upper Body Endurance & Core Grit",
+    "category": "Strength & Power",
+    "eligibility": ["Boys", "Girls", "Faculty"],
+    "teamSize": "Individual (Repetition Challenge)",
+    "venue": "Student Activity Center (SAC) / Central Stage",
+    "icon": "Flame",
+    "iconUrl": "/events/push-up.png",
+    "color": "from-orange-500 to-amber-600",
+    "badgeColor": "border-orange-500/40 bg-orange-500/10 text-orange-400",
+    "description": "High-intensity repetition showdown testing pectoral endurance, strict form lockouts, and relentless core stamina under official judge scrutiny.",
+    "rules": [
+      "Strict full range of motion: chest must touch the ground beacon or fist on descent",
+      "Full elbow lockout required at the apex of each repetition",
+      "Resting permitted only in the plank position; knees touching ground terminates attempt"
+    ]
+  }
+]
