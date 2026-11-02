@@ -3,27 +3,27 @@ import InfoBar from './InfoBar';
 import DrStrangePortal from './DrStrangePortal';
 import { portalAudio } from '../utils/portalAudio';
 
-export default function HeroSection({ onOpenModal = () => {} }) {
-  // Play audio INSTANTLY as soon as the loop starts drawing (zero lag)
+export default function HeroSection({ onOpenModal = () => {}, isPageReady = true }) {
+  // Play portal sound strictly when website is fully loaded and portal is starting to create
   const handlePortalStart = () => {
-    portalAudio.playOnLoopStart(4.2);
+    portalAudio.playOnLoopStart();
   };
 
   // Browser Autoplay Fallback:
-  // If the browser suspends AudioContext until user interaction,
-  // the first click/keypress resumes it immediately with zero lag.
+  // If the browser suspends audio until user interaction,
+  // the first click/touch/keypress resumes it immediately with zero lag.
   useEffect(() => {
     const handleFirstGesture = () => {
       portalAudio.resumeIfPending();
-      window.removeEventListener('pointerdown', handleFirstGesture);
-      window.removeEventListener('keydown', handleFirstGesture);
     };
 
-    window.addEventListener('pointerdown', handleFirstGesture, { once: true });
-    window.addEventListener('keydown', handleFirstGesture, { once: true });
+    window.addEventListener('pointerdown', handleFirstGesture, { once: true, passive: true });
+    window.addEventListener('touchstart', handleFirstGesture, { once: true, passive: true });
+    window.addEventListener('keydown', handleFirstGesture, { once: true, passive: true });
 
     return () => {
       window.removeEventListener('pointerdown', handleFirstGesture);
+      window.removeEventListener('touchstart', handleFirstGesture);
       window.removeEventListener('keydown', handleFirstGesture);
       portalAudio.stop();
     };
@@ -34,9 +34,11 @@ export default function HeroSection({ onOpenModal = () => {} }) {
       id="home"
       className="relative min-h-screen w-full bg-[#030305] text-white flex flex-col justify-between overflow-hidden select-none pt-24 sm:pt-28"
     >
-      {/* 1. Main Background: Epic Sports Dusk Sunset & Stadium Silhouettes */}
+      {/* 1. Main Background: Epic Sports Dusk Sunset & Stadium Silhouettes
+          On mobile (< sm), centered strictly at 59% (focal center of the footballer kicking the soccer ball).
+          On tablet/desktop, centers horizontally with stadium silhouettes. */}
       <div
-        className="absolute inset-0 bg-cover bg-center md:bg-[center_top_20%] bg-no-repeat z-0 transform scale-[1.01]"
+        className="absolute inset-0 bg-cover bg-[59%_center] sm:bg-center md:bg-[center_top_20%] bg-no-repeat z-0 transform scale-[1.01]"
         style={{
           backgroundImage: "url('/hero-bg.jpg')",
         }}
@@ -62,7 +64,7 @@ export default function HeroSection({ onOpenModal = () => {} }) {
         {/* Unified Logo & Portal Container with locked 16:9 aspect ratio */}
         <div className="relative w-full max-w-[720px] sm:max-w-[780px] md:max-w-[850px] aspect-[1024/576] flex items-center justify-center">
           {/* Doctor Strange Eldritch Portal Layer */}
-          <DrStrangePortal onStart={handlePortalStart} />
+          <DrStrangePortal onStart={handlePortalStart} active={isPageReady} />
 
           {/* TARANG 4.0 Logo Image */}
           <img

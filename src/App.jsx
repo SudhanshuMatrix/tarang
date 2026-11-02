@@ -13,6 +13,7 @@ import ParticipantPortal from './pages/ParticipantPortal';
 import AdminPage from './pages/AdminPage';
 import Footer from './components/Footer';
 import RegistrationModal from './components/RegistrationModal';
+import FootballLoader from './components/FootballLoader';
 
 function getRouteFromLocation() {
   const path = window.location.pathname.toLowerCase();
@@ -37,6 +38,30 @@ function App() {
       return null;
     }
   });
+
+  // Page loading & Portal sound orchestration
+  const [isPageLoading, setIsPageLoading] = useState(true);
+  const [isPortalReady, setIsPortalReady] = useState(false);
+
+  useEffect(() => {
+    const handleReady = () => {
+      // Allow realistic bounce presentation before smoothly fading out
+      setTimeout(() => {
+        setIsPageLoading(false);
+      }, 1000);
+    };
+
+    if (document.readyState === 'complete') {
+      handleReady();
+    } else {
+      window.addEventListener('load', handleReady, { once: true });
+      const fallbackTimer = setTimeout(handleReady, 2500);
+      return () => {
+        window.removeEventListener('load', handleReady);
+        clearTimeout(fallbackTimer);
+      };
+    }
+  }, []);
 
   // Logout participant
   const handleLogoutParticipant = () => {
@@ -162,6 +187,12 @@ function App() {
 
   return (
     <div className="w-full min-h-screen bg-[#030305] text-white selection:bg-amber-500 selection:text-black print:min-h-0 print:bg-white print:bg-none">
+      {/* 0. Football Bouncing Page Loader: Turns off when page fully loads */}
+      <FootballLoader
+        isLoading={isPageLoading}
+        onFinished={() => setIsPortalReady(true)}
+      />
+
       {/* 1. Global Navigation Bar with TEAM and REGISTER links */}
       {currentPage !== 'admin' && (
         <Navbar
@@ -227,7 +258,7 @@ function App() {
         /* ── MAIN HOME ARENA LANDING PAGE ── */
         <>
           {/* Hero Section with Dr. Strange Portal & 1-Row Info Bar */}
-          <HeroSection onOpenModal={handleOpenModal} />
+          <HeroSection onOpenModal={handleOpenModal} isPageReady={isPortalReady} />
 
           {/* Post-Hero Sections Container with "Minimal Dark Horizon Waves" Background */}
           <div

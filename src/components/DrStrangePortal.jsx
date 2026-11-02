@@ -34,10 +34,12 @@ function hsbToRgb(h, s, b, a = 1.0) {
 export default function DrStrangePortal({
   onStart = () => {},
   onSealed = () => {},
+  active = true,
 }) {
   const canvasRef = useRef(null);
 
   useEffect(() => {
+    if (!active) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -549,7 +551,7 @@ export default function DrStrangePortal({
       window.removeEventListener('resize', updateGeometry);
       window.removeEventListener('mousemove', handleMouseMove);
     };
-  }, [onStart, onSealed]);
+  }, [onStart, onSealed, active]);
 
   return (
     <canvas
