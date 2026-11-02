@@ -563,7 +563,7 @@ export default function RegistrationPage({
 
             {/* Auth Gate Check: Only Logged-in Participants Can Register */}
             {!participantUser ? (
-              <div className="p-8 sm:p-10 rounded-3xl bg-gradient-to-br from-[#0c0d16] via-[#111424] to-[#0c0d16] border border-amber-500/40 text-center space-y-6 shadow-2xl backdrop-blur-xl">
+              <div className="p-5 sm:p-10 rounded-3xl bg-gradient-to-br from-[#0c0d16] via-[#111424] to-[#0c0d16] border border-amber-500/40 text-center space-y-6 shadow-2xl backdrop-blur-xl">
                 <div className="w-16 h-16 rounded-2xl bg-amber-500/10 border border-amber-500/40 flex items-center justify-center mx-auto text-amber-400 shadow-[0_0_25px_rgba(255,140,0,0.25)]">
                   <Lock className="w-8 h-8" />
                 </div>
@@ -578,13 +578,13 @@ export default function RegistrationPage({
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
                   <button
                     onClick={onRequireLogin}
-                    className="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 text-black font-space font-bold text-xs uppercase tracking-wider shadow-[0_0_25px_rgba(255,140,0,0.35)] hover:scale-105 transition-all cursor-pointer"
+                    className="w-full sm:w-auto px-2 sm:px-8 py-3.5 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 text-black font-space font-bold text-[10px] min-[360px]:text-[11px] sm:text-xs uppercase tracking-normal sm:tracking-wider whitespace-nowrap shadow-[0_0_25px_rgba(255,140,0,0.35)] hover:scale-105 transition-all cursor-pointer text-center"
                   >
                     SIGN IN / CREATE PARTICIPANT ACCOUNT
                   </button>
                   <button
                     onClick={onBackToEvents}
-                    className="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-white/5 border border-white/10 hover:border-white/20 text-neutral-300 text-xs font-space uppercase tracking-wider transition-all cursor-pointer"
+                    className="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-white/5 border border-white/10 hover:border-white/20 text-neutral-300 text-xs font-space uppercase tracking-wider whitespace-nowrap transition-all cursor-pointer text-center"
                   >
                     Back to Events Grid
                   </button>
@@ -1172,9 +1172,9 @@ export default function RegistrationPage({
               <div className="pt-2">
                 <button
                   type="submit"
-                  className="w-full py-4 rounded-xl font-space font-bold text-sm tracking-widest uppercase text-black bg-amber-400 hover:bg-amber-300 transition-colors flex items-center justify-center gap-2.5 cursor-pointer"
+                  className="w-full py-4 px-3 rounded-xl font-space font-bold text-xs sm:text-sm tracking-wider uppercase text-black bg-amber-400 hover:bg-amber-300 transition-colors flex items-center justify-center gap-2.5 cursor-pointer whitespace-nowrap"
                 >
-                  <Flame className="w-4 h-4 text-black" />
+                  <Flame className="w-4 h-4 text-black shrink-0" />
                   <span>
                     {isTeamGame
                       ? `REGISTER TEAM FOR ${currentSport.title.toUpperCase()}`
