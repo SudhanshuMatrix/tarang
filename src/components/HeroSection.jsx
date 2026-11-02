@@ -1,31 +1,37 @@
-import React, { useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import InfoBar from './InfoBar';
 import DrStrangePortal from './DrStrangePortal';
 import { portalAudio } from '../utils/portalAudio';
 
 export default function HeroSection({ onOpenModal = () => {}, isPageReady = true }) {
+  const [audioPromptVisible, setAudioPromptVisible] = useState(false);
+
   // Play portal sound strictly when website is fully loaded and portal is starting to create
-  const handlePortalStart = () => {
+  const handlePortalStart = useCallback(() => {
     portalAudio.playOnLoopStart();
-  };
+  }, []);
 
   // Browser Autoplay Fallback:
   // If the browser suspends audio until user interaction,
-  // the first click/touch/keypress resumes it immediately with zero lag.
+  // any click/touch/keypress resumes it immediately with zero lag.
   useEffect(() => {
+    const unsubscribe = portalAudio.subscribe((state) => {
+      setAudioPromptVisible(state.isAutoplayBlocked && !state.hasPlayed);
+    });
+
     const handleFirstGesture = () => {
       portalAudio.resumeIfPending();
     };
 
-    window.addEventListener('pointerdown', handleFirstGesture, { once: true, passive: true });
-    window.addEventListener('touchstart', handleFirstGesture, { once: true, passive: true });
-    window.addEventListener('keydown', handleFirstGesture, { once: true, passive: true });
+    window.addEventListener('pointerdown', handleFirstGesture, { passive: true });
+    window.addEventListener('touchstart', handleFirstGesture, { passive: true });
+    window.addEventListener('keydown', handleFirstGesture, { passive: true });
 
     return () => {
+      unsubscribe();
       window.removeEventListener('pointerdown', handleFirstGesture);
       window.removeEventListener('touchstart', handleFirstGesture);
       window.removeEventListener('keydown', handleFirstGesture);
-      portalAudio.stop();
     };
   }, []);
 
@@ -96,6 +102,22 @@ export default function HeroSection({ onOpenModal = () => {}, isPageReady = true
 
       {/* 4. Bottom Info Bar: All 3 Items strictly in ONE ROW + Right-Aligned GET READY Button */}
       <InfoBar onGetReadyClick={() => onOpenModal('REGISTER')} />
+
+      {/* 5. Floating Audio Prompt (Only visible if browser blocked zero-gesture autoplay) */}
+      {audioPromptVisible && (
+        <div className="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 animate-bounce pointer-events-auto">
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              portalAudio.resumeIfPending();
+            }}
+            className="flex items-center gap-2.5 px-5 py-2.5 rounded-full bg-gradient-to-r from-orange-600 via-amber-500 to-yellow-400 text-black font-space font-extrabold text-xs sm:text-sm tracking-wider shadow-[0_0_25px_rgba(255,140,0,0.95)] cursor-pointer hover:scale-105 active:scale-95 transition-all border border-yellow-200/50"
+          >
+            <span className="text-base animate-pulse">🔊</span>
+            <span>TAP FOR SOUND</span>
+          </button>
+        </div>
+      )}
     </div>
   );
 }

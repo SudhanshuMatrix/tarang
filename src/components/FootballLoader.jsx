@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { portalAudio } from '../utils/portalAudio';
 
 /**
  * TARANG 4.0 - Dynamic Ball Loader (Basketball Dribble Physics)
@@ -7,10 +8,15 @@ import React, { useState, useEffect } from 'react';
  * - Palm-push acceleration, crisp court impact compression, and elastic snap rebound
  * - Synchronized floor contact shadow and radiating amber shockwave ripple
  * - Fully responsive for mobile (dvh support, adaptive travel height, compact typography)
+ * - Early audio gesture unlock on touch/click
  */
 export default function FootballLoader({ isLoading = true, onFinished = () => {} }) {
   const [shouldRender, setShouldRender] = useState(true);
   const [fadeAlpha, setFadeAlpha] = useState(1);
+
+  const handleInteraction = () => {
+    portalAudio.unlockAudio();
+  };
 
   useEffect(() => {
     if (!isLoading) {
@@ -27,7 +33,9 @@ export default function FootballLoader({ isLoading = true, onFinished = () => {}
 
   return (
     <div
-      className="fixed inset-0 z-[9999] bg-[#030305] flex flex-col items-center justify-center select-none transition-opacity duration-500 ease-out h-[100dvh] w-screen px-4 overflow-hidden"
+      onClick={handleInteraction}
+      onTouchStart={handleInteraction}
+      className="fixed inset-0 z-[9999] bg-[#030305] flex flex-col items-center justify-center select-none transition-opacity duration-500 ease-out h-[100dvh] w-screen px-4 overflow-hidden cursor-pointer"
       style={{
         opacity: fadeAlpha,
         pointerEvents: isLoading ? 'auto' : 'none'
@@ -202,6 +210,12 @@ export default function FootballLoader({ isLoading = true, onFinished = () => {}
           className="h-full bg-gradient-to-r from-orange-500 via-amber-400 to-yellow-300 rounded-full animate-[pulse_0.8s_ease-in-out_infinite]"
           style={{ width: '100%' }}
         />
+      </div>
+
+      {/* Interactive Sound & Arena Entry Cue */}
+      <div className="mt-4 flex items-center justify-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-300 text-[11px] sm:text-xs font-outfit tracking-wider animate-pulse">
+        <span>🔊</span>
+        <span>Tap anywhere for sound</span>
       </div>
     </div>
   );
