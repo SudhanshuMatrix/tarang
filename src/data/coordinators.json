@@ -67,6 +67,14 @@
   "mentors": [
     {
       "id": "men-1",
+      "name": "Aman Kumar",
+      "role": "Kabaddi Mentor",
+      "game": "Kabaddi",
+      "branch": "Discipline Mentor",
+      "avatar": "/team/Name Aman Kumar Game kabaddi.jpeg"
+    },
+    {
+      "id": "men-2",
       "name": "Piyush Kumar",
       "role": "Cricket Mentor",
       "game": "Cricket",
