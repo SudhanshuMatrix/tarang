@@ -16,6 +16,7 @@ class PortalAudioEngine {
     this.audio = null;
     this.ctx = null;
     this.audioBuffer = null;
+    this.currentSource = null;
     this.hasPlayed = false;
     this.isPlaying = false;
     this.pendingPlay = false;
@@ -23,6 +24,24 @@ class PortalAudioEngine {
     this.listeners = new Set();
     this.hasUnlocked = false;
     this.isFetchingBuffer = false;
+    // Audio is strictly enabled only for the Home Hero section
+    this.enabled = typeof window !== 'undefined' ? (
+      !window.location.pathname.toLowerCase().startsWith('/admin') &&
+      !window.location.pathname.toLowerCase().startsWith('/register') &&
+      !window.location.pathname.toLowerCase().startsWith('/team') &&
+      !window.location.pathname.toLowerCase().startsWith('/participant') &&
+      !window.location.hash.toLowerCase().includes('register') &&
+      !window.location.hash.toLowerCase().includes('team') &&
+      !window.location.hash.toLowerCase().includes('participant') &&
+      !window.location.hash.toLowerCase().includes('admin')
+    ) : false;
+  }
+
+  setEnabled(enabled) {
+    this.enabled = !!enabled;
+    if (!this.enabled) {
+      this.stop();
+    }
   }
 
   subscribe(listener) {
@@ -138,8 +157,8 @@ class PortalAudioEngine {
       this.audio.load();
     }
 
-    // If audio is pending, play it now
-    if (this.pendingPlay && !this.hasPlayed) {
+    // If audio is pending and enabled, play it now
+    if (this.enabled && this.pendingPlay && !this.hasPlayed) {
       this.resumeIfPending();
     }
   }
@@ -148,6 +167,7 @@ class PortalAudioEngine {
    * Plays the portal audio at full volume when the portal begins creating.
    */
   playOnLoopStart() {
+    if (!this.enabled) return;
     if (this.hasPlayed) return;
     this.init();
 
@@ -156,6 +176,7 @@ class PortalAudioEngine {
       try {
         const source = this.ctx.createBufferSource();
         source.buffer = this.audioBuffer;
+        this.currentSource = source;
 
         const gainNode = this.ctx.createGain();
         gainNode.gain.setValueAtTime(1.0, this.ctx.currentTime);
@@ -177,6 +198,9 @@ class PortalAudioEngine {
         this.pendingPlay = false;
         this.isAutoplayBlocked = false;
         source.onended = () => {
+          if (this.currentSource === source) {
+            this.currentSource = null;
+          }
           this.isPlaying = false;
           this.notify();
         };
@@ -221,6 +245,7 @@ class PortalAudioEngine {
    * Resumes and plays audio once a user gesture occurs.
    */
   resumeIfPending() {
+    if (!this.enabled) return;
     if (this.hasPlayed) return;
     this.init();
 
@@ -234,6 +259,7 @@ class PortalAudioEngine {
       try {
         const source = this.ctx.createBufferSource();
         source.buffer = this.audioBuffer;
+        this.currentSource = source;
 
         const gainNode = this.ctx.createGain();
         gainNode.gain.setValueAtTime(1.0, this.ctx.currentTime);
@@ -255,6 +281,9 @@ class PortalAudioEngine {
         this.pendingPlay = false;
         this.isAutoplayBlocked = false;
         source.onended = () => {
+          if (this.currentSource === source) {
+            this.currentSource = null;
+          }
           this.isPlaying = false;
           this.notify();
         };
@@ -283,6 +312,15 @@ class PortalAudioEngine {
   }
 
   stop() {
+    this.pendingPlay = false;
+    this.isAutoplayBlocked = false;
+    if (this.currentSource) {
+      try {
+        this.currentSource.stop();
+        this.currentSource.disconnect();
+      } catch (e) {}
+      this.currentSource = null;
+    }
     if (this.audio) {
       try {
         this.audio.pause();

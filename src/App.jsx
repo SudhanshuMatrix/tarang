@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import Navbar from './components/Navbar';
 import HeroSection from './components/HeroSection';
 import AboutSection from './components/AboutSection';
+import JerseySection from './components/JerseySection';
 import TextImagesSlider from './components/TextImagesSlider';
 import EventsSection from './components/EventsSection';
 import PrincipalSection from './components/PrincipalSection';
@@ -14,6 +15,7 @@ import AdminPage from './pages/AdminPage';
 import Footer from './components/Footer';
 import RegistrationModal from './components/RegistrationModal';
 import FootballLoader from './components/FootballLoader';
+import { portalAudio } from './utils/portalAudio';
 
 function getRouteFromLocation() {
   const path = window.location.pathname.toLowerCase();
@@ -40,10 +42,24 @@ function App() {
   });
 
   // Page loading & Portal sound orchestration
-  const [isPageLoading, setIsPageLoading] = useState(true);
-  const [isPortalReady, setIsPortalReady] = useState(false);
+  // Loader ONLY runs on the HOME page on initial landing; never on /register, /team, /participant, /admin
+  const [hasFinishedLoader, setHasFinishedLoader] = useState(() => {
+    return getRouteFromLocation() !== 'home';
+  });
+  const [isPageLoading, setIsPageLoading] = useState(() => {
+    return getRouteFromLocation() === 'home';
+  });
+  const [isPortalReady, setIsPortalReady] = useState(() => {
+    return getRouteFromLocation() !== 'home';
+  });
 
   useEffect(() => {
+    if (getRouteFromLocation() !== 'home') {
+      setIsPageLoading(false);
+      setIsPortalReady(true);
+      return;
+    }
+
     const handleReady = () => {
       // Allow realistic bounce presentation before smoothly fading out
       setTimeout(() => {
@@ -63,6 +79,13 @@ function App() {
     }
   }, []);
 
+  // When changing pages away from home, immediately disable and stop portal audio
+  useEffect(() => {
+    if (currentPage !== 'home') {
+      portalAudio.setEnabled(false);
+    }
+  }, [currentPage]);
+
   // Logout participant
   const handleLogoutParticipant = () => {
     localStorage.removeItem('tarang_participant_user');
@@ -74,6 +97,9 @@ function App() {
     const handleLocationChange = () => {
       const page = getRouteFromLocation();
       setCurrentPage(page);
+      if (page !== 'home') {
+        portalAudio.setEnabled(false);
+      }
       if (page === 'home') {
         const hash = window.location.hash;
         if (hash && hash !== '#home') {
@@ -118,6 +144,9 @@ function App() {
   }, []);
 
   const handleNavigate = (page, sectionHref = '#home') => {
+    if (page !== 'home') {
+      portalAudio.setEnabled(false);
+    }
     if (page === 'admin') {
       setCurrentPage('admin');
       window.history.pushState({}, '', '/admin');
@@ -169,6 +198,7 @@ function App() {
   };
 
   const handleRegisterForSport = (sportName = 'Cricket') => {
+    portalAudio.setEnabled(false);
     setSelectedSport(sportName);
     setCurrentPage('register');
     window.location.hash = '#register';
@@ -187,11 +217,16 @@ function App() {
 
   return (
     <div className="w-full min-h-screen bg-[#030305] text-white selection:bg-amber-500 selection:text-black print:min-h-0 print:bg-white print:bg-none">
-      {/* 0. Football Bouncing Page Loader: Turns off when page fully loads */}
-      <FootballLoader
-        isLoading={isPageLoading}
-        onFinished={() => setIsPortalReady(true)}
-      />
+      {/* 0. Football Bouncing Page Loader: ONLY on HOME page, NOT for register or other sections/pages */}
+      {currentPage === 'home' && !hasFinishedLoader && (
+        <FootballLoader
+          isLoading={isPageLoading}
+          onFinished={() => {
+            setHasFinishedLoader(true);
+            setIsPortalReady(true);
+          }}
+        />
+      )}
 
       {/* 1. Global Navigation Bar with TEAM and REGISTER links */}
       {currentPage !== 'admin' && (
@@ -274,6 +309,9 @@ function App() {
             <div className="relative z-10">
               {/* About Section (3 paragraphs) */}
               <AboutSection />
+
+              {/* Official Tournament Jersey Section */}
+              <JerseySection onRegister={() => handleNavigate('register')} />
 
               {/* Visual Reel & Carousel Slider */}
               <TextImagesSlider />

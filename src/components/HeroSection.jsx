@@ -1,26 +1,57 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import InfoBar from './InfoBar';
 import DrStrangePortal from './DrStrangePortal';
 import { portalAudio } from '../utils/portalAudio';
 
 export default function HeroSection({ onOpenModal = () => {}, isPageReady = true }) {
+  const heroRef = useRef(null);
   const [audioPromptVisible, setAudioPromptVisible] = useState(false);
+  const [isHeroInView, setIsHeroInView] = useState(true);
 
   // Play portal sound strictly when website is fully loaded and portal is starting to create
   const handlePortalStart = useCallback(() => {
+    portalAudio.setEnabled(true);
     portalAudio.playOnLoopStart();
   }, []);
 
-  // Browser Autoplay Fallback:
-  // If the browser suspends audio until user interaction,
-  // any click/touch/keypress resumes it immediately with zero lag.
+  // Section Visibility: Audio belongs strictly to the Hero Section.
+  // When user scrolls down to other sections (About, Jersey, Events, etc.), stop audio immediately.
+  useEffect(() => {
+    const el = heroRef.current;
+    if (!el) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        const inView = entry.isIntersecting && entry.intersectionRatio >= 0.2;
+        setIsHeroInView(inView);
+        if (!inView) {
+          portalAudio.setEnabled(false);
+        } else {
+          portalAudio.setEnabled(true);
+        }
+      },
+      { threshold: [0, 0.2, 0.5] }
+    );
+
+    observer.observe(el);
+
+    return () => {
+      observer.disconnect();
+      portalAudio.setEnabled(false);
+    };
+  }, []);
+
+  // Browser Autoplay Fallback (only while Hero section is visible):
   useEffect(() => {
     const unsubscribe = portalAudio.subscribe((state) => {
-      setAudioPromptVisible(state.isAutoplayBlocked && !state.hasPlayed);
+      setAudioPromptVisible(state.isAutoplayBlocked && !state.hasPlayed && isHeroInView);
     });
 
     const handleFirstGesture = () => {
-      portalAudio.resumeIfPending();
+      if (isHeroInView) {
+        portalAudio.resumeIfPending();
+      }
     };
 
     window.addEventListener('pointerdown', handleFirstGesture, { passive: true });
@@ -33,10 +64,11 @@ export default function HeroSection({ onOpenModal = () => {}, isPageReady = true
       window.removeEventListener('touchstart', handleFirstGesture);
       window.removeEventListener('keydown', handleFirstGesture);
     };
-  }, []);
+  }, [isHeroInView]);
 
   return (
     <div
+      ref={heroRef}
       id="home"
       className="relative min-h-screen w-full bg-[#030305] text-white flex flex-col justify-between overflow-hidden select-none pt-24 sm:pt-28"
     >
