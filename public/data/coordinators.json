@@ -75,6 +75,14 @@
     },
     {
       "id": "men-2",
+      "name": "Shruti Shreya",
+      "role": "Kabaddi Mentor",
+      "game": "Kabaddi",
+      "branch": "Discipline Mentor",
+      "avatar": "/team/Shruti shreya Game kabaddi.jpeg"
+    },
+    {
+      "id": "men-3",
       "name": "Piyush Kumar",
       "role": "Cricket Mentor",
       "game": "Cricket",
@@ -82,7 +90,7 @@
       "avatar": "/team/Piyush Kumar Cricket.jpeg"
     },
     {
-      "id": "men-2",
+      "id": "men-4",
       "name": "Manshu Kumar",
       "role": "Badminton Mentor (Boys)",
       "game": "Badminton",
@@ -90,7 +98,7 @@
       "avatar": "/team/Manshu kumar Badminton mentor (boys).jpeg"
     },
     {
-      "id": "men-3",
+      "id": "men-5",
       "name": "Harshita Raj",
       "role": "Badminton Mentor (Girls)",
       "game": "Badminton",
@@ -98,7 +106,7 @@
       "avatar": "/team/Harshita Raj Game - badminton.jpeg"
     },
     {
-      "id": "men-4",
+      "id": "men-6",
       "name": "Shashank Kumar Shandilya",
       "role": "Volleyball Mentor",
       "game": "Volleyball",
@@ -106,7 +114,7 @@
       "avatar": "/team/Shashank Kumar shandilya volleyball.jpeg"
     },
     {
-      "id": "men-5",
+      "id": "men-7",
       "name": "Muskan Kumari",
       "role": "Volleyball Mentor (Girls)",
       "game": "Volleyball",
@@ -114,7 +122,7 @@
       "avatar": "/team/Name-Muskan Kumari Game- volleyball.jpeg"
     },
     {
-      "id": "men-6",
+      "id": "men-8",
       "name": "Pritam Kumar",
       "role": "Basketball Mentor",
       "game": "Basketball",
@@ -122,7 +130,7 @@
       "avatar": "/team/Pritam kumar Basketball.jpeg"
     },
     {
-      "id": "men-7",
+      "id": "men-9",
       "name": "Shobha",
       "role": "Basketball Mentor (Girls)",
       "game": "Basketball",
@@ -130,7 +138,7 @@
       "avatar": "/team/Shobha Basketball mentor (girls).jpeg"
     },
     {
-      "id": "men-8",
+      "id": "men-10",
       "name": "Sudhanshu Ranjan",
       "role": "Athletics Mentor",
       "game": "Athletics",
@@ -138,7 +146,7 @@
       "avatar": "/team/Name Sudhanshu Ranjan Game Athletics.jpeg"
     },
     {
-      "id": "men-9",
+      "id": "men-11",
       "name": "Veer",
       "role": "Joint Athletics Mentor (Boys)",
       "game": "Athletics",
@@ -146,7 +154,7 @@
       "avatar": "/team/Veer Joint Athletic mentor (boy).jpeg"
     },
     {
-      "id": "men-10",
+      "id": "men-12",
       "name": "Alok",
       "role": "Chess Mentor",
       "game": "Chess",
@@ -154,7 +162,7 @@
       "avatar": "/team/Alok Chess.jpeg"
     },
     {
-      "id": "men-11",
+      "id": "men-13",
       "name": "Arushi Kumari",
       "role": "Chess Mentor (Girls)",
       "game": "Chess",
@@ -162,7 +170,7 @@
       "avatar": "/team/Name - Arushi kumari Game - Chess.jpeg"
     },
     {
-      "id": "men-12",
+      "id": "men-14",
       "name": "Aryan Raj",
       "role": "Table Tennis Mentor",
       "game": "Table Tennis",
@@ -170,7 +178,7 @@
       "avatar": "/team/Aryan Raj Table Tennis.jpeg"
     },
     {
-      "id": "men-13",
+      "id": "men-15",
       "name": "Sneha Roy",
       "role": "Table Tennis Mentor (Girls)",
       "game": "Table Tennis",
@@ -178,7 +186,7 @@
       "avatar": "/team/Sneha Roy Table Tennis.jpeg"
     },
     {
-      "id": "men-14",
+      "id": "men-16",
       "name": "Ashish Kumar",
       "role": "Carrom Mentor",
       "game": "Carrom",
@@ -186,20 +194,12 @@
       "avatar": "/team/Ashish Kumar carrom.jpeg"
     },
     {
-      "id": "men-15",
+      "id": "men-17",
       "name": "Simran Kumari",
       "role": "Carrom Mentor (Girls)",
       "game": "Carrom",
       "branch": "Discipline Mentor",
       "avatar": "/team/Simran kumari carrom mentor  (Girls).jpeg"
-    },
-    {
-      "id": "men-16",
-      "name": "Shruti Shreya",
-      "role": "Kabaddi Mentor",
-      "game": "Kabaddi",
-      "branch": "Discipline Mentor",
-      "avatar": "/team/Shruti shreya Game kabaddi.jpeg"
     }
   ],
   "studentCoordinators": [
