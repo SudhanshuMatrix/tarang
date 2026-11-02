@@ -17,7 +17,8 @@ import {
   Plus,
   Eye,
   X,
-  FileText
+  FileText,
+  Trash2
 } from 'lucide-react';
 
 export default function ParticipantPortal({
@@ -52,6 +53,47 @@ export default function ParticipantPortal({
   const [myEvents, setMyEvents] = useState([]);
   const [eventsLoading, setEventsLoading] = useState(false);
   const [selectedPass, setSelectedPass] = useState(null);
+
+  // Delete / Deregister participation state
+  const [deletingPass, setDeletingPass] = useState(null);
+  const [deleteLoading, setDeleteLoading] = useState(false);
+  const [deleteSuccessMsg, setDeleteSuccessMsg] = useState('');
+  const [deleteErrorMsg, setDeleteErrorMsg] = useState('');
+
+  const handleDeleteParticipation = async (pass) => {
+    if (!pass || !pass.regId) return;
+    setDeleteLoading(true);
+    setDeleteErrorMsg('');
+
+    try {
+      await fetch(`/api/registrations/${pass.regId}`, {
+        method: 'DELETE'
+      });
+    } catch (err) {
+      console.error('Error sending delete request:', err);
+    }
+
+    // Update state & local storage
+    setMyEvents((prev) => prev.filter((ev) => ev.regId !== pass.regId));
+    try {
+      const local = JSON.parse(localStorage.getItem('tarang_registrations') || '[]');
+      const updatedLocal = local.filter((ev) => ev.regId !== pass.regId);
+      localStorage.setItem('tarang_registrations', JSON.stringify(updatedLocal));
+    } catch (e) {}
+
+    const isTeam = Boolean(pass.isTeamGame || (pass.teamName && pass.teamName.trim().length > 0));
+    setDeletingPass(null);
+    setDeleteSuccessMsg(
+      isTeam
+        ? `Entire team "${pass.teamName || 'Your Team'}" was successfully deregistered from ${pass.sportTitle}.`
+        : `Your individual entry for ${pass.sportTitle} was successfully deleted.`
+    );
+    setDeleteLoading(false);
+
+    setTimeout(() => {
+      setDeleteSuccessMsg('');
+    }, 5000);
+  };
 
   const branches = [
     'CSE',
@@ -361,6 +403,22 @@ export default function ParticipantPortal({
               </div>
             </div>
 
+            {/* Notification Toast for Deletion / Actions */}
+            {deleteSuccessMsg && (
+              <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-space flex items-center justify-between gap-3 animate-in fade-in">
+                <div className="flex items-center gap-2.5">
+                  <CheckCircle className="w-4 h-4 shrink-0 text-emerald-400" />
+                  <span>{deleteSuccessMsg}</span>
+                </div>
+                <button
+                  onClick={() => setDeleteSuccessMsg('')}
+                  className="text-emerald-400 hover:text-white transition-colors"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            )}
+
             {/* Registered Events Section Header */}
             <div className="flex items-center justify-between">
               <div>
@@ -424,13 +482,23 @@ export default function ParticipantPortal({
                         </span>
                       </div>
 
-                      <button
-                        onClick={() => setSelectedPass(event)}
-                        className="px-3 py-1.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 text-xs font-space font-semibold uppercase tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer"
-                      >
-                        <Eye className="w-3.5 h-3.5" />
-                        <span>View Pass</span>
-                      </button>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          onClick={() => setSelectedPass(event)}
+                          className="px-3 py-1.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 text-xs font-space font-semibold uppercase tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer"
+                          title="View Official Tournament Pass"
+                        >
+                          <Eye className="w-3.5 h-3.5" />
+                          <span>View</span>
+                        </button>
+                        <button
+                          onClick={() => setDeletingPass(event)}
+                          className="p-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 transition-colors cursor-pointer"
+                          title={event.isTeamGame ? "Delete whole team participation" : "Delete individual sport entry"}
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
                     </div>
 
                     <div className="grid grid-cols-2 gap-2 text-xs font-outfit pt-2 border-t border-white/5">
@@ -469,13 +537,23 @@ export default function ParticipantPortal({
 
                     <div className="flex items-center justify-between text-[11px] text-neutral-500 pt-2 border-t border-white/5 font-mono">
                       <span>Logged: {event.timestamp}</span>
-                      <button
-                        onClick={() => setSelectedPass(event)}
-                        className="text-amber-400 hover:text-amber-300 font-space font-semibold uppercase tracking-wider flex items-center gap-1 cursor-pointer"
-                      >
-                        <Printer className="w-3 h-3" />
-                        <span>Print Pass</span>
-                      </button>
+                      <div className="flex items-center gap-3">
+                        <button
+                          onClick={() => setDeletingPass(event)}
+                          className="text-red-400 hover:text-red-300 font-space font-semibold uppercase tracking-wider flex items-center gap-1 cursor-pointer transition-colors"
+                          title={event.isTeamGame ? "Withdraw & delete whole team registration" : "Withdraw & delete individual participation"}
+                        >
+                          <Trash2 className="w-3 h-3" />
+                          <span>{event.isTeamGame ? 'Delete Team' : 'Delete Entry'}</span>
+                        </button>
+                        <button
+                          onClick={() => setSelectedPass(event)}
+                          className="text-amber-400 hover:text-amber-300 font-space font-semibold uppercase tracking-wider flex items-center gap-1 cursor-pointer"
+                        >
+                          <Printer className="w-3 h-3" />
+                          <span>Print Pass</span>
+                        </button>
+                      </div>
                     </div>
                   </div>
                 ))}
@@ -932,13 +1010,27 @@ export default function ParticipantPortal({
                     Official Verified Entry
                   </span>
                 </div>
-                <button
-                  onClick={() => window.print()}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-space uppercase tracking-wider transition-colors cursor-pointer print:hidden"
-                >
-                  <Printer className="w-3.5 h-3.5" />
-                  <span>Print Full Page Pass</span>
-                </button>
+                <div className="flex items-center gap-2 print:hidden">
+                  <button
+                    onClick={() => {
+                      const passToDelete = selectedPass;
+                      setSelectedPass(null);
+                      setDeletingPass(passToDelete);
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 text-xs font-space uppercase tracking-wider transition-colors cursor-pointer"
+                    title={selectedPass.isTeamGame ? "Withdraw & delete whole team registration" : "Withdraw & delete individual participation"}
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>{selectedPass.isTeamGame ? 'Delete Whole Team' : 'Delete Participation'}</span>
+                  </button>
+                  <button
+                    onClick={() => window.print()}
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-space uppercase tracking-wider transition-colors cursor-pointer"
+                  >
+                    <Printer className="w-3.5 h-3.5" />
+                    <span>Print Full Page Pass</span>
+                  </button>
+                </div>
                 <div className="hidden print:flex items-center gap-2 text-[10px] text-amber-700 font-space font-bold uppercase tracking-wider">
                   <span>TARANG 4.0 • GEC VAISHALI</span>
                 </div>
@@ -948,6 +1040,78 @@ export default function ParticipantPortal({
               <div className="pass-gradient-accent h-1.5 w-full absolute bottom-0 inset-x-0 bg-gradient-to-r from-orange-600 via-amber-400 to-yellow-400" />
             </div>
 
+          </div>
+        </div>
+      )}
+
+      {/* ── CONFIRM DELETE / WITHDRAW PARTICIPATION MODAL ── */}
+      {deletingPass && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md overflow-y-auto animate-in fade-in"
+          onClick={() => !deleteLoading && setDeletingPass(null)}
+        >
+          <div
+            className="relative w-full max-w-md rounded-3xl bg-[#0c0d14] border border-red-500/40 p-6 sm:p-7 backdrop-blur-2xl shadow-2xl text-left space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="w-12 h-12 rounded-2xl bg-red-500/10 border border-red-500/30 flex items-center justify-center text-red-400">
+              <Trash2 className="w-6 h-6" />
+            </div>
+
+            <div className="space-y-1.5">
+              <h3 className="font-space font-black text-xl text-white uppercase tracking-tight">
+                {deletingPass.isTeamGame ? 'Delete Whole Team Participation?' : 'Delete Individual Sport Entry?'}
+              </h3>
+              <div className="font-outfit text-xs text-neutral-300 leading-relaxed space-y-2">
+                {deletingPass.isTeamGame ? (
+                  <>
+                    <p>
+                      Are you sure you want to withdraw and delete the official registration for team <strong className="text-amber-300">{deletingPass.teamName || 'Your Team'}</strong> in <strong className="text-white">{deletingPass.sportTitle}</strong> ({deletingPass.category})?
+                    </p>
+                    <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/25 text-red-300 text-[11px] font-space space-y-1">
+                      <span className="font-bold block uppercase text-red-400">⚠️ Severe Action:</span>
+                      <span>This will permanently deregister the entire squad ({deletingPass.compiledRoster?.length || 1} players) and invalidate Pass ID: <strong className="font-mono text-white">{deletingPass.regId}</strong>.</span>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <p>
+                      Are you sure you want to withdraw and delete your individual registration for <strong className="text-white">{deletingPass.sportTitle}</strong> ({deletingPass.category})?
+                    </p>
+                    <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/25 text-red-300 text-[11px] font-space space-y-1">
+                      <span className="font-bold block uppercase text-red-400">⚠️ Permanent Removal:</span>
+                      <span>Pass ID <strong className="font-mono text-white">{deletingPass.regId}</strong> will be permanently cancelled from tournament rosters.</span>
+                    </div>
+                  </>
+                )}
+              </div>
+            </div>
+
+            {deleteErrorMsg && (
+              <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-xs font-outfit">
+                {deleteErrorMsg}
+              </div>
+            )}
+
+            <div className="flex items-center justify-end gap-3 pt-3 border-t border-white/10">
+              <button
+                type="button"
+                disabled={deleteLoading}
+                onClick={() => setDeletingPass(null)}
+                className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-space text-xs uppercase tracking-wider transition-colors cursor-pointer disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={deleteLoading}
+                onClick={() => handleDeleteParticipation(deletingPass)}
+                className="px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-space font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer shadow-[0_0_15px_rgba(239,68,68,0.4)] flex items-center gap-1.5 disabled:opacity-50"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>{deleteLoading ? 'Deleting...' : (deletingPass.isTeamGame ? 'Delete Whole Team' : 'Delete Participation')}</span>
+              </button>
+            </div>
           </div>
         </div>
       )}

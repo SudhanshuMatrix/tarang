@@ -167,16 +167,32 @@ export default function AdminPage({ onBackToHome = () => {} }) {
     setPassword('');
   };
 
-  // Handle Delete
-  const handleDeleteRegistration = async (regId) => {
-    if (!window.confirm(`Are you sure you want to remove registration ${regId}?`)) {
+  // Handle Delete (Team vs Individual)
+  const handleDeleteRegistration = async (target) => {
+    const reg = typeof target === 'object' && target !== null
+      ? target
+      : registrations.find(r => r.regId === target) || { regId: target };
+
+    const regId = reg.regId;
+    const isTeam = Boolean(reg.isTeamGame || (reg.teamName && reg.teamName.trim().length > 0));
+    const title = isTeam ? (reg.teamName || 'Team') : reg.name;
+    const sport = reg.sportTitle || 'Sport Event';
+    const squadCount = Array.isArray(reg.compiledRoster) && reg.compiledRoster.length > 0
+      ? reg.compiledRoster.length
+      : 1;
+
+    const confirmMsg = isTeam
+      ? `⚠️ DEREGISTER ENTIRE TEAM?\n\nAre you sure you want to permanently delete the whole team registration for "${title}" in ${sport}?\n\n• Reference Pass ID: ${regId}\n• Squad Members: ${squadCount} athletes will be deregistered.\n\nThis action cannot be undone.`
+      : `⚠️ DELETE INDIVIDUAL PARTICIPATION?\n\nAre you sure you want to permanently remove "${title}" from ${sport} (${reg.category || 'Individual'})?\n\n• Reference Pass ID: ${regId}\n\nThis action cannot be undone.`;
+
+    if (!window.confirm(confirmMsg)) {
       return;
     }
 
     try {
       await fetch(`/api/registrations/${regId}`, { method: 'DELETE' });
     } catch (err) {
-      // ignore
+      console.error('Delete registration error:', err);
     }
 
     // Remove from local storage & state
@@ -764,9 +780,9 @@ export default function AdminPage({ onBackToHome = () => {} }) {
                             <Eye className="w-3.5 h-3.5" />
                           </button>
                           <button
-                            onClick={() => handleDeleteRegistration(reg.regId)}
+                            onClick={() => handleDeleteRegistration(reg)}
                             className="p-2 rounded-lg bg-white/5 hover:bg-red-500/20 text-neutral-400 hover:text-red-400 transition-colors cursor-pointer"
-                            title="Delete Registration"
+                            title={reg.isTeamGame ? `Delete Whole Team (${reg.teamName || 'Team'})` : `Delete Individual Entry (${reg.name})`}
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -887,7 +903,16 @@ export default function AdminPage({ onBackToHome = () => {} }) {
             </div>
 
             {/* Footer buttons */}
-            <div className="flex items-center justify-end gap-3 pt-2">
+            <div className="flex items-center justify-between gap-3 pt-2">
+              <button
+                onClick={() => handleDeleteRegistration(selectedReg)}
+                className="px-4 py-2.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 font-space text-xs uppercase tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer"
+                title={selectedReg.isTeamGame ? "Permanently deregister this whole team" : "Permanently remove this individual entry"}
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>{selectedReg.isTeamGame ? `Delete Whole Team (${selectedReg.teamName || 'Team'})` : 'Delete Individual Entry'}</span>
+              </button>
+
               <button
                 onClick={() => setSelectedReg(null)}
                 className="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-space text-xs uppercase tracking-wider transition-colors cursor-pointer"
