@@ -12,6 +12,7 @@
     "color": "from-amber-500 to-orange-600",
     "badgeColor": "border-amber-500/40 bg-amber-500/10 text-amber-400",
     "description": "High-octane T10/T20 format on the main pitch featuring boundary-smashing power hitters, deceptive swing bowlers, and sharp fielding squads.",
+    "rulebookUrl": "/rulebook/TARANG_26_Cricket_Rulebook.pdf",
     "rules": [
       "Standard ICC / BCCI limited-overs playing conditions apply",
       "Matches will be played with standard white/red tournament leather balls",
@@ -31,6 +32,7 @@
     "color": "from-orange-500 to-red-600",
     "badgeColor": "border-orange-500/40 bg-orange-500/10 text-orange-400",
     "description": "Electrifying spikes, flying digs, and tactical setting across competitive categories for Boys, Girls, and Faculty.",
+    "rulebookUrl": "/rulebook/UMANG_27_Volleyball_Rulebook_with_logos.pdf",
     "rules": [
       "Best of 3 sets (25 points rally scoring system)",
       "Deciding 3rd set played to 15 points",
@@ -69,6 +71,7 @@
     "color": "from-orange-400 to-amber-500",
     "badgeColor": "border-amber-400/40 bg-amber-400/10 text-amber-300",
     "description": "Blistering top-spin loops, backhand chops, and tactical services in high-stakes table tennis battles.",
+    "rulebookUrl": "/rulebook/UMANG'27 Table Tennis Rule Book.pdf",
     "rules": [
       "ITTF rules: Best of 5 games, 11 points per game",
       "Serve switches every 2 points",
@@ -88,6 +91,7 @@
     "color": "from-red-500 to-orange-600",
     "badgeColor": "border-red-500/40 bg-red-500/10 text-red-400",
     "description": "Breath control, chain tackles, daring super raids, and ankle catches on the traditional battle ground.",
+    "rulebookUrl": "/rulebook/Kabaddi Rule Book - UMANG '27.pdf",
     "rules": [
       "Pro Kabaddi rules: 20 minutes each half with a 5-minute break",
       "Do-or-Die raid system and Super Tackle bonuses active",
@@ -107,6 +111,7 @@
     "color": "from-cyan-400 to-blue-600",
     "badgeColor": "border-cyan-500/40 bg-cyan-500/10 text-cyan-400",
     "description": "Deep tactical calculations, time management, and endgame precision under rapid chess clock conditions.",
+    "rulebookUrl": "/rulebook/Chess Rulebook_ umang 27_ final.pdf",
     "rules": [
       "FIDE Rapid time control: 15 mins + 10s increment per move",
       "Swiss-system tournament format over 5-7 rounds",
@@ -126,6 +131,7 @@
     "color": "from-emerald-400 to-teal-600",
     "badgeColor": "border-emerald-500/40 bg-emerald-500/10 text-emerald-400",
     "description": "Fine-touch rebounds, scissors strikes, board angles, and bagging the Queen with cover.",
+    "rulebookUrl": "/rulebook/UMANG 27 CARROM Rulebook.pdf",
     "rules": [
       "All India Carrom Federation (AICF) standard rules",
       "Points to 25 or 8 boards, whichever occurs first",
@@ -177,6 +183,7 @@
     "color": "from-orange-500 to-amber-500",
     "badgeColor": "border-orange-500/40 bg-orange-500/10 text-orange-300",
     "description": "High-octane hoops featuring fast-break transitions, locking defense, and downtown three-pointers.",
+    "rulebookUrl": "/rulebook/Tarang_26_Inter_College_Basketball_Rulebook.pdf",
     "rules": [
       "FIBA rules: 4 quarters of 10 minutes running clock",
       "24-second shot clock in effect",

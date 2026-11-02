@@ -16,6 +16,8 @@ import {
   ArrowRight,
   Sparkles,
   ChevronDown,
+  FileText,
+  ExternalLink,
 } from 'lucide-react';
 import defaultEvents from '../data/events.json';
 
@@ -326,13 +328,27 @@ export default function EventsSection({ onSelectEventForRegister = () => {} }) {
                 </div>
 
                 {/* Card Footer Action */}
-                <div className="p-4 sm:p-6 bg-black/40 border-t border-white/10 flex items-center justify-between mt-auto">
-                  <span className="text-[11px] text-neutral-400 font-space tracking-wider uppercase">
-                    Registration Open
-                  </span>
+                <div className="p-4 sm:p-6 bg-black/40 border-t border-white/10 flex items-center justify-between mt-auto gap-2.5">
+                  {event.rulebookUrl ? (
+                    <a
+                      href={encodeURI(event.rulebookUrl)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-amber-500/35 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 hover:text-amber-200 text-xs font-space font-semibold tracking-wide transition-all active:scale-95 group/rule shadow-sm"
+                      title={`View ${event.title} Official Rulebook (PDF)`}
+                    >
+                      <FileText className="w-3.5 h-3.5 text-amber-400 group-hover/rule:scale-110 transition-transform" />
+                      <span>Rulebook</span>
+                      <ExternalLink className="w-3 h-3 text-amber-400/70" />
+                    </a>
+                  ) : (
+                    <span className="text-[11px] text-neutral-400 font-space tracking-wider uppercase">
+                      Registration Open
+                    </span>
+                  )}
                   <button
                     onClick={() => onSelectEventForRegister(event.title)}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-space font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer active:scale-95"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-space font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer active:scale-95 ml-auto"
                   >
                     <span>Register</span>
                     <ArrowRight className="w-3.5 h-3.5" />
