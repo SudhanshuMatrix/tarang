@@ -1,0 +1,34 @@
+import { handleCors, sendJson, parseBody } from './_utils.js';
+import { addRegistration } from './_supabase.js';
+
+export default async function handler(req, res) {
+  if (handleCors(req, res)) return;
+
+  if (req.method !== 'POST') {
+    return sendJson(res, 405, { error: 'Method not allowed' });
+  }
+
+  try {
+    const payload = await parseBody(req);
+    if (!payload.name || !payload.sportTitle) {
+      return sendJson(res, 400, {
+        success: false,
+        error: 'Participant name and sport title are required'
+      });
+    }
+
+    const registration = await addRegistration(payload);
+
+    return sendJson(res, 201, {
+      success: true,
+      message: 'Registration recorded successfully',
+      registration
+    });
+  } catch (err) {
+    console.error('Registration error:', err);
+    return sendJson(res, 500, {
+      success: false,
+      error: err.message || 'Failed to record registration'
+    });
+  }
+}
