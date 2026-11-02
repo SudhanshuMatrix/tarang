@@ -568,7 +568,7 @@ export default function ParticipantPortal({
             {/* Header info */}
             <div className="text-center space-y-2">
               <div className="w-14 h-14 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center mx-auto text-amber-400 shadow-[0_0_25px_rgba(255,140,0,0.2)]">
-                <ShieldCheck className="w-7 h-7" />
+                <img src="/icons/login.svg" alt="Participant Login" className="w-7 h-7 object-contain" />
               </div>
               <h2 className="font-space font-black text-2xl sm:text-3xl text-white uppercase tracking-tight">
                 PARTICIPANT <span className="text-amber-400">PORTAL</span>
@@ -946,12 +946,14 @@ export default function ParticipantPortal({
                   </div>
                 )}
 
-                {/* Athletics Sub-Events strictly for Athletics */}
-                {Boolean(selectedPass.sportTitle?.toLowerCase().includes('athletics') || selectedPass.subEvents) &&
-                  selectedPass.selectedSubEvents &&
-                  selectedPass.selectedSubEvents.length > 0 && (
+                {/* Sub-Events for Athletics & Weightlifting */}
+                {Boolean(selectedPass.selectedSubEvents && selectedPass.selectedSubEvents.length > 0) && (
                   <div className="pass-box p-3 rounded-xl bg-white/[0.03] border border-white/5 space-y-1 sm:col-span-2">
-                    <span className="text-neutral-400 print:text-neutral-600 font-semibold">Entered Track &amp; Field Events:</span>
+                    <span className="text-neutral-400 print:text-neutral-600 font-semibold">
+                      {selectedPass.sportTitle?.toLowerCase().includes('weight')
+                        ? 'Entered Weight Category:'
+                        : 'Entered Track & Field Events:'}
+                    </span>
                     <div className="flex flex-wrap gap-1.5 pt-1">
                       {selectedPass.selectedSubEvents.map((ev) => (
                         <span key={ev} className="px-2 py-0.5 rounded bg-amber-500/10 text-amber-300 print:bg-amber-100 print:text-amber-800 text-[11px] font-space font-semibold">

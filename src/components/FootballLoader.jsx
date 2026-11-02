@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
 
 /**
- * TARANG 4.0 - Football Bouncing Loader
+ * TARANG 4.0 - Dynamic Ball Loader (Basketball Dribble Physics)
  * Features:
- * - Physics-based bounce with squash & stretch on impact
- * - Synchronized ground impact shadow and fiery portal energy ring
- * - Smooth fade out transition when page is fully loaded
+ * - Snappy, rhythmic basketball dribble cadence (~0.5s cycle)
+ * - Palm-push acceleration, crisp court impact compression, and elastic snap rebound
+ * - Synchronized floor contact shadow and radiating amber shockwave ripple
+ * - Fully responsive for mobile (dvh support, adaptive travel height, compact typography)
  */
 export default function FootballLoader({ isLoading = true, onFinished = () => {} }) {
   const [shouldRender, setShouldRender] = useState(true);
@@ -13,12 +14,11 @@ export default function FootballLoader({ isLoading = true, onFinished = () => {}
 
   useEffect(() => {
     if (!isLoading) {
-      // Begin smooth fade-out
       setFadeAlpha(0);
       const timer = setTimeout(() => {
         setShouldRender(false);
         onFinished();
-      }, 600);
+      }, 550);
       return () => clearTimeout(timer);
     }
   }, [isLoading, onFinished]);
@@ -27,112 +27,132 @@ export default function FootballLoader({ isLoading = true, onFinished = () => {}
 
   return (
     <div
-      className="fixed inset-0 z-[9999] bg-[#030305] flex flex-col items-center justify-center select-none transition-opacity duration-500 ease-out"
+      className="fixed inset-0 z-[9999] bg-[#030305] flex flex-col items-center justify-center select-none transition-opacity duration-500 ease-out h-[100dvh] w-screen px-4 overflow-hidden"
       style={{
         opacity: fadeAlpha,
         pointerEvents: isLoading ? 'auto' : 'none'
       }}
     >
       <style>{`
-        @keyframes footballBounce {
+        :root {
+          --dribble-h: -60px;
+        }
+        @media (min-width: 640px) {
+          :root {
+            --dribble-h: -82px;
+          }
+        }
+
+        @keyframes basketballDribble {
           0% {
-            transform: translateY(-85px) rotate(-15deg) scale(1, 1);
-            animation-timing-function: cubic-bezier(0.55, 0.055, 0.675, 0.19);
+            transform: translateY(var(--dribble-h)) rotate(-8deg) scale(0.98, 1.02);
+            animation-timing-function: cubic-bezier(0.65, 0.05, 0.82, 0.35);
           }
           46% {
-            transform: translateY(0px) rotate(45deg) scale(1, 1);
+            transform: translateY(0px) rotate(16deg) scale(0.96, 1.06);
           }
           50% {
-            transform: translateY(10px) rotate(60deg) scale(1.22, 0.78);
+            transform: translateY(7px) rotate(24deg) scale(1.24, 0.76);
           }
-          55% {
-            transform: translateY(0px) rotate(75deg) scale(0.88, 1.14);
-            animation-timing-function: cubic-bezier(0.215, 0.61, 0.355, 1);
+          54% {
+            transform: translateY(-4px) rotate(32deg) scale(0.88, 1.15);
+            animation-timing-function: cubic-bezier(0.15, 0.72, 0.35, 1);
+          }
+          90% {
+            transform: translateY(var(--dribble-h)) rotate(50deg) scale(1.02, 0.98);
           }
           100% {
-            transform: translateY(-85px) rotate(165deg) scale(1, 1);
+            transform: translateY(var(--dribble-h)) rotate(54deg) scale(0.98, 1.02);
           }
         }
 
-        @keyframes shadowPulse {
+        @keyframes dribbleShadow {
           0%, 100% {
-            transform: scale(0.35);
-            opacity: 0.2;
+            transform: scale(0.3);
+            opacity: 0.18;
           }
           50% {
-            transform: scale(1.3);
+            transform: scale(1.35);
+            opacity: 0.95;
+          }
+        }
+
+        @keyframes dribbleRipple {
+          0%, 46% {
+            transform: scale(0.4);
+            opacity: 0;
+          }
+          50% {
+            transform: scale(0.85);
             opacity: 0.85;
           }
-        }
-
-        @keyframes ringEnergy {
-          0%, 100% {
-            transform: scale(0.6);
-            opacity: 0.15;
+          78% {
+            transform: scale(1.5);
+            opacity: 0;
           }
-          50% {
-            transform: scale(1.4);
-            opacity: 0.7;
+          100% {
+            transform: scale(1.7);
+            opacity: 0;
           }
         }
       `}</style>
 
-      {/* Atmospheric Orange Glow Backdrop */}
-      <div className="absolute w-[450px] h-[450px] rounded-full bg-gradient-to-r from-orange-600/20 via-amber-500/10 to-transparent blur-3xl pointer-events-none" />
+      {/* Atmospheric Ambient Glow Backdrop */}
+      <div className="absolute w-[300px] h-[300px] sm:w-[450px] sm:h-[450px] rounded-full bg-gradient-to-r from-orange-600/20 via-amber-500/10 to-transparent blur-3xl pointer-events-none" />
 
-      {/* Football Bouncing Stage */}
-      <div className="relative w-44 h-48 flex flex-col items-center justify-end">
+      {/* Ball Dribble Arena Stage */}
+      <div className="relative w-36 h-38 sm:w-44 sm:h-48 flex flex-col items-center justify-end">
         
-        {/* Dynamic Portal Ground Ring */}
+        {/* Dynamic Ground Shockwave Ripple (triggers on each floor impact) */}
         <div
-          className="absolute bottom-2 w-28 h-7 rounded-full border border-amber-500/40 pointer-events-none"
+          className="absolute bottom-1 w-24 sm:w-32 h-6 sm:h-8 rounded-full border border-amber-400/60 pointer-events-none will-change-transform"
           style={{
-            animation: 'ringEnergy 0.75s infinite',
-            boxShadow: '0 0 25px rgba(255, 120, 0, 0.5)'
+            animation: 'dribbleRipple 0.48s infinite',
+            boxShadow: '0 0 20px rgba(255, 140, 0, 0.6)'
           }}
         />
 
-        {/* Dynamic Shadow on Ground */}
+        {/* Dynamic Shadow on Ground (synchronously expands on impact) */}
         <div
-          className="absolute bottom-3 w-20 h-5 rounded-full bg-black/80 blur-xs pointer-events-none"
+          className="absolute bottom-2 w-16 sm:w-20 h-4 sm:h-5 rounded-full bg-black/85 blur-[2px] pointer-events-none will-change-transform"
           style={{
-            animation: 'shadowPulse 0.75s infinite',
-            boxShadow: '0 0 15px rgba(0, 0, 0, 0.9)'
+            animation: 'dribbleShadow 0.48s infinite',
+            boxShadow: '0 0 12px rgba(0, 0, 0, 0.95)'
           }}
         />
 
-        {/* Bouncing Soccer Ball */}
+        {/* Rhythmic Dribbling Ball with Squash & Rebound */}
         <div
-          className="relative z-10"
+          className="relative z-10 will-change-transform"
           style={{
-            animation: 'footballBounce 0.75s infinite',
+            animation: 'basketballDribble 0.48s infinite',
             transformOrigin: 'bottom center'
           }}
         >
           <svg
             viewBox="0 0 100 100"
-            className="w-20 h-20 sm:w-24 sm:h-24 filter drop-shadow-[0_8px_20px_rgba(255,120,0,0.35)]"
+            className="w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 filter drop-shadow-[0_8px_18px_rgba(255,120,0,0.35)]"
           >
             <defs>
-              <radialGradient id="footballShade" cx="35%" cy="32%" r="68%">
+              <radialGradient id="ballShading" cx="35%" cy="32%" r="68%">
                 <stop offset="0%" stopColor="#ffffff" />
                 <stop offset="60%" stopColor="#e2e4e8" />
                 <stop offset="85%" stopColor="#b4b8c0" />
                 <stop offset="100%" stopColor="#5a606d" />
               </radialGradient>
-              <radialGradient id="portalEmberGlow" cx="50%" cy="50%" r="50%">
+              <radialGradient id="portalEmber" cx="50%" cy="50%" r="50%">
                 <stop offset="0%" stopColor="rgba(255,140,0,0.35)" />
                 <stop offset="100%" stopColor="transparent" />
               </radialGradient>
             </defs>
 
-            {/* Ember Atmosphere behind Ball */}
-            <circle cx="50" cy="50" r="48" fill="url(#portalEmberGlow)" />
+            {/* Ember Atmosphere Glow */}
+            <circle cx="50" cy="50" r="48" fill="url(#portalEmber)" />
 
             {/* Main Ball Sphere */}
-            <circle cx="50" cy="50" r="45" fill="url(#footballShade)" stroke="#0d0e12" strokeWidth="2.5" />
+            <circle cx="50" cy="50" r="45" fill="url(#ballShading)" stroke="#0d0e12" strokeWidth="2.5" />
 
-            {/* Classic Central Black Pentagon */}
+            {/* Central Black Pentagon */}
             <polygon
               points="50,38 61,46 57,59 43,59 39,46"
               fill="#111317"
@@ -141,47 +161,43 @@ export default function FootballLoader({ isLoading = true, onFinished = () => {}
               strokeLinejoin="round"
             />
 
-            {/* Seams from Center to Outer Patches */}
+            {/* Connecting Seams */}
             <line x1="50" y1="38" x2="50" y2="24" stroke="#111317" strokeWidth="2.2" strokeLinecap="round" />
             <line x1="61" y1="46" x2="74" y2="42" stroke="#111317" strokeWidth="2.2" strokeLinecap="round" />
             <line x1="57" y1="59" x2="66" y2="72" stroke="#111317" strokeWidth="2.2" strokeLinecap="round" />
             <line x1="43" y1="59" x2="34" y2="72" stroke="#111317" strokeWidth="2.2" strokeLinecap="round" />
             <line x1="39" y1="46" x2="26" y2="42" stroke="#111317" strokeWidth="2.2" strokeLinecap="round" />
 
-            {/* Top Patch */}
+            {/* Outer Patches */}
             <polygon points="50,24 40,15 60,15" fill="#111317" stroke="#0d0e12" strokeWidth="1.5" strokeLinejoin="round" />
-            {/* Top-Right Patch */}
             <polygon points="74,42 85,34 89,48" fill="#111317" stroke="#0d0e12" strokeWidth="1.5" strokeLinejoin="round" />
-            {/* Bottom-Right Patch */}
             <polygon points="66,72 79,75 70,86" fill="#111317" stroke="#0d0e12" strokeWidth="1.5" strokeLinejoin="round" />
-            {/* Bottom-Left Patch */}
             <polygon points="34,72 30,86 21,75" fill="#111317" stroke="#0d0e12" strokeWidth="1.5" strokeLinejoin="round" />
-            {/* Top-Left Patch */}
             <polygon points="26,42 11,48 15,34" fill="#111317" stroke="#0d0e12" strokeWidth="1.5" strokeLinejoin="round" />
 
-            {/* Specular 3D Highlight Sheen */}
+            {/* Specular 3D Highlight Reflection */}
             <ellipse cx="38" cy="30" rx="14" ry="8" fill="#ffffff" fillOpacity="0.45" transform="rotate(-30 38 30)" />
           </svg>
         </div>
       </div>
 
-      {/* Loading Branding & Subtitle */}
-      <div className="text-center mt-6 space-y-2">
-        <h1 className="font-space font-black text-2xl sm:text-3xl tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-orange-400 via-amber-300 to-yellow-400">
+      {/* Responsive Loading Typography */}
+      <div className="text-center mt-4 sm:mt-6 space-y-1.5 sm:space-y-2">
+        <h1 className="font-space font-black text-xl sm:text-2xl md:text-3xl tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-orange-400 via-amber-300 to-yellow-400">
           TARANG 4.0
         </h1>
         <div className="flex items-center justify-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping" />
-          <p className="font-outfit text-xs sm:text-sm uppercase tracking-[0.22em] text-neutral-300 font-semibold">
+          <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-amber-400 animate-ping" />
+          <p className="font-outfit text-[11px] sm:text-xs md:text-sm uppercase tracking-[0.22em] text-neutral-300 font-semibold">
             IGNITING SPORTS ARENA...
           </p>
         </div>
       </div>
 
-      {/* Subtle Progress Bar */}
-      <div className="w-48 h-1 bg-white/10 rounded-full mt-4 overflow-hidden">
+      {/* Responsive Sleek Progress Indicator */}
+      <div className="w-36 sm:w-48 h-1 bg-white/10 rounded-full mt-3 sm:mt-4 overflow-hidden">
         <div
-          className="h-full bg-gradient-to-r from-orange-500 via-amber-400 to-yellow-300 rounded-full animate-[pulse_1s_ease-in-out_infinite]"
+          className="h-full bg-gradient-to-r from-orange-500 via-amber-400 to-yellow-300 rounded-full animate-[pulse_0.8s_ease-in-out_infinite]"
           style={{ width: '100%' }}
         />
       </div>

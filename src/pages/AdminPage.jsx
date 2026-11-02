@@ -301,7 +301,9 @@ export default function AdminPage({ onBackToHome = () => {} }) {
           .map((p, idx) => `${idx + 1}. ${p.name || ''} (${p.rollNo || 'N/A'}${p.role ? ' - ' + p.role : ''}${p.branch ? ', ' + p.branch : ''})`)
           .join('; ');
       } else if (r.selectedSubEvents && r.selectedSubEvents.length > 0) {
-        detailsStr = `Track & Field: ${r.selectedSubEvents.join(', ')}`;
+        detailsStr = r.sportTitle?.toLowerCase().includes('weight')
+          ? `Weight Category: ${r.selectedSubEvents.join(', ')}`
+          : `Track & Field: ${r.selectedSubEvents.join(', ')}`;
       } else {
         detailsStr = entryType === 'Faculty' ? 'Faculty Single Competitor' : 'Individual Competitor';
       }
@@ -1001,7 +1003,7 @@ export default function AdminPage({ onBackToHome = () => {} }) {
                       {reg.isTeamGame ? (
                         <span>{reg.compiledRoster ? reg.compiledRoster.length : 1} Squad Members</span>
                       ) : reg.selectedSubEvents && reg.selectedSubEvents.length > 0 ? (
-                        <span>Track: {reg.selectedSubEvents.join(', ')}</span>
+                        <span>{reg.sportTitle?.toLowerCase().includes('weight') ? 'Weight Class: ' : 'Track: '}{reg.selectedSubEvents.join(', ')}</span>
                       ) : (
                         <span>Single Entry ({reg.venue || 'Arena'})</span>
                       )}

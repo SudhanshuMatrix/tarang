@@ -41,7 +41,11 @@ export default function RegistrationPage({
     email: '',
     phone: '',
     teamName: '',
-    selectedSubEvents: (initialSport && initialSport.toLowerCase().includes('athletics')) ? ['100m Sprint'] : [],
+    selectedSubEvents: (initialSport && initialSport.toLowerCase().includes('athletics'))
+      ? ['100m Sprint']
+      : (initialSport && initialSport.toLowerCase().includes('weight'))
+      ? ['Under 60 kg']
+      : [],
     agreeTerms: false,
   });
 
@@ -76,10 +80,13 @@ export default function RegistrationPage({
     if (initialSport) {
       setSelectedSportName(initialSport);
       const isAthletics = initialSport.toLowerCase().includes('athletics');
+      const isWeightlifting = initialSport.toLowerCase().includes('weight');
       setFormData((prev) => ({
         ...prev,
         selectedSubEvents: isAthletics
           ? (prev.selectedSubEvents.length > 0 ? prev.selectedSubEvents : ['100m Sprint'])
+          : isWeightlifting
+          ? (prev.selectedSubEvents.length > 0 ? prev.selectedSubEvents : ['Under 60 kg'])
           : [],
       }));
     }
@@ -120,6 +127,13 @@ export default function RegistrationPage({
 
   const handleSubEventToggle = (sub) => {
     setFormData((prev) => {
+      const isWeight = currentSport.title.toLowerCase().includes('weight');
+      if (isWeight) {
+        return {
+          ...prev,
+          selectedSubEvents: [sub],
+        };
+      }
       const exists = prev.selectedSubEvents.includes(sub);
       return {
         ...prev,
@@ -204,12 +218,12 @@ export default function RegistrationPage({
       }
     }
 
-    const isAthletics = Boolean(
-      currentSport.subEvents ||
+    const hasSubEvents = Boolean(
+      (currentSport.subEvents && currentSport.subEvents.length > 0) ||
       currentSport.title.toLowerCase().includes('athletics') ||
-      currentSport.title.toLowerCase().includes('track')
+      currentSport.title.toLowerCase().includes('weight')
     );
-    const finalSubEvents = isAthletics ? formData.selectedSubEvents : [];
+    const finalSubEvents = hasSubEvents ? formData.selectedSubEvents : [];
 
     const regId = `TRNG-${Math.floor(100000 + Math.random() * 900000)}`;
     const newReceipt = {
@@ -430,12 +444,14 @@ export default function RegistrationPage({
                   </div>
                 )}
 
-                {/* Athletics Sub-Events strictly for Athletics */}
-                {Boolean(registrationReceipt.sportTitle?.toLowerCase().includes('athletics') || registrationReceipt.subEvents) &&
-                  registrationReceipt.selectedSubEvents &&
-                  registrationReceipt.selectedSubEvents.length > 0 && (
+                {/* Sub-Events for Athletics & Weightlifting */}
+                {Boolean(registrationReceipt.selectedSubEvents && registrationReceipt.selectedSubEvents.length > 0) && (
                   <div className="pass-box p-3 rounded-xl bg-white/[0.03] border border-white/5 space-y-1 sm:col-span-2">
-                    <span className="text-neutral-400 print:text-neutral-600 font-semibold">Entered Track &amp; Field Events:</span>
+                    <span className="text-neutral-400 print:text-neutral-600 font-semibold">
+                      {registrationReceipt.sportTitle?.toLowerCase().includes('weight')
+                        ? 'Entered Weight Category:'
+                        : 'Entered Track & Field Events:'}
+                    </span>
                     <div className="flex flex-wrap gap-1.5 pt-1">
                       {registrationReceipt.selectedSubEvents.map((ev) => (
                         <span key={ev} className="px-2 py-0.5 rounded bg-amber-500/10 text-amber-300 print:bg-amber-100 print:text-amber-800 text-[11px] font-space font-semibold">
@@ -715,11 +731,13 @@ export default function RegistrationPage({
                   </div>
                 </div>
 
-                {/* Athletics Sub-Events Checkboxes */}
+                {/* Sub-Events Checkboxes / Weight Classes */}
                 {currentSport.subEvents && (
                   <div className="pt-4 border-t border-white/10 space-y-3">
                     <label className="block text-xs font-space font-bold tracking-wider uppercase text-amber-400">
-                      Select Track &amp; Field Events to Compete In:
+                      {currentSport.title.toLowerCase().includes('weight')
+                        ? 'Select Weight Category to Compete In:'
+                        : 'Select Track & Field Events to Compete In:'}
                     </label>
                     <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5">
                       {currentSport.subEvents.map((sub) => {
