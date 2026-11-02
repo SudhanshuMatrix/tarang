@@ -34,17 +34,62 @@
     "teamSize": "11 Players + 4 Substitutes",
     "selectedSubEvents": [],
     "compiledRoster": [
-      { "name": "Vikash Kumar", "rollNo": "22105128008", "role": "Team Captain & Leader", "isLeader": true },
-      { "name": "Rohit Raj", "rollNo": "22105128012", "role": "Vice Captain" },
-      { "name": "Sumit Sharma", "rollNo": "22105128019", "role": "Wicket Keeper" },
-      { "name": "Amit Verma", "rollNo": "22105128022", "role": "Opening Batsman" },
-      { "name": "Ritesh Singh", "rollNo": "22105128025", "role": "All-Rounder" },
-      { "name": "Pankaj Kumar", "rollNo": "22105128031", "role": "Fast Bowler" },
-      { "name": "Deepak Yadav", "rollNo": "22105128038", "role": "Spin Bowler" },
-      { "name": "Alok Ranjan", "rollNo": "22105128042", "role": "Batsman" },
-      { "name": "Saurav Jha", "rollNo": "22105128047", "role": "Batsman" },
-      { "name": "Manish Kumar", "rollNo": "22105128051", "role": "Bowler" },
-      { "name": "Praveen Ray", "rollNo": "22105128055", "role": "Bowler" }
+      {
+        "name": "Vikash Kumar",
+        "rollNo": "22105128008",
+        "role": "Team Captain & Leader",
+        "isLeader": true
+      },
+      {
+        "name": "Rohit Raj",
+        "rollNo": "22105128012",
+        "role": "Vice Captain"
+      },
+      {
+        "name": "Sumit Sharma",
+        "rollNo": "22105128019",
+        "role": "Wicket Keeper"
+      },
+      {
+        "name": "Amit Verma",
+        "rollNo": "22105128022",
+        "role": "Opening Batsman"
+      },
+      {
+        "name": "Ritesh Singh",
+        "rollNo": "22105128025",
+        "role": "All-Rounder"
+      },
+      {
+        "name": "Pankaj Kumar",
+        "rollNo": "22105128031",
+        "role": "Fast Bowler"
+      },
+      {
+        "name": "Deepak Yadav",
+        "rollNo": "22105128038",
+        "role": "Spin Bowler"
+      },
+      {
+        "name": "Alok Ranjan",
+        "rollNo": "22105128042",
+        "role": "Batsman"
+      },
+      {
+        "name": "Saurav Jha",
+        "rollNo": "22105128047",
+        "role": "Batsman"
+      },
+      {
+        "name": "Manish Kumar",
+        "rollNo": "22105128051",
+        "role": "Bowler"
+      },
+      {
+        "name": "Praveen Ray",
+        "rollNo": "22105128055",
+        "role": "Bowler"
+      }
     ]
   },
   {
