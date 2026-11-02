@@ -1,12 +1,15 @@
 /**
  * TARANG 4.0 - Portal Audio Engine
  * Plays the official sling-ring portal sound from /sound/portal.mp3
- * Triggered strictly when the website is fully loaded and the portal begins creating.
+ * at FULL MAXIMUM VOLUME (100%), triggered when the website is fully loaded
+ * and the portal begins creating.
  */
 
 class PortalAudioEngine {
   constructor() {
     this.audio = null;
+    this.ctx = null;
+    this.gainNode = null;
     this.hasPlayed = false;
     this.isPlaying = false;
     this.pendingPlay = false;
@@ -20,9 +23,34 @@ class PortalAudioEngine {
     try {
       this.audio = new Audio(this.soundUrl);
       this.audio.preload = 'auto';
+      // Strictly set to 100% maximum volume
       this.audio.volume = 1.0;
 
-      // Handle audio end
+      // Web Audio API routing for maximum boost and pristine dynamics
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) {
+        try {
+          this.ctx = new AudioCtx();
+          const source = this.ctx.createMediaElementSource(this.audio);
+          this.gainNode = this.ctx.createGain();
+          // Boost gain to maximum full volume
+          this.gainNode.gain.setValueAtTime(1.0, this.ctx.currentTime);
+
+          const compressor = this.ctx.createDynamicsCompressor();
+          compressor.threshold.setValueAtTime(-4, this.ctx.currentTime);
+          compressor.knee.setValueAtTime(15, this.ctx.currentTime);
+          compressor.ratio.setValueAtTime(8, this.ctx.currentTime);
+          compressor.attack.setValueAtTime(0.003, this.ctx.currentTime);
+          compressor.release.setValueAtTime(0.15, this.ctx.currentTime);
+
+          source.connect(this.gainNode);
+          this.gainNode.connect(compressor);
+          compressor.connect(this.ctx.destination);
+        } catch (_) {
+          // Fallback to direct HTML5 Audio output
+        }
+      }
+
       this.audio.addEventListener('ended', () => {
         this.isPlaying = false;
       });
@@ -32,7 +60,7 @@ class PortalAudioEngine {
   }
 
   /**
-   * Plays the portal audio when the portal begins creating.
+   * Plays the portal audio at full volume when the portal begins creating.
    */
   playOnLoopStart() {
     if (this.hasPlayed) return;
@@ -40,6 +68,12 @@ class PortalAudioEngine {
 
     if (!this.audio) return;
 
+    if (this.ctx && this.ctx.state === 'suspended') {
+      this.ctx.resume().catch(() => {});
+    }
+
+    // Force 100% volume
+    this.audio.volume = 1.0;
     this.audio.currentTime = 0;
     const playPromise = this.audio.play();
 
@@ -51,7 +85,6 @@ class PortalAudioEngine {
           this.pendingPlay = false;
         })
         .catch((err) => {
-          // Browser Autoplay Policy: audio playback blocked until user interacts
           console.log('Autoplay restriction encountered. Audio queued for first user interaction.');
           this.pendingPlay = true;
           this.setupGestureUnlock();
@@ -80,6 +113,10 @@ class PortalAudioEngine {
 
   resumeIfPending() {
     if (this.pendingPlay && !this.hasPlayed && this.audio) {
+      if (this.ctx && this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+      this.audio.volume = 1.0;
       this.audio.currentTime = 0;
       this.audio
         .play()
@@ -109,7 +146,6 @@ class PortalAudioEngine {
 export const portalAudio = new PortalAudioEngine();
 
 if (typeof window !== 'undefined') {
-  // Pre-load audio in background so it's ready when portal starts
   window.addEventListener('DOMContentLoaded', () => {
     portalAudio.init();
   });

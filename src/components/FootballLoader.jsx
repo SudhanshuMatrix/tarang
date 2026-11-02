@@ -45,24 +45,26 @@ export default function FootballLoader({ isLoading = true, onFinished = () => {}
 
         @keyframes basketballDribble {
           0% {
-            transform: translateY(var(--dribble-h)) rotate(-8deg) scale(0.98, 1.02);
-            animation-timing-function: cubic-bezier(0.65, 0.05, 0.82, 0.35);
+            transform: translateY(var(--dribble-h)) scale(1, 1);
+            animation-timing-function: cubic-bezier(0.62, 0.04, 0.82, 0.35);
           }
-          46% {
-            transform: translateY(0px) rotate(16deg) scale(0.96, 1.06);
+          45% {
+            transform: translateY(0px) scale(0.95, 1.08);
           }
           50% {
-            transform: translateY(7px) rotate(24deg) scale(1.24, 0.76);
+            /* 90-degree perpendicular collision flush against the surface */
+            transform: translateY(7px) scale(1.28, 0.72);
           }
           54% {
-            transform: translateY(-4px) rotate(32deg) scale(0.88, 1.15);
-            animation-timing-function: cubic-bezier(0.15, 0.72, 0.35, 1);
+            /* Instant elastic vertical rebound straight up at 90 degrees */
+            transform: translateY(-4px) scale(0.88, 1.16);
+            animation-timing-function: cubic-bezier(0.12, 0.72, 0.35, 1);
           }
           90% {
-            transform: translateY(var(--dribble-h)) rotate(50deg) scale(1.02, 0.98);
+            transform: translateY(var(--dribble-h)) scale(1.02, 0.98);
           }
           100% {
-            transform: translateY(var(--dribble-h)) rotate(54deg) scale(0.98, 1.02);
+            transform: translateY(var(--dribble-h)) scale(1, 1);
           }
         }
 
