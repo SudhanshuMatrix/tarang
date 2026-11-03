@@ -9,7 +9,7 @@
   "facultyCoordinators": [
     {
       "id": "fac-1",
-      "name": "Prof. Nishant Kumar",
+      "name": "Prof. Nishant Nilay",
       "role": "Sports In-Charge",
       "department": "Faculty Sports Council, GEC Vaishali",
       "email": "nishant.sports@gecvaishali.ac.in",
@@ -18,10 +18,18 @@
     {
       "id": "fac-2",
       "name": "Prof. Sumit Lal",
-      "role": "Joint Sports In-Charge",
+      "role": "Sports Co-coordinator",
       "department": "Faculty Sports Council, GEC Vaishali",
       "email": "sumit.lal@gecvaishali.ac.in",
       "avatar": "/faculty/Sumit lal sir Joint sports incharge.jpeg"
+    },
+    {
+      "id": "fac-3",
+      "name": "Prof. Garima Yadav",
+      "role": "Sports Co-coordinator",
+      "department": "Faculty Sports Council, GEC Vaishali",
+      "email": "garima.sports@gecvaishali.ac.in",
+      "avatar": "/faculty/Garima yadav Sports co-coordinator.jpeg"
     }
   ],
   "secretaries": [
@@ -115,6 +123,14 @@
     },
     {
       "id": "men-7",
+      "name": "Shashank Kumar",
+      "role": "Volleyball Mentor",
+      "game": "Volleyball",
+      "branch": "Discipline Mentor",
+      "avatar": "/team/Shashank kumar Volleyball.jpeg"
+    },
+    {
+      "id": "men-8",
       "name": "Muskan Kumari",
       "role": "Volleyball Mentor (Girls)",
       "game": "Volleyball",
@@ -122,7 +138,7 @@
       "avatar": "/team/Name-Muskan Kumari Game- volleyball.jpeg"
     },
     {
-      "id": "men-8",
+      "id": "men-9",
       "name": "Pritam Kumar",
       "role": "Basketball Mentor",
       "game": "Basketball",
@@ -130,7 +146,7 @@
       "avatar": "/team/Pritam kumar Basketball.jpeg"
     },
     {
-      "id": "men-9",
+      "id": "men-10",
       "name": "Shobha",
       "role": "Basketball Mentor (Girls)",
       "game": "Basketball",
@@ -138,7 +154,7 @@
       "avatar": "/team/Shobha Basketball mentor (girls).jpeg"
     },
     {
-      "id": "men-10",
+      "id": "men-11",
       "name": "Sudhanshu Ranjan",
       "role": "Athletics Mentor",
       "game": "Athletics",
@@ -146,7 +162,7 @@
       "avatar": "/team/Name Sudhanshu Ranjan Game Athletics.jpeg"
     },
     {
-      "id": "men-11",
+      "id": "men-12",
       "name": "Veer",
       "role": "Joint Athletics Mentor (Boys)",
       "game": "Athletics",
@@ -154,7 +170,7 @@
       "avatar": "/team/Veer Joint Athletic mentor (boy).jpeg"
     },
     {
-      "id": "men-12",
+      "id": "men-13",
       "name": "Alok",
       "role": "Chess Mentor",
       "game": "Chess",
@@ -162,7 +178,7 @@
       "avatar": "/team/Alok Chess.jpeg"
     },
     {
-      "id": "men-13",
+      "id": "men-14",
       "name": "Arushi Kumari",
       "role": "Chess Mentor (Girls)",
       "game": "Chess",
@@ -170,7 +186,7 @@
       "avatar": "/team/Name - Arushi kumari Game - Chess.jpeg"
     },
     {
-      "id": "men-14",
+      "id": "men-15",
       "name": "Aryan Raj",
       "role": "Table Tennis Mentor",
       "game": "Table Tennis",
@@ -178,7 +194,7 @@
       "avatar": "/team/Aryan Raj Table Tennis.jpeg"
     },
     {
-      "id": "men-15",
+      "id": "men-16",
       "name": "Sneha Roy",
       "role": "Table Tennis Mentor (Girls)",
       "game": "Table Tennis",
@@ -186,7 +202,7 @@
       "avatar": "/team/Sneha Roy Table Tennis.jpeg"
     },
     {
-      "id": "men-16",
+      "id": "men-17",
       "name": "Ashish Kumar",
       "role": "Carrom Mentor",
       "game": "Carrom",
@@ -194,7 +210,7 @@
       "avatar": "/team/Ashish Kumar carrom.jpeg"
     },
     {
-      "id": "men-17",
+      "id": "men-18",
       "name": "Simran Kumari",
       "role": "Carrom Mentor (Girls)",
       "game": "Carrom",

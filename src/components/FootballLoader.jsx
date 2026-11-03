@@ -1,35 +1,41 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
+import { Play, Volume2 } from 'lucide-react';
 import { portalAudio } from '../utils/portalAudio';
 
 /**
- * TARANG 4.0 - Dynamic Ball Loader (Basketball Dribble Physics)
+ * TARANG 4.0 - Dynamic Loader & Experience Launcher
  * Features:
- * - Snappy, rhythmic basketball dribble cadence (~0.5s cycle)
- * - Palm-push acceleration, crisp court impact compression, and elastic snap rebound
- * - Synchronized floor contact shadow and radiating amber shockwave ripple
- * - Fully responsive for mobile (dvh support, adaptive travel height, compact typography)
- * - Early audio gesture unlock on touch/click
+ * - Dynamic bouncing football while loading
+ * - Replaced with radiant glowing PLAY BUTTON once website is fully loaded
+ * - Synchronously triggers Doctor Strange fiery portal ring and sling-ring audio at the exact same instant
  */
-export default function FootballLoader({ isLoading = true, onFinished = () => {} }) {
+export default function FootballLoader({
+  isLoading = true,
+  onStartPortal = () => {},
+  onFinished = () => {},
+}) {
   const [shouldRender, setShouldRender] = useState(true);
   const [fadeAlpha, setFadeAlpha] = useState(1);
   const [isEntering, setIsEntering] = useState(false);
-  const [earlyClick, setEarlyClick] = useState(false);
 
   const triggerEntry = () => {
     if (isEntering) return;
     setIsEntering(true);
 
-    // 1. Activate audio on this exact user gesture
+    // 1. Prime and authorize audio context synchronously on user gesture
     portalAudio.unlockAudio();
+    portalAudio.setEnabled(true);
+
+    // 2. Trigger Dr. Strange Portal ring animation and sling-ring sound at the EXACT same instant
+    onStartPortal();
     portalAudio.playOnLoopStart();
 
-    // 2. Smoothly fade out the loader overlay
+    // 3. Smooth, swift fade out of the loader overlay
     setFadeAlpha(0);
     setTimeout(() => {
       setShouldRender(false);
       onFinished();
-    }, 450);
+    }, 320);
   };
 
   const handleInteraction = (e) => {
@@ -37,20 +43,12 @@ export default function FootballLoader({ isLoading = true, onFinished = () => {}
       e.stopPropagation();
     }
     if (isLoading) {
-      // Unlock audio early and remember user wanted to start
+      // Early gesture primes Web Audio context so it is ready with 0ms latency
       portalAudio.unlockAudio();
-      setEarlyClick(true);
     } else {
       triggerEntry();
     }
   };
-
-  // If user clicked while still loading, proceed automatically as soon as loading completes
-  useEffect(() => {
-    if (!isLoading && earlyClick && !isEntering) {
-      triggerEntry();
-    }
-  }, [isLoading, earlyClick, isEntering]);
 
   if (!shouldRender) return null;
 
@@ -58,10 +56,10 @@ export default function FootballLoader({ isLoading = true, onFinished = () => {}
     <div
       onClick={handleInteraction}
       onTouchStart={handleInteraction}
-      className="fixed inset-0 z-[9999] bg-[#030305] flex flex-col items-center justify-center select-none transition-opacity duration-500 ease-out h-[100dvh] w-screen px-4 overflow-hidden cursor-pointer"
+      className="fixed inset-0 z-[9999] bg-[#030305] flex flex-col items-center justify-center select-none transition-opacity duration-300 ease-out h-[100dvh] w-full px-4 overflow-hidden cursor-pointer"
       style={{
         opacity: fadeAlpha,
-        pointerEvents: shouldRender ? 'auto' : 'none'
+        pointerEvents: isEntering ? 'none' : 'auto',
       }}
     >
       <style>{`
@@ -83,11 +81,9 @@ export default function FootballLoader({ isLoading = true, onFinished = () => {}
             transform: translateY(0px) scale(0.95, 1.08);
           }
           50% {
-            /* 90-degree perpendicular collision flush against the surface */
             transform: translateY(7px) scale(1.28, 0.72);
           }
           54% {
-            /* Instant elastic vertical rebound straight up at 90 degrees */
             transform: translateY(-4px) scale(0.88, 1.16);
             animation-timing-function: cubic-bezier(0.12, 0.72, 0.35, 1);
           }
@@ -131,90 +127,104 @@ export default function FootballLoader({ isLoading = true, onFinished = () => {}
       `}</style>
 
       {/* Atmospheric Ambient Glow Backdrop */}
-      <div className="absolute w-[300px] h-[300px] sm:w-[450px] sm:h-[450px] rounded-full bg-gradient-to-r from-orange-600/20 via-amber-500/10 to-transparent blur-3xl pointer-events-none" />
+      <div className="absolute w-[300px] h-[300px] sm:w-[450px] sm:h-[450px] rounded-full bg-gradient-to-r from-orange-600/20 via-amber-500/15 to-transparent blur-3xl pointer-events-none" />
 
-      {/* Ball Dribble Arena Stage */}
-      <div className="relative w-36 h-38 sm:w-44 sm:h-48 flex flex-col items-center justify-end">
-        
-        {/* Dynamic Ground Shockwave Ripple (triggers on each floor impact) */}
-        <div
-          className="absolute bottom-1 w-24 sm:w-32 h-6 sm:h-8 rounded-full border border-amber-400/60 pointer-events-none will-change-transform"
-          style={{
-            animation: 'dribbleRipple 0.48s infinite',
-            boxShadow: '0 0 20px rgba(255, 140, 0, 0.6)'
-          }}
-        />
-
-        {/* Dynamic Shadow on Ground (synchronously expands on impact) */}
-        <div
-          className="absolute bottom-2 w-16 sm:w-20 h-4 sm:h-5 rounded-full bg-black/85 blur-[2px] pointer-events-none will-change-transform"
-          style={{
-            animation: 'dribbleShadow 0.48s infinite',
-            boxShadow: '0 0 12px rgba(0, 0, 0, 0.95)'
-          }}
-        />
-
-        {/* Rhythmic Dribbling Ball with Squash & Rebound */}
-        <div
-          className="relative z-10 will-change-transform"
-          style={{
-            animation: 'basketballDribble 0.48s infinite',
-            transformOrigin: 'bottom center'
-          }}
-        >
-          <svg
-            viewBox="0 0 100 100"
-            className="w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 filter drop-shadow-[0_8px_18px_rgba(255,120,0,0.35)]"
-          >
-            <defs>
-              <radialGradient id="ballShading" cx="35%" cy="32%" r="68%">
-                <stop offset="0%" stopColor="#ffffff" />
-                <stop offset="60%" stopColor="#e2e4e8" />
-                <stop offset="85%" stopColor="#b4b8c0" />
-                <stop offset="100%" stopColor="#5a606d" />
-              </radialGradient>
-              <radialGradient id="portalEmber" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stopColor="rgba(255,140,0,0.35)" />
-                <stop offset="100%" stopColor="transparent" />
-              </radialGradient>
-            </defs>
-
-            {/* Ember Atmosphere Glow */}
-            <circle cx="50" cy="50" r="48" fill="url(#portalEmber)" />
-
-            {/* Main Ball Sphere */}
-            <circle cx="50" cy="50" r="45" fill="url(#ballShading)" stroke="#0d0e12" strokeWidth="2.5" />
-
-            {/* Central Black Pentagon */}
-            <polygon
-              points="50,38 61,46 57,59 43,59 39,46"
-              fill="#111317"
-              stroke="#0d0e12"
-              strokeWidth="1.2"
-              strokeLinejoin="round"
+      {/* Central Stage: Dribbling Football while loading -> Replaced by Play Button when loaded */}
+      <div className="relative w-36 h-38 sm:w-44 sm:h-48 flex flex-col items-center justify-center">
+        {isLoading ? (
+          /* ── 1. LOADING STATE: Basketball Dribble Football Animation ── */
+          <div className="relative w-full h-full flex flex-col items-center justify-end">
+            {/* Dynamic Ground Shockwave Ripple */}
+            <div
+              className="absolute bottom-1 w-24 sm:w-32 h-6 sm:h-8 rounded-full border border-amber-400/60 pointer-events-none will-change-transform"
+              style={{
+                animation: 'dribbleRipple 0.48s infinite',
+                boxShadow: '0 0 20px rgba(255, 140, 0, 0.6)',
+              }}
             />
 
-            {/* Connecting Seams */}
-            <line x1="50" y1="38" x2="50" y2="24" stroke="#111317" strokeWidth="2.2" strokeLinecap="round" />
-            <line x1="61" y1="46" x2="74" y2="42" stroke="#111317" strokeWidth="2.2" strokeLinecap="round" />
-            <line x1="57" y1="59" x2="66" y2="72" stroke="#111317" strokeWidth="2.2" strokeLinecap="round" />
-            <line x1="43" y1="59" x2="34" y2="72" stroke="#111317" strokeWidth="2.2" strokeLinecap="round" />
-            <line x1="39" y1="46" x2="26" y2="42" stroke="#111317" strokeWidth="2.2" strokeLinecap="round" />
+            {/* Dynamic Shadow on Ground */}
+            <div
+              className="absolute bottom-2 w-16 sm:w-20 h-4 sm:h-5 rounded-full bg-black/85 blur-[2px] pointer-events-none will-change-transform"
+              style={{
+                animation: 'dribbleShadow 0.48s infinite',
+                boxShadow: '0 0 12px rgba(0, 0, 0, 0.95)',
+              }}
+            />
 
-            {/* Outer Patches */}
-            <polygon points="50,24 40,15 60,15" fill="#111317" stroke="#0d0e12" strokeWidth="1.5" strokeLinejoin="round" />
-            <polygon points="74,42 85,34 89,48" fill="#111317" stroke="#0d0e12" strokeWidth="1.5" strokeLinejoin="round" />
-            <polygon points="66,72 79,75 70,86" fill="#111317" stroke="#0d0e12" strokeWidth="1.5" strokeLinejoin="round" />
-            <polygon points="34,72 30,86 21,75" fill="#111317" stroke="#0d0e12" strokeWidth="1.5" strokeLinejoin="round" />
-            <polygon points="26,42 11,48 15,34" fill="#111317" stroke="#0d0e12" strokeWidth="1.5" strokeLinejoin="round" />
+            {/* Rhythmic Dribbling Ball with Squash & Rebound */}
+            <div
+              className="relative z-10 will-change-transform"
+              style={{
+                animation: 'basketballDribble 0.48s infinite',
+                transformOrigin: 'bottom center',
+              }}
+            >
+              <svg
+                viewBox="0 0 100 100"
+                className="w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 filter drop-shadow-[0_8px_18px_rgba(255,120,0,0.35)]"
+              >
+                <defs>
+                  <radialGradient id="ballShading" cx="35%" cy="32%" r="68%">
+                    <stop offset="0%" stopColor="#ffffff" />
+                    <stop offset="60%" stopColor="#e2e4e8" />
+                    <stop offset="85%" stopColor="#b4b8c0" />
+                    <stop offset="100%" stopColor="#5a606d" />
+                  </radialGradient>
+                  <radialGradient id="portalEmber" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stopColor="rgba(255,140,0,0.35)" />
+                    <stop offset="100%" stopColor="transparent" />
+                  </radialGradient>
+                </defs>
 
-            {/* Specular 3D Highlight Reflection */}
-            <ellipse cx="38" cy="30" rx="14" ry="8" fill="#ffffff" fillOpacity="0.45" transform="rotate(-30 38 30)" />
-          </svg>
-        </div>
+                <circle cx="50" cy="50" r="48" fill="url(#portalEmber)" />
+                <circle cx="50" cy="50" r="45" fill="url(#ballShading)" stroke="#0d0e12" strokeWidth="2.5" />
+                <polygon
+                  points="50,38 61,46 57,59 43,59 39,46"
+                  fill="#111317"
+                  stroke="#0d0e12"
+                  strokeWidth="1.2"
+                  strokeLinejoin="round"
+                />
+                <line x1="50" y1="38" x2="50" y2="24" stroke="#111317" strokeWidth="2.2" strokeLinecap="round" />
+                <line x1="61" y1="46" x2="74" y2="42" stroke="#111317" strokeWidth="2.2" strokeLinecap="round" />
+                <line x1="57" y1="59" x2="66" y2="72" stroke="#111317" strokeWidth="2.2" strokeLinecap="round" />
+                <line x1="43" y1="59" x2="34" y2="72" stroke="#111317" strokeWidth="2.2" strokeLinecap="round" />
+                <line x1="39" y1="46" x2="26" y2="42" stroke="#111317" strokeWidth="2.2" strokeLinecap="round" />
+                <polygon points="50,24 40,15 60,15" fill="#111317" stroke="#0d0e12" strokeWidth="1.5" strokeLinejoin="round" />
+                <polygon points="74,42 85,34 89,48" fill="#111317" stroke="#0d0e12" strokeWidth="1.5" strokeLinejoin="round" />
+                <polygon points="66,72 79,75 70,86" fill="#111317" stroke="#0d0e12" strokeWidth="1.5" strokeLinejoin="round" />
+                <polygon points="34,72 30,86 21,75" fill="#111317" stroke="#0d0e12" strokeWidth="1.5" strokeLinejoin="round" />
+                <polygon points="26,42 11,48 15,34" fill="#111317" stroke="#0d0e12" strokeWidth="1.5" strokeLinejoin="round" />
+                <ellipse cx="38" cy="30" rx="14" ry="8" fill="#ffffff" fillOpacity="0.45" transform="rotate(-30 38 30)" />
+              </svg>
+            </div>
+          </div>
+        ) : (
+          /* ── 2. FULLY LOADED: Radiant Eldritch PLAY BUTTON Replacement ── */
+          <div className="relative flex items-center justify-center animate-in zoom-in-75 fade-in duration-500">
+            {/* Outer Pulsing Shockwave Rings */}
+            <div className="absolute -inset-4 sm:-inset-5 rounded-full border border-amber-400/40 animate-[ping_2.5s_cubic-bezier(0,0,0.2,1)_infinite] pointer-events-none" />
+            <div className="absolute -inset-2 rounded-full border border-orange-500/50 animate-pulse pointer-events-none" />
+
+            {/* Radiant Ambient Core Bloom */}
+            <div className="absolute w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-gradient-to-r from-orange-600/40 via-amber-400/35 to-yellow-300/20 blur-xl pointer-events-none" />
+
+            {/* Glowing Golden Play Disc */}
+            <button
+              type="button"
+              onClick={handleInteraction}
+              className="group relative z-10 w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-gradient-to-tr from-orange-600 via-amber-400 to-yellow-300 p-[3px] shadow-[0_0_40px_rgba(255,140,0,0.85)] hover:shadow-[0_0_65px_rgba(255,180,0,1)] hover:scale-110 active:scale-95 transition-all duration-300 cursor-pointer flex items-center justify-center"
+            >
+              <div className="w-full h-full rounded-full bg-[#08090f] group-hover:bg-[#12111c] flex items-center justify-center transition-colors">
+                <Play className="w-9 h-9 sm:w-11 sm:h-11 text-amber-300 fill-amber-300 ml-1.5 filter drop-shadow-[0_0_12px_rgba(255,180,0,0.95)] transform group-hover:scale-110 transition-transform" />
+              </div>
+            </button>
+          </div>
+        )}
       </div>
 
-      {/* Responsive Loading Typography */}
+      {/* Responsive Loading / Ready Typography */}
       <div className="text-center mt-4 sm:mt-6 space-y-1.5 sm:space-y-2">
         <h1 className="font-space font-black text-xl sm:text-2xl md:text-3xl tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-orange-400 via-amber-300 to-yellow-400">
           TARANG 4.0
@@ -236,7 +246,7 @@ export default function FootballLoader({ isLoading = true, onFinished = () => {}
         )}
       </div>
 
-      {/* Responsive Sleek Progress Indicator */}
+      {/* Progress Bar Indicator */}
       <div className="w-36 sm:w-48 h-1 bg-white/10 rounded-full mt-3 sm:mt-4 overflow-hidden">
         <div
           className={`h-full bg-gradient-to-r from-orange-500 via-amber-400 to-yellow-300 rounded-full ${
@@ -246,12 +256,13 @@ export default function FootballLoader({ isLoading = true, onFinished = () => {}
         />
       </div>
 
-      {/* Simple Text Prompt once loaded */}
+      {/* Click To Enter Prompt with Sound Cue */}
       {!isLoading && (
         <div className="mt-4 sm:mt-5 animate-in fade-in duration-300 text-center">
-          <p className="font-space text-xs sm:text-sm uppercase tracking-[0.22em] text-amber-300 font-bold animate-pulse">
-            Click to start your journey
-          </p>
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-300 font-space text-[11px] sm:text-xs uppercase tracking-wider font-bold shadow-[0_0_20px_rgba(255,140,0,0.3)] animate-pulse">
+            <Volume2 className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+            <span>CLICK PLAY TO ENTER WITH SOUND</span>
+          </div>
         </div>
       )}
     </div>

@@ -34,10 +34,10 @@ export default function Navbar({
 
   return (
     <header
-      className={`fixed top-0 inset-x-0 z-40 transition-all duration-300 px-6 md:px-12 lg:px-16 print:hidden ${
+      className={`fixed top-0 inset-x-0 z-40 transition-all duration-300 px-4 sm:px-6 md:px-12 lg:px-16 print:hidden ${
         isScrolled
-          ? 'py-3.5 bg-black/85 backdrop-blur-md border-b border-white/10 shadow-[0_4px_30px_rgba(0,0,0,0.5)]'
-          : 'pt-7 pb-4 bg-transparent'
+          ? 'py-3 sm:py-3.5 bg-black/90 backdrop-blur-md border-b border-white/10 shadow-[0_4px_30px_rgba(0,0,0,0.5)]'
+          : 'pt-5 sm:pt-7 pb-3 sm:pb-4 bg-transparent'
       }`}
     >
       <div className="max-w-7xl mx-auto w-full flex items-center justify-between">
@@ -51,7 +51,7 @@ export default function Navbar({
           <img
             src="/tarang-text-logo.png"
             alt="TARANG"
-            className="h-7 sm:h-8 md:h-9 w-auto object-contain transition-transform duration-300 group-hover:scale-105"
+            className="h-6 sm:h-8 md:h-9 w-auto object-contain transition-transform duration-300 group-hover:scale-105"
           />
         </a>
 
@@ -127,14 +127,14 @@ export default function Navbar({
 
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="md:hidden mt-3 p-5 glass-panel rounded-2xl border border-orange-500/30 space-y-4 animate-in fade-in slide-in-from-top-4 duration-200 bg-black/95">
-          <div className="flex flex-col space-y-3 text-center font-space tracking-widest text-sm">
+        <div className="md:hidden mt-3 p-4 sm:p-5 glass-panel rounded-2xl border border-orange-500/30 space-y-4 animate-in fade-in slide-in-from-top-4 duration-200 bg-black/95 max-h-[80vh] overflow-y-auto shadow-2xl">
+          <div className="flex flex-col space-y-2 text-center font-space tracking-widest text-sm">
             {navLinks.map((link) => (
               <a
                 key={link.label}
                 href={link.href}
                 onClick={(e) => handleNavClick(e, link)}
-                className={`py-2.5 border-b border-white/5 uppercase font-semibold transition-colors ${
+                className={`py-3 border-b border-white/5 uppercase font-semibold transition-colors active:scale-95 ${
                   link.page === 'team' && currentPage === 'team'
                     ? 'text-amber-400 font-bold'
                     : 'text-neutral-200 hover:text-amber-400'
@@ -148,17 +148,17 @@ export default function Navbar({
               {participantUser ? (
                 <button
                   onClick={() => { setMobileMenuOpen(false); onOpenParticipantPortal(); }}
-                  className="w-full py-3 rounded-xl bg-amber-500/10 border border-amber-500/40 text-amber-300 font-space font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2"
+                  className="w-full py-3 px-3 rounded-xl bg-amber-500/10 border border-amber-500/40 text-amber-300 font-space font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 active:scale-95 transition-transform"
                 >
-                  <User className="w-4 h-4 text-amber-400" />
-                  <span>{participantUser.name} • MY PASSES</span>
+                  <User className="w-4 h-4 text-amber-400 shrink-0" />
+                  <span className="truncate">{participantUser.name} • MY PASSES</span>
                 </button>
               ) : (
                 <button
                   onClick={() => { setMobileMenuOpen(false); onOpenParticipantPortal(); }}
-                  className="w-full py-3 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 text-black font-space font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg"
+                  className="w-full py-3 px-3 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 text-black font-space font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg active:scale-95 transition-transform"
                 >
-                  <User className="w-4 h-4" />
+                  <User className="w-4 h-4 shrink-0" />
                   <span>PARTICIPANT LOGIN / REGISTER</span>
                 </button>
               )}

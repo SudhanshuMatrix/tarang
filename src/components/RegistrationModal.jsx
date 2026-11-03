@@ -68,7 +68,7 @@ export default function RegistrationModal({
 
   const modalContent = (
     <div
-      className="fixed inset-0 z-[99999] flex items-center justify-center p-4 sm:p-6 bg-black/85 backdrop-blur-md overflow-y-auto animate-in fade-in duration-200"
+      className="fixed inset-0 z-[99999] flex items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-md overflow-y-auto animate-in fade-in duration-200"
       onClick={onClose}
     >
       {/* Modal Dialog */}
@@ -80,31 +80,31 @@ export default function RegistrationModal({
         <div className="h-1.5 w-full bg-gradient-to-r from-orange-500 via-amber-400 to-yellow-500" />
 
         {/* Modal Top Bar */}
-        <div className="flex items-center justify-between px-6 py-5 border-b border-white/10">
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-orange-500/10 border border-orange-500/30 flex items-center justify-center">
+        <div className="flex items-center justify-between px-4 sm:px-6 py-4 sm:py-5 border-b border-white/10">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+            <div className="w-8 h-8 rounded-lg bg-orange-500/10 border border-orange-500/30 flex items-center justify-center shrink-0">
               <Flame className="w-4 h-4 text-orange-400" />
             </div>
-            <div>
-              <h3 className="font-space font-bold tracking-wider text-lg text-white">TARANG 4.0 REGISTRATION</h3>
-              <p className="font-outfit text-xs text-neutral-400 tracking-wide">Government Engineering College, Vaishali</p>
+            <div className="min-w-0">
+              <h3 className="font-space font-bold tracking-wider text-base sm:text-lg text-white truncate">TARANG 4.0 REGISTRATION</h3>
+              <p className="font-outfit text-[11px] sm:text-xs text-neutral-400 tracking-wide truncate">Government Engineering College, Vaishali</p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-white/10 transition-colors"
+            className="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer shrink-0 ml-2"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Tabs */}
-        <div className="flex border-b border-white/10 px-6 gap-6 font-space text-xs tracking-widest uppercase">
+        <div className="flex border-b border-white/10 px-4 sm:px-6 gap-4 sm:gap-6 font-space text-[11px] sm:text-xs tracking-widest uppercase overflow-x-auto">
           {['REGISTER', 'SPORTS', 'EVENT INFO'].map((tab) => (
             <button
               key={tab}
               onClick={() => { setActiveTab(tab); setSubmitted(false); }}
-              className={`py-3.5 border-b-2 font-semibold transition-colors ${
+              className={`py-3 sm:py-3.5 border-b-2 font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                 activeTab === tab
                   ? 'border-orange-500 text-orange-400'
                   : 'border-transparent text-neutral-400 hover:text-neutral-200'
@@ -116,7 +116,7 @@ export default function RegistrationModal({
         </div>
 
         {/* Body Content */}
-        <div className="p-6 md:p-8 max-h-[70vh] overflow-y-auto">
+        <div className="p-4 sm:p-6 md:p-8 max-h-[70vh] overflow-y-auto">
           {activeTab === 'REGISTER' && (
             <div>
               {submitted ? (

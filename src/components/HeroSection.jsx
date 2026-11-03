@@ -70,7 +70,7 @@ export default function HeroSection({ onOpenModal = () => {}, isPageReady = true
     <div
       ref={heroRef}
       id="home"
-      className="relative min-h-screen w-full bg-[#030305] text-white flex flex-col justify-between overflow-hidden select-none pt-24 sm:pt-28"
+      className="relative min-h-screen w-full bg-[#030305] text-white flex flex-col justify-between overflow-hidden select-none pt-20 sm:pt-24 md:pt-28"
     >
       {/* 1. Main Background: Epic Sports Dusk Sunset & Stadium Silhouettes
           On mobile (< sm), centered strictly at 59% (focal center of the footballer kicking the soccer ball).
@@ -116,17 +116,17 @@ export default function HeroSection({ onOpenModal = () => {}, isPageReady = true
         </div>
 
         {/* Hero Tagline & Centered Typography */}
-        <div className="relative z-20 text-center -mt-6 sm:-mt-8 md:-mt-10 space-y-1.5 sm:space-y-2">
+        <div className="relative z-20 text-center -mt-6 sm:-mt-8 md:-mt-10 space-y-1.5 sm:space-y-2 px-2">
           {/* Tagline Header with Orange Dash */}
-          <div className="inline-flex items-center justify-center gap-2.5 sm:gap-3">
-            <span className="w-5 sm:w-7 h-[2.5px] bg-gradient-to-r from-orange-500 to-amber-400 rounded-full shadow-[0_0_10px_rgba(255,140,0,0.9)]" />
-            <h2 className="font-space font-extrabold text-[13px] sm:text-[15px] md:text-[17px] tracking-[0.24em] text-neutral-100 uppercase drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
+          <div className="inline-flex items-center justify-center gap-2 sm:gap-3">
+            <span className="w-4 sm:w-7 h-[2.5px] bg-gradient-to-r from-orange-500 to-amber-400 rounded-full shadow-[0_0_10px_rgba(255,140,0,0.9)]" />
+            <h2 className="font-space font-extrabold text-[11.5px] min-[360px]:text-[13px] sm:text-[15px] md:text-[17px] tracking-[0.14em] min-[380px]:tracking-[0.2em] sm:tracking-[0.24em] text-neutral-100 uppercase drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
               MORE THAN JUST A GAME
             </h2>
           </div>
 
           {/* Secondary Subtitle */}
-          <p className="font-outfit font-normal text-xs sm:text-sm md:text-[15px] tracking-[0.16em] text-neutral-300 drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]">
+          <p className="font-outfit font-normal text-[11px] sm:text-sm md:text-[15px] tracking-[0.14em] sm:tracking-[0.16em] text-neutral-300 drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]">
             Sports. Spirit. Together.
           </p>
         </div>
@@ -137,15 +137,15 @@ export default function HeroSection({ onOpenModal = () => {}, isPageReady = true
 
       {/* 5. Floating Audio Prompt (Only visible if browser blocked zero-gesture autoplay) */}
       {audioPromptVisible && (
-        <div className="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 animate-bounce pointer-events-auto">
+        <div className="fixed bottom-24 sm:bottom-20 left-1/2 -translate-x-1/2 z-50 animate-bounce pointer-events-auto max-w-[90vw]">
           <button
             onClick={(e) => {
               e.stopPropagation();
               portalAudio.resumeIfPending();
             }}
-            className="flex items-center gap-2.5 px-5 py-2.5 rounded-full bg-gradient-to-r from-orange-600 via-amber-500 to-yellow-400 text-black font-space font-extrabold text-xs sm:text-sm tracking-wider shadow-[0_0_25px_rgba(255,140,0,0.95)] cursor-pointer hover:scale-105 active:scale-95 transition-all border border-yellow-200/50"
+            className="flex items-center gap-2 sm:gap-2.5 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full bg-gradient-to-r from-orange-600 via-amber-500 to-yellow-400 text-black font-space font-extrabold text-[11px] sm:text-sm tracking-wider shadow-[0_0_25px_rgba(255,140,0,0.95)] cursor-pointer hover:scale-105 active:scale-95 transition-all border border-yellow-200/50 whitespace-nowrap"
           >
-            <span className="text-base animate-pulse">🔊</span>
+            <span className="text-sm sm:text-base animate-pulse">🔊</span>
             <span>TAP FOR SOUND</span>
           </button>
         </div>

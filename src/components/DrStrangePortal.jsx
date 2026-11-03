@@ -294,12 +294,13 @@ export default function DrStrangePortal({
       }
 
       reset() {
-        this.state = 'IGNITING';
+        // Start carving the arc immediately from frame 1 for instant ring & audio sync
+        this.state = 'DRAWING_ARC';
         this.timer = 0;
         this.buildProgress = 0;
-        this.currentRadius = 15;
+        this.currentRadius = 25;
         this.angle = -Math.PI / 2;
-        this.angleVelocity = 0.02;
+        this.angleVelocity = 0.04;
         this.sealFlash = 0;
 
         this.leadSystem = new ParticleSystem(this.center);

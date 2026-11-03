@@ -16,31 +16,31 @@ export default function Footer({ onNavigate = () => {} }) {
   ];
 
   return (
-    <footer id="contacts" className="relative z-20 border-t border-white/10 bg-black/80 backdrop-blur-xl pt-16 pb-12 px-4 sm:px-6 md:px-12 lg:px-16 overflow-hidden print:hidden">
+    <footer id="contacts" className="relative z-20 border-t border-white/10 bg-black/80 backdrop-blur-xl pt-12 sm:pt-16 pb-8 sm:pb-12 px-4 sm:px-6 md:px-12 lg:px-16 overflow-hidden print:hidden">
       
       {/* Top subtle ambient glow */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-[1px] bg-gradient-to-r from-transparent via-amber-500/50 to-transparent" />
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-96 h-20 bg-amber-500/10 blur-[80px] pointer-events-none" />
 
-      <div className="max-w-7xl mx-auto space-y-12">
+      <div className="max-w-7xl mx-auto space-y-8 sm:space-y-12">
         
         {/* Main Footer Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-12">
           
           {/* Brand Info (Cols 1-5) */}
-          <div className="lg:col-span-5 space-y-4">
-            <div className="space-y-2">
+          <div className="lg:col-span-5 space-y-3 sm:space-y-4">
+            <div className="space-y-1.5 sm:space-y-2">
               <img
                 src="/tarang-text-logo.png"
                 alt="TARANG"
-                className="h-10 sm:h-12 w-auto object-contain"
+                className="h-8 sm:h-12 w-auto object-contain"
               />
               <p className="font-outfit text-xs text-amber-400 uppercase tracking-widest font-semibold">
                 ANNUAL SPORTS EXTRAVAGANZA
               </p>
             </div>
 
-            <p className="font-outfit text-neutral-300 text-sm leading-relaxed max-w-md">
+            <p className="font-outfit text-neutral-300 text-xs sm:text-sm leading-relaxed max-w-md">
               The supreme athletic spectacle of Government Engineering College, Vaishali. Uniting over 500+ student and faculty athletes in 12 intense disciplines celebrating strength, sportsmanship, and collegiate pride.
             </p>
           </div>

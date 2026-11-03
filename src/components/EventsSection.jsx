@@ -111,7 +111,7 @@ export default function EventsSection({ onSelectEventForRegister = () => {} }) {
   });
 
   return (
-    <section id="events" className="relative z-20 py-20 md:py-28 px-4 sm:px-6 md:px-12 lg:px-16 overflow-hidden">
+    <section id="events" className="relative z-20 py-12 sm:py-20 md:py-28 px-4 sm:px-6 md:px-12 lg:px-16 overflow-hidden">
       
       {/* Ambient background glows */}
       <div className="absolute top-1/4 right-0 w-96 h-96 bg-orange-500/10 rounded-full blur-[120px] pointer-events-none" />
@@ -120,18 +120,18 @@ export default function EventsSection({ onSelectEventForRegister = () => {} }) {
       <div className="max-w-7xl mx-auto relative z-10">
         
         {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto space-y-4 mb-12">
-          <h2 className="font-space font-extrabold text-3xl sm:text-4xl md:text-5xl text-white tracking-tight uppercase leading-tight">
+        <div className="text-center max-w-3xl mx-auto space-y-3 sm:space-y-4 mb-8 sm:mb-12">
+          <h2 className="font-space font-extrabold text-2xl sm:text-4xl md:text-5xl text-white tracking-tight uppercase leading-tight">
             OFFICIAL <span className="bg-gradient-to-r from-amber-400 via-orange-400 to-yellow-400 bg-clip-text text-transparent">CHAMPIONSHIP DISCIPLINES</span>
           </h2>
 
-          <p className="font-outfit text-neutral-300 text-sm sm:text-base md:text-lg leading-relaxed">
+          <p className="font-outfit text-neutral-300 text-xs sm:text-base md:text-lg leading-relaxed">
             From thunderous cricket boundaries to tactical chess moves and explosive track sprints — explore all 12 disciplines slated for TARANG 4.0.
           </p>
         </div>
 
         {/* ── Search & Filter Controls ── */}
-        <div className="space-y-4 mb-10">
+        <div className="space-y-3 sm:space-y-4 mb-8 sm:mb-10">
           
           <div className="flex flex-col md:flex-row items-center justify-between gap-4">
             {/* Search Input */}
@@ -239,7 +239,7 @@ export default function EventsSection({ onSelectEventForRegister = () => {} }) {
         </div>
 
         {/* ── Events Cards Grid ── */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 items-stretch">
           {filteredEvents.map((event) => {
             const FallbackIcon = iconMap[event.icon] || Trophy;
             const customIconSrc = event.iconUrl || defaultEventIcons[event.id];
@@ -247,16 +247,16 @@ export default function EventsSection({ onSelectEventForRegister = () => {} }) {
             return (
               <div
                 key={event.id}
-                className="group relative flex flex-col justify-between rounded-3xl bg-black/50 border border-white/10 hover:border-amber-500/40 backdrop-blur-md overflow-hidden transition-all duration-300 h-full"
+                className="group relative flex flex-col justify-between rounded-2xl sm:rounded-3xl bg-black/50 border border-white/10 hover:border-amber-500/40 backdrop-blur-md overflow-hidden transition-all duration-300 h-full"
               >
                 {/* Top Glowing Header Strip */}
                 <div className={`h-1.5 w-full bg-gradient-to-r ${event.color || 'from-amber-500 to-orange-500'}`} />
 
-                <div className="p-6 sm:p-7 space-y-5 flex-1 flex flex-col">
+                <div className="p-4 sm:p-6 md:p-7 space-y-4 sm:space-y-5 flex-1 flex flex-col">
                   
                   {/* Top Bar: Dedicated Custom Icon from public/events/ + Category Badge */}
                   <div className="flex items-start justify-between gap-3">
-                    <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-500/20 via-black/50 to-orange-500/10 border border-orange-500/35 p-2.5 flex items-center justify-center group-hover:scale-110 transition-transform shadow-[0_0_20px_rgba(255,140,0,0.25)] shrink-0 bg-black/40 backdrop-blur-sm overflow-hidden">
+                    <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-amber-500/20 via-black/50 to-orange-500/10 border border-orange-500/35 p-2 sm:p-2.5 flex items-center justify-center group-hover:scale-110 transition-transform shadow-[0_0_20px_rgba(255,140,0,0.25)] shrink-0 bg-black/40 backdrop-blur-sm overflow-hidden">
                       {customIconSrc ? (
                         <img
                           src={customIconSrc}
@@ -267,12 +267,12 @@ export default function EventsSection({ onSelectEventForRegister = () => {} }) {
                           }}
                         />
                       ) : (
-                        <FallbackIcon className="w-6 h-6 text-amber-400" />
+                        <FallbackIcon className="w-5 h-5 sm:w-6 sm:h-6 text-amber-400" />
                       )}
                     </div>
 
                     <div className="flex flex-col items-end gap-1.5">
-                      <span className="text-[11px] font-space font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg border border-white/10 bg-white/5 text-neutral-300">
+                      <span className="text-[10px] sm:text-[11px] font-space font-bold uppercase tracking-wider px-2 sm:px-2.5 py-1 rounded-lg border border-white/10 bg-white/5 text-neutral-300">
                         {event.category}
                       </span>
                     </div>
@@ -280,7 +280,7 @@ export default function EventsSection({ onSelectEventForRegister = () => {} }) {
 
                   {/* Title & Tagline */}
                   <div className="space-y-1">
-                    <h3 className="font-space font-extrabold text-2xl text-white group-hover:text-amber-300 transition-colors uppercase tracking-tight min-h-[32px] flex items-center">
+                    <h3 className="font-space font-extrabold text-xl sm:text-2xl text-white group-hover:text-amber-300 transition-colors uppercase tracking-tight min-h-[28px] sm:min-h-[32px] flex items-center">
                       {event.title}
                     </h3>
                     <p className="font-outfit text-xs text-amber-400/90 font-medium">
@@ -290,11 +290,11 @@ export default function EventsSection({ onSelectEventForRegister = () => {} }) {
 
                   {/* Eligibility Badges */}
                   <div className="flex items-center gap-1.5 flex-wrap">
-                    <span className="text-[11px] text-neutral-400 font-space uppercase">Open To:</span>
+                    <span className="text-[10px] sm:text-[11px] text-neutral-400 font-space uppercase">Open To:</span>
                     {event.eligibility.map((group) => (
                       <span
                         key={group}
-                        className="px-2.5 py-0.5 rounded-md border border-amber-500/30 bg-amber-950/30 text-amber-300 text-[11px] font-space font-semibold tracking-wide"
+                        className="px-2 sm:px-2.5 py-0.5 rounded-md border border-amber-500/30 bg-amber-950/30 text-amber-300 text-[10.5px] sm:text-[11px] font-space font-semibold tracking-wide"
                       >
                         {group}
                       </span>
@@ -316,7 +316,7 @@ export default function EventsSection({ onSelectEventForRegister = () => {} }) {
                         {event.subEvents.map((sub) => (
                           <span
                             key={sub}
-                            className="px-2.5 py-1 rounded-lg bg-orange-500/10 border border-orange-500/25 text-orange-200 text-[11px] font-space"
+                            className="px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg bg-orange-500/10 border border-orange-500/25 text-orange-200 text-[10.5px] sm:text-[11px] font-space"
                           >
                             {sub}
                           </span>
@@ -328,13 +328,13 @@ export default function EventsSection({ onSelectEventForRegister = () => {} }) {
                 </div>
 
                 {/* Card Footer Action */}
-                <div className="p-4 sm:p-6 bg-black/40 border-t border-white/10 flex items-center justify-between mt-auto gap-2.5">
+                <div className="p-3.5 sm:p-5 md:p-6 bg-black/40 border-t border-white/10 flex items-center justify-between mt-auto gap-2">
                   {event.rulebookUrl ? (
                     <a
                       href={encodeURI(event.rulebookUrl)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-amber-500/35 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 hover:text-amber-200 text-xs font-space font-semibold tracking-wide transition-all active:scale-95 group/rule shadow-sm"
+                      className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl border border-amber-500/35 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 hover:text-amber-200 text-[11px] sm:text-xs font-space font-semibold tracking-wide transition-all active:scale-95 group/rule shadow-sm"
                       title={`View ${event.title} Official Rulebook (PDF)`}
                     >
                       <FileText className="w-3.5 h-3.5 text-amber-400 group-hover/rule:scale-110 transition-transform" />
@@ -342,13 +342,13 @@ export default function EventsSection({ onSelectEventForRegister = () => {} }) {
                       <ExternalLink className="w-3 h-3 text-amber-400/70" />
                     </a>
                   ) : (
-                    <span className="text-[11px] text-neutral-400 font-space tracking-wider uppercase">
+                    <span className="text-[10px] sm:text-[11px] text-neutral-400 font-space tracking-wider uppercase">
                       Registration Open
                     </span>
                   )}
                   <button
                     onClick={() => onSelectEventForRegister(event.title)}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-space font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer active:scale-95 ml-auto"
+                    className="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-space font-bold text-[11px] sm:text-xs uppercase tracking-wider transition-colors cursor-pointer active:scale-95 ml-auto"
                   >
                     <span>Register</span>
                     <ArrowRight className="w-3.5 h-3.5" />

@@ -221,6 +221,7 @@ function App() {
       {currentPage === 'home' && !hasFinishedLoader && (
         <FootballLoader
           isLoading={isPageLoading}
+          onStartPortal={() => setIsPortalReady(true)}
           onFinished={() => {
             setHasFinishedLoader(true);
             setIsPortalReady(true);
@@ -257,10 +258,9 @@ function App() {
       ) : currentPage === 'team' ? (
         /* ── DEDICATED TEAM / COORDINATORS PAGE ── */
         <div
-          className="relative w-full bg-cover bg-center min-h-screen"
+          className="relative w-full bg-cover bg-center md:bg-fixed min-h-screen"
           style={{
             backgroundImage: "url('/dark-waves-bg.png')",
-            backgroundAttachment: 'fixed',
             backgroundColor: '#02050d',
           }}
         >
@@ -273,10 +273,9 @@ function App() {
       ) : currentPage === 'register' ? (
         /* ── DEDICATED EVENT REGISTRATION PAGE ── */
         <div
-          className="relative w-full bg-[#02050d] bg-cover bg-center min-h-screen print:bg-none print:min-h-0 print:p-0 print:m-0 print:bg-white"
+          className="relative w-full bg-[#02050d] bg-cover bg-center md:bg-fixed min-h-screen print:bg-none print:min-h-0 print:p-0 print:m-0 print:bg-white"
           style={{
             backgroundImage: "url('/dark-waves-bg.png')",
-            backgroundAttachment: 'fixed',
           }}
         >
           <div className="absolute inset-0 bg-[#020612]/85 backdrop-blur-[1px] pointer-events-none print:hidden" />
@@ -297,10 +296,9 @@ function App() {
 
           {/* Post-Hero Sections Container with "Minimal Dark Horizon Waves" Background */}
           <div
-            className="relative w-full bg-cover bg-center"
+            className="relative w-full bg-cover bg-center md:bg-fixed"
             style={{
               backgroundImage: "url('/dark-waves-bg.png')",
-              backgroundAttachment: 'fixed',
               backgroundColor: '#02050d',
             }}
           >

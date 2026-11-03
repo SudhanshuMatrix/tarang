@@ -295,16 +295,16 @@ export default function RegistrationPage({
     <div className="relative min-h-screen w-full bg-cover bg-center text-white select-none print:min-h-0 print:p-0 print:bg-transparent print:bg-none">
       
       {/* Top Banner Spacing for Fixed Navbar */}
-      <div className="pt-28 sm:pt-36 pb-20 px-4 sm:px-6 md:px-12 lg:px-16 max-w-7xl mx-auto relative z-10 print:p-0 print:m-0 print:max-w-none print:bg-transparent">
+      <div className="pt-24 sm:pt-36 pb-16 sm:pb-20 px-3 sm:px-6 md:px-12 lg:px-16 max-w-7xl mx-auto relative z-10 print:p-0 print:m-0 print:max-w-none print:bg-transparent">
         
         {/* Breadcrumb Navigation Buttons */}
-        <div className="flex items-center gap-3 flex-wrap mb-8 print:hidden">
+        <div className="flex items-center gap-2 sm:gap-3 flex-wrap mb-6 sm:mb-8 print:hidden">
           <button
             onClick={onBackToEvents}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/5 border border-white/10 hover:border-amber-500/50 hover:bg-amber-950/30 text-neutral-300 hover:text-white text-xs font-space tracking-wider uppercase transition-all group cursor-pointer"
+            className="inline-flex items-center gap-2 px-3 sm:px-4 py-2 rounded-xl bg-white/5 border border-white/10 hover:border-amber-500/50 hover:bg-amber-950/30 text-neutral-300 hover:text-white text-xs font-space tracking-wider uppercase transition-all group cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4 text-amber-400 group-hover:-translate-x-1 transition-transform" />
-            <span>Back to Events Grid</span>
+            <span>Back to Events</span>
           </button>
 
           <span className="text-neutral-600">/</span>
@@ -350,15 +350,15 @@ export default function RegistrationPage({
               <div className="pass-gradient-accent h-1.5 w-full absolute top-0 inset-x-0 bg-gradient-to-r from-orange-600 via-amber-400 to-yellow-400" />
 
               {/* Pass Header */}
-              <div className="flex items-center justify-between border-b border-white/10 print:border-neutral-300 pb-5 mb-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 print:border-neutral-300 pb-4 sm:pb-5 mb-5 sm:mb-6">
                 <div>
-                  <span className="text-[10px] font-space font-bold tracking-widest uppercase text-amber-400 print:text-amber-800">
+                  <span className="text-[10px] font-space font-bold tracking-widest uppercase text-amber-400 print:text-amber-800 block">
                     {registrationReceipt.isTeamGame ? 'OFFICIAL TEAM PASS (LEADER REGISTRATION)' : 'OFFICIAL ATHLETE PASS'}
                   </span>
                   <h3 className="font-space font-extrabold text-xl sm:text-2xl text-white print:text-black">TARANG 4.0</h3>
                   <p className="font-outfit text-xs text-neutral-400 print:text-neutral-700">Government Engineering College, Vaishali • Annual Sports Festival</p>
                 </div>
-                <div className="text-right">
+                <div className="flex sm:flex-col items-baseline sm:items-end justify-between sm:justify-start pt-1 sm:pt-0 border-t border-white/5 sm:border-0">
                   <span className="text-[10px] font-space tracking-wider text-neutral-400 print:text-neutral-600 block uppercase font-bold">
                     PASS ID
                   </span>
@@ -666,11 +666,11 @@ export default function RegistrationPage({
                     )}
 
                     <div className="space-y-1 min-w-0">
-                      <div className="flex items-center gap-3 flex-wrap">
-                        <h2 className="font-space font-black text-2xl sm:text-3xl text-white uppercase tracking-tight whitespace-nowrap">
+                      <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
+                        <h2 className="font-space font-black text-xl sm:text-2xl md:text-3xl text-white uppercase tracking-tight">
                           {currentSport.title}
                         </h2>
-                        <span className="px-3 py-0.5 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-300 text-xs font-space font-bold uppercase tracking-wider whitespace-nowrap">
+                        <span className="px-2.5 sm:px-3 py-0.5 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-300 text-xs font-space font-bold uppercase tracking-wider">
                           {currentSport.category}
                         </span>
                       </div>
@@ -796,7 +796,7 @@ export default function RegistrationPage({
                         ? 'Select Weight Category to Compete In:'
                         : 'Select Track & Field Events to Compete In:'}
                     </label>
-                    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5">
+                    <div className="grid grid-cols-1 min-[380px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-2.5">
                       {currentSport.subEvents.map((sub) => {
                         const isChecked = formData.selectedSubEvents.includes(sub);
                         return (
@@ -804,7 +804,7 @@ export default function RegistrationPage({
                             key={sub}
                             type="button"
                             onClick={() => handleSubEventToggle(sub)}
-                            className={`p-3 rounded-xl border text-left text-xs font-space transition-all cursor-pointer flex items-center justify-between gap-2 ${
+                            className={`p-2.5 sm:p-3 rounded-xl border text-left text-xs font-space transition-all cursor-pointer flex items-center justify-between gap-2 ${
                               isChecked
                                 ? 'border-amber-400 bg-amber-500/15 text-amber-300 font-bold shadow-[0_0_15px_rgba(255,165,0,0.2)]'
                                 : 'border-white/10 bg-black/40 text-neutral-300 hover:border-white/30'
@@ -1172,7 +1172,7 @@ export default function RegistrationPage({
               <div className="pt-2">
                 <button
                   type="submit"
-                  className="w-full py-4 px-3 rounded-xl font-space font-bold text-xs sm:text-sm tracking-wider uppercase text-black bg-amber-400 hover:bg-amber-300 transition-colors flex items-center justify-center gap-2.5 cursor-pointer whitespace-nowrap"
+                  className="w-full py-4 px-4 rounded-xl font-space font-bold text-xs sm:text-sm tracking-wider uppercase text-black bg-amber-400 hover:bg-amber-300 transition-colors flex items-center justify-center gap-2.5 cursor-pointer leading-tight text-center"
                 >
                   <Flame className="w-4 h-4 text-black shrink-0" />
                   <span>

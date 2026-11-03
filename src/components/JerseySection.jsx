@@ -18,16 +18,16 @@ export default function JerseySection({ onRegister = () => {} }) {
   return (
     <section
       id="jersey"
-      className="relative z-20 py-14 sm:py-20 md:py-28 px-4 sm:px-6 md:px-12 lg:px-16 overflow-hidden select-none"
+      className="relative z-20 py-12 sm:py-20 md:py-28 px-4 sm:px-6 md:px-12 lg:px-16 overflow-hidden select-none"
     >
       {/* Ambient Atmospheric Radial Glow */}
       <div className="absolute top-1/2 left-1/4 -translate-y-1/2 w-[500px] h-[500px] bg-gradient-to-tr from-orange-600/15 via-amber-500/10 to-transparent rounded-full blur-[140px] pointer-events-none" />
       <div className="absolute top-1/3 right-1/4 -translate-y-1/2 w-[450px] h-[450px] bg-gradient-to-bl from-amber-500/10 via-orange-600/10 to-transparent rounded-full blur-[140px] pointer-events-none" />
 
-      <div className="max-w-6xl mx-auto relative z-10 space-y-8 sm:space-y-12">
+      <div className="max-w-6xl mx-auto relative z-10 space-y-6 sm:space-y-12">
         
         {/* Section Header */}
-        <div className="text-center space-y-2.5 max-w-2xl mx-auto">
+        <div className="text-center space-y-2 max-w-2xl mx-auto">
           <h2 className="font-space font-black text-2xl sm:text-4xl md:text-5xl text-white tracking-tight uppercase leading-tight">
             OFFICIAL TARANG <span className="bg-gradient-to-r from-amber-400 via-orange-400 to-yellow-300 bg-clip-text text-transparent">SPORTS JERSEY</span>
           </h2>
@@ -39,7 +39,7 @@ export default function JerseySection({ onRegister = () => {} }) {
         </div>
 
         {/* Symmetrical 2-Card Showcase on PC & Mobile */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 items-stretch">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6 lg:gap-8 items-stretch">
           
           {/* Card 1: Official Jersey Visual */}
           <div className="relative group flex flex-col">
@@ -52,7 +52,7 @@ export default function JerseySection({ onRegister = () => {} }) {
               <div className="h-1 w-full bg-gradient-to-r from-orange-600 via-amber-400 to-yellow-400 shrink-0" />
 
               {/* Jersey Photo Preview */}
-              <div className="relative flex-1 w-full aspect-[4/3] min-h-[300px] sm:min-h-[380px] bg-black/50 overflow-hidden">
+              <div className="relative flex-1 w-full aspect-[4/3] min-h-[250px] sm:min-h-[340px] md:min-h-[380px] bg-black/50 overflow-hidden">
                 <img
                   src="/tarang-official-jersey.jpg"
                   alt="Official TARANG 26 Sports Jersey"
@@ -61,14 +61,14 @@ export default function JerseySection({ onRegister = () => {} }) {
 
                 {/* Sleek Floating Price Tag */}
                 <div className="absolute top-3 right-3 sm:top-4 sm:right-4 z-10">
-                  <span className="px-3.5 py-1.5 rounded-xl bg-black/85 backdrop-blur-md border border-amber-400/50 shadow-lg text-amber-300 font-space font-black text-sm sm:text-base tracking-wide">
+                  <span className="px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-xl bg-black/85 backdrop-blur-md border border-amber-400/50 shadow-lg text-amber-300 font-space font-black text-xs sm:text-base tracking-wide">
                     ₹399
                   </span>
                 </div>
               </div>
 
               {/* Specs Strip */}
-              <div className="px-5 py-3.5 bg-black/80 border-t border-white/10 flex items-center justify-between flex-wrap gap-2 text-[11px] sm:text-xs font-space text-neutral-300 shrink-0">
+              <div className="px-4 sm:px-5 py-3 sm:py-3.5 bg-black/80 border-t border-white/10 flex items-center justify-between flex-wrap gap-2 text-[10.5px] sm:text-xs font-space text-neutral-300 shrink-0">
                 <span className="text-neutral-200">
                   Sublimated Breathable Dry-Fit Mesh
                 </span>
@@ -85,37 +85,37 @@ export default function JerseySection({ onRegister = () => {} }) {
             <div className="absolute -inset-1 rounded-2xl sm:rounded-3xl bg-gradient-to-r from-amber-500/20 via-orange-500/25 to-yellow-500/15 blur-lg opacity-70 group-hover:opacity-100 transition duration-500 pointer-events-none" />
 
             {/* Information Card */}
-            <div className="relative flex-1 flex flex-col justify-between p-6 sm:p-8 rounded-2xl sm:rounded-3xl overflow-hidden border border-amber-500/40 bg-[#0c0d16] shadow-[0_0_40px_rgba(255,140,0,0.2)]">
+            <div className="relative flex-1 flex flex-col justify-between p-4 sm:p-6 md:p-8 rounded-2xl sm:rounded-3xl overflow-hidden border border-amber-500/40 bg-[#0c0d16] shadow-[0_0_40px_rgba(255,140,0,0.2)]">
               {/* Top Accent Gradient Line */}
               <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-yellow-400 via-amber-400 to-orange-600" />
 
-              <div className="space-y-5 pt-1">
+              <div className="space-y-4 sm:space-y-5 pt-1">
                 {/* Rule Header Bar */}
-                <div className="flex items-center justify-between gap-3 pb-4 border-b border-white/10 flex-wrap">
+                <div className="flex items-center justify-between gap-2.5 pb-3 sm:pb-4 border-b border-white/10 flex-wrap">
                   <div className="flex items-center gap-2 text-amber-400">
-                    <AlertCircle className="w-5 h-5 text-amber-400 shrink-0" />
+                    <AlertCircle className="w-4 h-4 sm:w-5 sm:h-5 text-amber-400 shrink-0" />
                     <span className="font-space font-black text-xs sm:text-sm uppercase tracking-wider text-amber-300">
                       MANDATORY TOURNAMENT RULE
                     </span>
                   </div>
-                  <span className="px-3 py-1 rounded-lg bg-amber-400/15 border border-amber-400/40 text-amber-300 font-space font-extrabold text-xs tracking-wider shrink-0 shadow-sm">
+                  <span className="px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-lg bg-amber-400/15 border border-amber-400/40 text-amber-300 font-space font-extrabold text-[11px] sm:text-xs tracking-wider shrink-0 shadow-sm">
                     ₹399 / ATHLETE
                   </span>
                 </div>
 
                 {/* Direct, Less-Text Notice */}
-                <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/20">
+                <div className="p-3 sm:p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/20">
                   <p className="font-space font-bold text-xs sm:text-sm text-neutral-100 uppercase tracking-wide leading-relaxed">
-                    MANDATORY: <span className="text-amber-300 font-normal normal-case font-outfit text-sm">Every participant must purchase and wear this official jersey to compete in TARANG 4.0.</span>
+                    MANDATORY: <span className="text-amber-300 font-normal normal-case font-outfit text-xs sm:text-sm">Every participant must purchase and wear this official jersey to compete in TARANG 4.0.</span>
                   </p>
                 </div>
 
                 {/* Key Points List */}
-                <div className="space-y-3">
+                <div className="space-y-2.5 sm:space-y-3">
                   <span className="text-[11px] sm:text-xs font-space font-bold uppercase tracking-wider text-amber-400 block">
-                    Key Specifications & Details:
+                    Key Specifications &amp; Details:
                   </span>
-                  <div className="space-y-2.5">
+                  <div className="space-y-2 sm:space-y-2.5">
                     {points.map((pt, idx) => (
                       <div key={idx} className="flex items-start gap-2.5 text-xs sm:text-sm font-outfit text-neutral-300">
                         <div className="w-4 h-4 rounded-full bg-amber-400/20 border border-amber-400/40 flex items-center justify-center shrink-0 mt-0.5 text-amber-400">
@@ -132,11 +132,11 @@ export default function JerseySection({ onRegister = () => {} }) {
               </div>
 
               {/* Action Button at Bottom */}
-              <div className="pt-6 sm:pt-7 space-y-2 border-t border-white/10 mt-6">
+              <div className="pt-5 sm:pt-7 space-y-2 border-t border-white/10 mt-5 sm:mt-6">
                 <button
                   type="button"
                   onClick={onRegister}
-                  className="w-full py-4 rounded-xl bg-gradient-to-r from-orange-500 via-amber-400 to-yellow-300 hover:from-orange-400 hover:to-amber-300 text-black font-space font-black text-xs sm:text-sm uppercase tracking-wider shadow-[0_0_25px_rgba(255,140,0,0.4)] hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer flex items-center justify-center gap-2 whitespace-nowrap"
+                  className="w-full py-3.5 sm:py-4 px-3 rounded-xl bg-gradient-to-r from-orange-500 via-amber-400 to-yellow-300 hover:from-orange-400 hover:to-amber-300 text-black font-space font-black text-xs sm:text-sm uppercase tracking-wider shadow-[0_0_25px_rgba(255,140,0,0.4)] hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer flex items-center justify-center gap-2"
                 >
                   <Flame className="w-4 h-4 text-black shrink-0" />
                   <span>CLAIM JERSEY • ₹399</span>

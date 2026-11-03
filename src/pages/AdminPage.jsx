@@ -577,11 +577,11 @@ export default function AdminPage({ onBackToHome = () => {} }) {
         </div>
 
         {/* ── FILTER & SEARCH TOOLBAR ── */}
-        <div className="p-5 rounded-2xl bg-black/50 border border-white/10 space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-3.5">
+        <div className="p-4 sm:p-5 rounded-2xl bg-black/50 border border-white/10 space-y-3 sm:space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-3.5">
             
             {/* Search Input */}
-            <div className="relative md:col-span-1">
+            <div className="relative sm:col-span-2 md:col-span-1">
               <Search className="w-4 h-4 text-neutral-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
@@ -597,7 +597,7 @@ export default function AdminPage({ onBackToHome = () => {} }) {
               <select
                 value={selectedSport}
                 onChange={(e) => setSelectedSport(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-xl bg-black/60 border border-white/15 text-white text-xs font-space focus:border-amber-400 focus:outline-none"
+                className="w-full px-3 py-2.5 rounded-xl bg-black/60 border border-white/15 text-white text-xs font-space focus:border-amber-400 focus:outline-none cursor-pointer"
               >
                 {sports.map(s => (
                   <option key={s} value={s} className="bg-neutral-900 text-white">
@@ -612,11 +612,11 @@ export default function AdminPage({ onBackToHome = () => {} }) {
               <select
                 value={selectedCategory}
                 onChange={(e) => setSelectedCategory(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-xl bg-black/60 border border-white/15 text-white text-xs font-space focus:border-amber-400 focus:outline-none"
+                className="w-full px-3 py-2.5 rounded-xl bg-black/60 border border-white/15 text-white text-xs font-space focus:border-amber-400 focus:outline-none cursor-pointer"
               >
                 {categories.map(c => (
                   <option key={c} value={c} className="bg-neutral-900 text-white">
-                    {c === 'ALL' ? 'All Categories (Boys/Girls/Faculty)' : `Category: ${c}`}
+                    {c === 'ALL' ? 'All Categories' : `Category: ${c}`}
                   </option>
                 ))}
               </select>
@@ -627,11 +627,11 @@ export default function AdminPage({ onBackToHome = () => {} }) {
               <select
                 value={selectedDepartment}
                 onChange={(e) => setSelectedDepartment(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-xl bg-black/60 border border-white/15 text-white text-xs font-space focus:border-amber-400 focus:outline-none"
+                className="w-full px-3 py-2.5 rounded-xl bg-black/60 border border-white/15 text-white text-xs font-space focus:border-amber-400 focus:outline-none cursor-pointer"
               >
                 {departments.map(d => (
                   <option key={d} value={d} className="bg-neutral-900 text-white">
-                    {d === 'ALL' ? 'All Academic Departments' : d}
+                    {d === 'ALL' ? 'All Departments' : d}
                   </option>
                 ))}
               </select>
@@ -639,10 +639,10 @@ export default function AdminPage({ onBackToHome = () => {} }) {
 
           </div>
 
-          <div className="flex items-center justify-between text-xs font-outfit text-neutral-400 pt-1">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between text-xs font-outfit text-neutral-400 pt-1 gap-1">
             <span>
               Showing <strong className="text-white">{filteredRegistrations.length}</strong> of{' '}
-              <strong className="text-white">{totalRegistrations}</strong> total registration entries
+              <strong className="text-white">{totalRegistrations}</strong> entries
             </span>
             {(searchQuery || selectedSport !== 'ALL' || selectedCategory !== 'ALL' || selectedDepartment !== 'ALL') && (
               <button
@@ -652,7 +652,7 @@ export default function AdminPage({ onBackToHome = () => {} }) {
                   setSelectedCategory('ALL');
                   setSelectedDepartment('ALL');
                 }}
-                className="text-amber-400 hover:underline font-space text-[11px] uppercase tracking-wider"
+                className="text-amber-400 hover:underline font-space text-[11px] uppercase tracking-wider self-start sm:self-auto cursor-pointer"
               >
                 Clear Filters
               </button>
@@ -674,7 +674,7 @@ export default function AdminPage({ onBackToHome = () => {} }) {
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse">
+              <table className="w-full text-left border-collapse min-w-[760px]">
                 <thead>
                   <tr className="border-b border-white/10 bg-white/[0.02] text-[11px] font-space font-bold uppercase tracking-wider text-neutral-400">
                     <th className="py-4 px-4 sm:px-6">Registration ID</th>
