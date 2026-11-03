@@ -273,6 +273,7 @@ export default function AdminPage({ onBackToHome = () => {} }) {
       'Entry Type',
       'Discipline',
       'Category',
+      'Shirt / Jersey Size',
       'Team / Club Name',
       'Participant / Captain Name',
       'Roll Number / Staff ID',
@@ -298,7 +299,7 @@ export default function AdminPage({ onBackToHome = () => {} }) {
       let detailsStr = '';
       if (r.isTeamGame && Array.isArray(r.compiledRoster) && r.compiledRoster.length > 0) {
         detailsStr = r.compiledRoster
-          .map((p, idx) => `${idx + 1}. ${p.name || ''} (${p.rollNo || 'N/A'}${p.role ? ' - ' + p.role : ''}${p.branch ? ', ' + p.branch : ''})`)
+          .map((p, idx) => `${idx + 1}. ${p.name || ''} (${p.rollNo || 'N/A'}${p.shirtSize ? ' - Size ' + p.shirtSize : ''}${p.role ? ' - ' + p.role : ''})`)
           .join('; ');
       } else if (r.selectedSubEvents && r.selectedSubEvents.length > 0) {
         detailsStr = r.sportTitle?.toLowerCase().includes('weight')
@@ -314,6 +315,7 @@ export default function AdminPage({ onBackToHome = () => {} }) {
         escapeField(entryType),
         escapeField(r.sportTitle),
         escapeField(r.category),
+        escapeField(r.shirtSize || 'L'),
         escapeField(r.teamName || 'N/A'),
         escapeField(r.name),
         escapeField(r.rollNo),
@@ -722,9 +724,14 @@ export default function AdminPage({ onBackToHome = () => {} }) {
                         <span className="font-bold text-white block text-sm">
                           {reg.name}
                         </span>
-                        <span className="font-mono text-neutral-400 text-[11px] block mt-0.5">
-                          Roll: {reg.rollNo || 'N/A'}
-                        </span>
+                        <div className="flex items-center gap-2 mt-0.5">
+                          <span className="font-mono text-neutral-400 text-[11px]">
+                            Roll: {reg.rollNo || 'N/A'}
+                          </span>
+                          <span className="px-1.5 py-0.2 rounded bg-amber-500/15 border border-amber-500/30 text-amber-300 font-mono text-[9px] font-bold">
+                            Size: {reg.shirtSize || 'L'}
+                          </span>
+                        </div>
                       </td>
 
                       {/* Department & Year */}
@@ -833,11 +840,17 @@ export default function AdminPage({ onBackToHome = () => {} }) {
             </div>
 
             {/* General Info Grid */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs font-outfit">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs font-outfit">
               <div className="p-3 rounded-xl bg-white/[0.02] border border-white/10">
                 <span className="text-neutral-400 text-[10px] font-space uppercase block">Participant / Leader</span>
                 <span className="font-bold text-white text-sm block mt-0.5">{selectedReg.name}</span>
                 <span className="text-neutral-400 font-mono text-[11px]">Roll: {selectedReg.rollNo}</span>
+              </div>
+
+              <div className="p-3 rounded-xl bg-white/[0.02] border border-white/10">
+                <span className="text-neutral-400 text-[10px] font-space uppercase block">Jersey / Shirt Size</span>
+                <span className="font-bold text-amber-300 text-sm block mt-0.5 font-mono">Size {selectedReg.shirtSize || 'L'}</span>
+                <span className="text-neutral-400 text-[11px]">Official Tournament Kit</span>
               </div>
 
               <div className="p-3 rounded-xl bg-white/[0.02] border border-white/10">
@@ -881,6 +894,9 @@ export default function AdminPage({ onBackToHome = () => {} }) {
                         )}
                       </div>
                       <div className="flex items-center gap-3">
+                        <span className="px-1.5 py-0.5 rounded bg-amber-500/10 border border-amber-500/20 text-amber-300 font-mono text-[10px] font-bold">
+                          Size {player.shirtSize || (player.isLeader ? selectedReg.shirtSize || 'L' : 'L')}
+                        </span>
                         <span className="text-neutral-400 font-mono text-[11px]">{player.rollNo}</span>
                         <span className="text-neutral-500 font-space text-[10px] uppercase">{player.role}</span>
                       </div>

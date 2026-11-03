@@ -520,12 +520,16 @@ export default function ParticipantPortal({
                       </div>
 
                       {/* Event Details Grid */}
-                      <div className="grid grid-cols-2 gap-3 text-xs font-outfit pt-3 border-t border-white/5">
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs font-outfit pt-3 border-t border-white/5">
                         <div className="space-y-0.5">
                           <span className="text-neutral-500 text-[10px] font-space uppercase block font-semibold">Category &amp; Year</span>
                           <span className="text-neutral-200 font-medium">{event.category} • {event.year}</span>
                         </div>
                         <div className="space-y-0.5">
+                          <span className="text-neutral-500 text-[10px] font-space uppercase block font-semibold">Jersey / Shirt Size</span>
+                          <span className="text-amber-300 font-bold font-mono">Size {event.shirtSize || 'L'}</span>
+                        </div>
+                        <div className="space-y-0.5 col-span-2 sm:col-span-1">
                           <span className="text-neutral-500 text-[10px] font-space uppercase block font-semibold">Official Venue</span>
                           <span className="text-neutral-200 font-medium truncate block">{event.venue || 'GEC Vaishali Arena'}</span>
                         </div>
@@ -983,6 +987,15 @@ export default function ParticipantPortal({
                   </p>
                 </div>
 
+                <div className="pass-box p-3 rounded-xl bg-white/[0.03] border border-white/5 space-y-1">
+                  <span className="text-neutral-400 print:text-neutral-600 font-semibold text-[11px]">
+                    {selectedPass.isTeamGame ? "Leader's Jersey Size:" : "Shirt / Jersey Size:"}
+                  </span>
+                  <p className="font-bold text-amber-300 print:text-amber-800 text-sm font-space">
+                    Size {selectedPass.shirtSize || 'L'} (Sublimated Mesh)
+                  </p>
+                </div>
+
                 <div className="pass-box p-3 rounded-xl bg-white/[0.03] border border-white/5 space-y-1 sm:col-span-2">
                   <span className="text-neutral-400 print:text-neutral-600 font-semibold text-[11px]">Department / Branch:</span>
                   <p className="font-semibold text-neutral-200 print:text-neutral-900">{selectedPass.department}</p>
@@ -1020,7 +1033,12 @@ export default function ParticipantPortal({
                               </span>
                             )}
                           </div>
-                          <span className="text-neutral-400 print:text-neutral-700 font-mono text-[11px]">{player.rollNo}</span>
+                          <div className="flex items-center gap-3">
+                            <span className="px-2 py-0.5 rounded bg-amber-500/10 border border-amber-500/20 text-amber-300 print:text-amber-900 font-mono text-[10px] font-bold">
+                              Size {player.shirtSize || (player.isLeader ? selectedPass.shirtSize || 'L' : 'L')}
+                            </span>
+                            <span className="text-neutral-400 print:text-neutral-700 font-mono text-[11px]">{player.rollNo}</span>
+                          </div>
                         </div>
                       ))}
                     </div>

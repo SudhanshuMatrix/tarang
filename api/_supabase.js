@@ -156,6 +156,7 @@ export async function addRegistration(payload) {
     phone: payload.phone || '',
     venue: payload.venue || 'Campus Grounds',
     teamSize: payload.teamSize || 'Individual',
+    shirtSize: payload.shirtSize || 'L',
     compiledRoster: Array.isArray(payload.compiledRoster) ? payload.compiledRoster : [],
     selectedSubEvents: Array.isArray(payload.selectedSubEvents) ? payload.selectedSubEvents : []
   };

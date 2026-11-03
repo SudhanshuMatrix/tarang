@@ -41,6 +41,7 @@ export default function RegistrationPage({
     department: 'Computer Science & Engineering (CSE)',
     year: '1st Year',
     category: 'Boys',
+    shirtSize: 'L',
     email: '',
     phone: '',
     teamName: '',
@@ -56,11 +57,11 @@ export default function RegistrationPage({
   const [rosterMode, setRosterMode] = useState('slots'); // 'slots' or 'paste'
   const [rosterText, setRosterText] = useState('');
   const [teamPlayers, setTeamPlayers] = useState([
-    { name: '', rollNo: '', role: 'Vice Captain' },
-    { name: '', rollNo: '', role: 'Player 3' },
-    { name: '', rollNo: '', role: 'Player 4' },
-    { name: '', rollNo: '', role: 'Player 5' },
-    { name: '', rollNo: '', role: 'Player 6' },
+    { name: '', rollNo: '', role: 'Vice Captain', shirtSize: 'L' },
+    { name: '', rollNo: '', role: 'Player 3', shirtSize: 'L' },
+    { name: '', rollNo: '', role: 'Player 4', shirtSize: 'L' },
+    { name: '', rollNo: '', role: 'Player 5', shirtSize: 'L' },
+    { name: '', rollNo: '', role: 'Player 6', shirtSize: 'L' },
   ]);
 
   // Attempt to load live events from public/data/events.json if available
@@ -150,7 +151,7 @@ export default function RegistrationPage({
   const handleAddPlayer = () => {
     setTeamPlayers((prev) => [
       ...prev,
-      { name: '', rollNo: '', role: `Player ${prev.length + 2}` },
+      { name: '', rollNo: '', role: `Player ${prev.length + 2}`, shirtSize: 'L' },
     ]);
   };
 
@@ -192,6 +193,7 @@ export default function RegistrationPage({
         name: formData.name,
         rollNo: formData.rollNo,
         role: 'Team Captain & Leader',
+        shirtSize: formData.shirtSize || 'L',
         isLeader: true,
       };
 
@@ -202,6 +204,7 @@ export default function RegistrationPage({
             name: p.name.trim(),
             rollNo: p.rollNo.trim() || 'N/A',
             role: p.role || `Player ${idx + 2}`,
+            shirtSize: p.shirtSize || 'L',
           }));
         compiledRoster = [leaderEntry, ...otherPlayers];
       } else {
@@ -216,6 +219,7 @@ export default function RegistrationPage({
             name: l,
             rollNo: 'Included',
             role: `Player ${idx + 2}`,
+            shirtSize: 'L',
           })),
         ];
       }
@@ -237,6 +241,7 @@ export default function RegistrationPage({
       sportTitle: currentSport.title,
       selectedSubEvents: finalSubEvents,
       category: formData.category,
+      shirtSize: formData.shirtSize || 'L',
       venue: currentSport.venue,
       teamSize: currentSport.teamSize,
       compiledRoster,
@@ -274,6 +279,7 @@ export default function RegistrationPage({
       department: 'Computer Science & Engineering (CSE)',
       year: '1st Year',
       category: 'Boys',
+      shirtSize: 'L',
       email: '',
       phone: '',
       teamName: '',
@@ -281,11 +287,11 @@ export default function RegistrationPage({
       agreeTerms: false,
     });
     setTeamPlayers([
-      { name: '', rollNo: '', role: 'Vice Captain' },
-      { name: '', rollNo: '', role: 'Player 3' },
-      { name: '', rollNo: '', role: 'Player 4' },
-      { name: '', rollNo: '', role: 'Player 5' },
-      { name: '', rollNo: '', role: 'Player 6' },
+      { name: '', rollNo: '', role: 'Vice Captain', shirtSize: 'L' },
+      { name: '', rollNo: '', role: 'Player 3', shirtSize: 'L' },
+      { name: '', rollNo: '', role: 'Player 4', shirtSize: 'L' },
+      { name: '', rollNo: '', role: 'Player 5', shirtSize: 'L' },
+      { name: '', rollNo: '', role: 'Player 6', shirtSize: 'L' },
     ]);
     setRosterText('');
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -403,6 +409,15 @@ export default function RegistrationPage({
                   </p>
                 </div>
 
+                <div className="pass-box p-3 rounded-xl bg-white/[0.03] border border-white/5 space-y-1">
+                  <span className="text-neutral-400 print:text-neutral-600 font-semibold">
+                    {registrationReceipt.isTeamGame ? "Leader's Shirt / Jersey Size:" : "Shirt / Jersey Size:"}
+                  </span>
+                  <p className="font-bold text-amber-300 print:text-amber-800 text-sm">
+                    Size {registrationReceipt.shirtSize || 'L'} (Sublimated Mesh)
+                  </p>
+                </div>
+
                 <div className="pass-box p-3 rounded-xl bg-white/[0.03] border border-white/5 space-y-1 sm:col-span-2">
                   <span className="text-neutral-400 print:text-neutral-600 font-semibold">Department / Branch:</span>
                   <p className="font-semibold text-neutral-200 print:text-neutral-900">{registrationReceipt.department}</p>
@@ -440,7 +455,12 @@ export default function RegistrationPage({
                               </span>
                             )}
                           </div>
-                          <span className="text-neutral-400 print:text-neutral-700 font-mono text-[11px]">{player.rollNo}</span>
+                          <div className="flex items-center gap-3">
+                            <span className="px-2 py-0.5 rounded bg-amber-500/10 border border-amber-500/20 text-amber-300 print:text-amber-900 font-mono text-[10px] font-bold">
+                              Size {player.shirtSize || (player.isLeader ? registrationReceipt.shirtSize || 'L' : 'L')}
+                            </span>
+                            <span className="text-neutral-400 print:text-neutral-700 font-mono text-[11px]">{player.rollNo}</span>
+                          </div>
                         </div>
                       ))}
                     </div>
@@ -951,24 +971,8 @@ export default function RegistrationPage({
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-                  {/* Participation Category */}
-                  <div className="space-y-1.5">
-                    <label className="block text-xs font-space tracking-wider uppercase text-neutral-300 font-semibold">
-                      Category <span className="text-red-400">*</span>
-                    </label>
-                    <select
-                      value={formData.category}
-                      onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                      className="w-full px-4 py-3 rounded-xl bg-black/70 border border-white/15 text-white focus:border-amber-500 focus:outline-none font-outfit text-sm transition-colors cursor-pointer"
-                    >
-                      <option value="Boys" className="bg-neutral-900 text-white">Boys (Student)</option>
-                      <option value="Girls" className="bg-neutral-900 text-white">Girls (Student)</option>
-                      <option value="Faculty" className="bg-neutral-900 text-white">Faculty Member</option>
-                    </select>
-                  </div>
-
-                  {/* Email Address */}
+                {/* Email Address & Phone */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                   <div className="space-y-1.5">
                     <label className="block text-xs font-space tracking-wider uppercase text-neutral-300 font-semibold">
                       {isTeamGame ? "Leader's Email Address" : 'Email Address'} <span className="text-red-400">*</span>
@@ -983,7 +987,6 @@ export default function RegistrationPage({
                     />
                   </div>
 
-                  {/* Phone Number */}
                   <div className="space-y-1.5">
                     <label className="block text-xs font-space tracking-wider uppercase text-neutral-300 font-semibold">
                       {isTeamGame ? "Leader's WhatsApp / Phone" : 'Phone / WhatsApp'} <span className="text-red-400">*</span>
@@ -996,6 +999,65 @@ export default function RegistrationPage({
                       onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                       className="w-full px-4 py-3 rounded-xl bg-black/50 border border-white/15 text-white placeholder-neutral-500 focus:border-amber-500 focus:outline-none font-outfit text-sm transition-colors"
                     />
+                  </div>
+                </div>
+
+                {/* Category & Shirt / Jersey Size */}
+                <div className="grid grid-cols-1 sm:grid-cols-12 gap-5">
+                  {/* Participation Category */}
+                  <div className="space-y-1.5 sm:col-span-5">
+                    <label className="block text-xs font-space tracking-wider uppercase text-neutral-300 font-semibold">
+                      Category <span className="text-red-400">*</span>
+                    </label>
+                    <select
+                      value={formData.category}
+                      onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+                      className="w-full px-4 py-3 rounded-xl bg-black/70 border border-white/15 text-white focus:border-amber-500 focus:outline-none font-outfit text-sm transition-colors cursor-pointer"
+                    >
+                      <option value="Boys" className="bg-neutral-900 text-white">Boys (Student)</option>
+                      <option value="Girls" className="bg-neutral-900 text-white">Girls (Student)</option>
+                      <option value="Faculty" className="bg-neutral-900 text-white">Faculty Member</option>
+                    </select>
+                  </div>
+
+                  {/* Shirt / Jersey Size */}
+                  <div className="space-y-1.5 sm:col-span-7">
+                    <label className="block text-xs font-space tracking-wider uppercase text-neutral-300 font-semibold flex items-center justify-between">
+                      <span>{isTeamGame ? "Captain's Shirt / Jersey Size" : 'Shirt / Jersey Size'} <span className="text-red-400">*</span></span>
+                      <span className="text-[11px] text-amber-400 font-normal">
+                        Selected: <strong className="text-white font-mono">{formData.shirtSize || 'L'}</strong>
+                        {formData.shirtSize === 'S' && ' (38")'}
+                        {formData.shirtSize === 'M' && ' (40")'}
+                        {formData.shirtSize === 'L' && ' (42")'}
+                        {formData.shirtSize === 'XL' && ' (44")'}
+                        {formData.shirtSize === 'XXL' && ' (46")'}
+                      </span>
+                    </label>
+                    <div className="grid grid-cols-5 gap-1.5 sm:gap-2">
+                      {[
+                        { size: 'S', label: 'S (38)' },
+                        { size: 'M', label: 'M (40)' },
+                        { size: 'L', label: 'L (42)' },
+                        { size: 'XL', label: 'XL (44)' },
+                        { size: 'XXL', label: 'XXL (46)' },
+                      ].map((item) => {
+                        const isSelected = (formData.shirtSize || 'L') === item.size;
+                        return (
+                          <button
+                            key={item.size}
+                            type="button"
+                            onClick={() => setFormData({ ...formData, shirtSize: item.size })}
+                            className={`py-2.5 sm:py-3 rounded-xl border text-center font-space text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                              isSelected
+                                ? 'border-amber-400 bg-amber-400 text-black shadow-[0_0_15px_rgba(255,180,0,0.35)] scale-[1.02]'
+                                : 'border-white/15 bg-black/60 text-neutral-300 hover:border-amber-400/50 hover:text-white'
+                            }`}
+                          >
+                            <span className="block">{item.size}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -1062,9 +1124,14 @@ export default function RegistrationPage({
                       </div>
                     </div>
 
-                    <span className="inline-flex items-center self-start sm:self-center px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-[11px] text-amber-300 font-space uppercase tracking-wider font-semibold shrink-0">
-                      Registered as Leader
-                    </span>
+                    <div className="flex items-center gap-2 self-start sm:self-center">
+                      <span className="px-2.5 py-1 rounded-lg bg-amber-400/15 border border-amber-400/30 text-[11px] text-amber-300 font-space uppercase tracking-wider font-bold">
+                        Jersey: {formData.shirtSize || 'L'}
+                      </span>
+                      <span className="inline-flex items-center px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-[11px] text-amber-300 font-space uppercase tracking-wider font-semibold shrink-0">
+                        Registered as Leader
+                      </span>
+                    </div>
                   </div>
 
                   {rosterMode === 'slots' ? (
@@ -1098,22 +1165,40 @@ export default function RegistrationPage({
                             )}
                           </div>
 
-                          {/* Inputs: 1-col on mobile, 2-col on desktop */}
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                            <input
-                              type="text"
-                              placeholder={`Player ${idx + 2} Full Name`}
-                              value={player.name}
-                              onChange={(e) => handlePlayerChange(idx, 'name', e.target.value)}
-                              className="w-full px-3.5 py-2.5 rounded-xl bg-black/60 border border-white/15 text-white placeholder-neutral-500 focus:border-amber-500 focus:outline-none font-outfit text-xs transition-colors"
-                            />
-                            <input
-                              type="text"
-                              placeholder="Roll No / Staff ID"
-                              value={player.rollNo}
-                              onChange={(e) => handlePlayerChange(idx, 'rollNo', e.target.value)}
-                              className="w-full px-3.5 py-2.5 rounded-xl bg-black/60 border border-white/15 text-white placeholder-neutral-500 focus:border-amber-500 focus:outline-none font-outfit text-xs transition-colors"
-                            />
+                          {/* Inputs: Full Name, Roll No, and Jersey Size */}
+                          <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                            <div className="sm:col-span-5">
+                              <input
+                                type="text"
+                                placeholder={`Player ${idx + 2} Full Name`}
+                                value={player.name}
+                                onChange={(e) => handlePlayerChange(idx, 'name', e.target.value)}
+                                className="w-full px-3.5 py-2.5 rounded-xl bg-black/60 border border-white/15 text-white placeholder-neutral-500 focus:border-amber-500 focus:outline-none font-outfit text-xs transition-colors"
+                              />
+                            </div>
+                            <div className="sm:col-span-4">
+                              <input
+                                type="text"
+                                placeholder="Roll No / Staff ID"
+                                value={player.rollNo}
+                                onChange={(e) => handlePlayerChange(idx, 'rollNo', e.target.value)}
+                                className="w-full px-3.5 py-2.5 rounded-xl bg-black/60 border border-white/15 text-white placeholder-neutral-500 focus:border-amber-500 focus:outline-none font-outfit text-xs transition-colors"
+                              />
+                            </div>
+                            <div className="sm:col-span-3">
+                              <select
+                                value={player.shirtSize || 'L'}
+                                onChange={(e) => handlePlayerChange(idx, 'shirtSize', e.target.value)}
+                                className="w-full px-3 py-2.5 rounded-xl bg-black/70 border border-white/15 text-amber-300 focus:border-amber-500 focus:outline-none font-space font-semibold text-xs transition-colors cursor-pointer"
+                                title="Jersey / Shirt Size"
+                              >
+                                <option value="S" className="bg-neutral-900 text-white">Size S (38)</option>
+                                <option value="M" className="bg-neutral-900 text-white">Size M (40)</option>
+                                <option value="L" className="bg-neutral-900 text-white">Size L (42)</option>
+                                <option value="XL" className="bg-neutral-900 text-white">Size XL (44)</option>
+                                <option value="XXL" className="bg-neutral-900 text-white">Size XXL (46)</option>
+                              </select>
+                            </div>
                           </div>
                         </div>
                       ))}

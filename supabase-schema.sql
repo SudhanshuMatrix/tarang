@@ -22,6 +22,7 @@ CREATE TABLE IF NOT EXISTS registrations (
   "phone" TEXT DEFAULT '',
   "venue" TEXT DEFAULT 'Campus Grounds',
   "teamSize" TEXT DEFAULT 'Individual',
+  "shirtSize" TEXT DEFAULT 'L',
   "compiledRoster" JSONB DEFAULT '[]'::jsonb,
   "selectedSubEvents" JSONB DEFAULT '[]'::jsonb
 );

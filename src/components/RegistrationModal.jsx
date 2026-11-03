@@ -17,6 +17,7 @@ export default function RegistrationModal({
     email: '',
     phone: '',
     category: 'Boys',
+    shirtSize: 'L',
     sport: initialSport || 'Cricket',
   });
 
@@ -199,6 +200,29 @@ export default function RegistrationModal({
                         <option value="Girls" className="bg-neutral-900 text-white">Girls (Student)</option>
                         <option value="Faculty" className="bg-neutral-900 text-white">Faculty Member</option>
                       </select>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-space tracking-wider uppercase text-neutral-300 mb-1.5 flex items-center justify-between">
+                      <span>Shirt / Jersey Size</span>
+                      <span className="text-[11px] text-amber-400 font-mono">Selected: {formData.shirtSize}</span>
+                    </label>
+                    <div className="grid grid-cols-5 gap-2">
+                      {['S', 'M', 'L', 'XL', 'XXL'].map((sz) => (
+                        <button
+                          key={sz}
+                          type="button"
+                          onClick={() => setFormData({ ...formData, shirtSize: sz })}
+                          className={`py-2 rounded-lg border text-center font-space text-xs font-bold transition-all cursor-pointer ${
+                            formData.shirtSize === sz
+                              ? 'border-amber-400 bg-amber-400 text-black font-extrabold shadow-sm'
+                              : 'border-white/10 bg-black/50 text-neutral-300 hover:border-amber-500/40 hover:text-white'
+                          }`}
+                        >
+                          {sz}
+                        </button>
+                      ))}
                     </div>
                   </div>
 
