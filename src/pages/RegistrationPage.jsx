@@ -37,6 +37,19 @@ export default function RegistrationPage({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
   const [registrationReceipt, setRegistrationReceipt] = useState(null);
+  const [userEvents, setUserEvents] = useState([]);
+  const [eventsLoading, setEventsLoading] = useState(false);
+
+  // Current sport details
+  const currentSport =
+    eventsList.find(
+      (e) =>
+        e.title.toLowerCase() === selectedSportName.toLowerCase() ||
+        e.id.toLowerCase() === selectedSportName.toLowerCase()
+    ) || eventsList[0];
+
+  // Relay sub-events config
+  const relaySubEvents = currentSport.relaySubEvents || [];
 
   // Form states
   const [formData, setFormData] = useState({
@@ -67,6 +80,100 @@ export default function RegistrationPage({
     { name: '', rollNo: '', role: 'Player 5', shirtSize: 'L' },
     { name: '', rollNo: '', role: 'Player 6', shirtSize: 'L' },
   ]);
+
+  // Determine if this is a team game
+  // For Athletics: only relay sub-events make it a team game (leader + 3 squad runners)
+  const isRelayOnly = relaySubEvents.length > 0 &&
+    formData.selectedSubEvents.length > 0 &&
+    formData.selectedSubEvents.every(s => relaySubEvents.includes(s));
+
+  const isAthleticsRelay = currentSport.id === 'athletics' && isRelayOnly;
+
+  const isTeamGame = Boolean(
+    isAthleticsRelay ||
+    currentSport.category.toLowerCase().includes('team') ||
+    currentSport.title.toLowerCase() === 'cricket' ||
+    currentSport.title.toLowerCase() === 'volleyball' ||
+    currentSport.title.toLowerCase() === 'kabaddi' ||
+    currentSport.title.toLowerCase() === 'basketball' ||
+    currentSport.title.toLowerCase().includes('tug of war')
+  );
+
+  // Relay teams need exactly 4 runners (leader is #1 + 3 more slots)
+  const isRelay = isAthleticsRelay;
+  const relayTeamSize = 4;
+
+  // Check if current participant has already registered for the active sport
+  const userRoll = (formData.rollNo || participantUser?.rollNo || '').trim().toLowerCase();
+  const userEmail = (formData.email || participantUser?.email || '').trim().toLowerCase();
+  const currentSportTitleLower = (currentSport.title || '').trim().toLowerCase();
+
+  const existingRegistrationForCurrentSport = userEvents.find((ev) => {
+    const sameSport = (ev.sportTitle || '').trim().toLowerCase() === currentSportTitleLower;
+    if (!sameSport) return false;
+    const matchRoll = userRoll && ev.rollNo && ev.rollNo.trim().toLowerCase() === userRoll;
+    const matchEmail = userEmail && ev.email && ev.email.trim().toLowerCase() === userEmail;
+    const matchRoster = userRoll && Array.isArray(ev.compiledRoster) && ev.compiledRoster.some(
+      (p) => p && p.rollNo && String(p.rollNo).trim().toLowerCase() === userRoll
+    );
+    return matchRoll || matchEmail || matchRoster;
+  });
+
+  const isAlreadyRegistered = Boolean(existingRegistrationForCurrentSport);
+
+  // Fetch registered events for the logged-in student
+  const fetchUserEvents = async (user) => {
+    if (!user || (!user.rollNo && !user.email)) return;
+    setEventsLoading(true);
+
+    const uRoll = (user.rollNo || '').trim().toLowerCase();
+    const uEmail = (user.email || '').trim().toLowerCase();
+
+    try {
+      let serverEvents = [];
+      const res = await fetch(`/api/participant/my-events?rollNo=${encodeURIComponent(user.rollNo || '')}&email=${encodeURIComponent(user.email || '')}`);
+      if (res.ok) {
+        const data = await res.json();
+        if (data.success && Array.isArray(data.events)) {
+          serverEvents = data.events;
+        }
+      }
+
+      let localEvents = [];
+      try {
+        const local = JSON.parse(localStorage.getItem('tarang_registrations') || '[]');
+        localEvents = local.filter((r) => {
+          const matchRoll = uRoll && r.rollNo && r.rollNo.trim().toLowerCase() === uRoll;
+          const matchEmail = uEmail && r.email && r.email.trim().toLowerCase() === uEmail;
+          const matchRoster = uRoll && Array.isArray(r.compiledRoster) && r.compiledRoster.some(
+            (p) => p && p.rollNo && String(p.rollNo).trim().toLowerCase() === uRoll
+          );
+          return matchRoll || matchEmail || matchRoster;
+        });
+      } catch (e) {}
+
+      const combinedMap = new Map();
+      serverEvents.forEach((ev) => combinedMap.set(ev.regId, ev));
+      localEvents.forEach((ev) => {
+        if (!combinedMap.has(ev.regId)) combinedMap.set(ev.regId, ev);
+      });
+
+      setUserEvents(Array.from(combinedMap.values()));
+    } catch (err) {
+      console.warn('Error fetching student registered events:', err);
+      try {
+        const local = JSON.parse(localStorage.getItem('tarang_registrations') || '[]');
+        const filtered = local.filter((r) => {
+          const matchRoll = uRoll && r.rollNo && r.rollNo.trim().toLowerCase() === uRoll;
+          const matchEmail = uEmail && r.email && r.email.trim().toLowerCase() === uEmail;
+          return matchRoll || matchEmail;
+        });
+        setUserEvents(filtered);
+      } catch (e) {}
+    } finally {
+      setEventsLoading(false);
+    }
+  };
 
   // Attempt to load live events from public/data/events.json if available
   useEffect(() => {
@@ -100,7 +207,7 @@ export default function RegistrationPage({
     }
   }, [initialSport]);
 
-  // Pre-fill authenticated participant credentials
+  // Pre-fill authenticated participant credentials and fetch user events
   useEffect(() => {
     if (participantUser) {
       setFormData((prev) => ({
@@ -112,36 +219,93 @@ export default function RegistrationPage({
         email: participantUser.email || prev.email,
         phone: participantUser.phone || prev.phone,
       }));
+      fetchUserEvents(participantUser);
+    } else {
+      setUserEvents([]);
     }
   }, [participantUser]);
 
-  // Current sport details
-  const currentSport =
-    eventsList.find(
-      (e) =>
-        e.title.toLowerCase() === selectedSportName.toLowerCase() ||
-        e.id.toLowerCase() === selectedSportName.toLowerCase()
-    ) || eventsList[0];
-
-  // Determine if this is a team game
-  const isTeamGame = Boolean(
-    currentSport.category.toLowerCase().includes('team') ||
-    currentSport.title.toLowerCase() === 'cricket' ||
-    currentSport.title.toLowerCase() === 'volleyball' ||
-    currentSport.title.toLowerCase() === 'kabaddi' ||
-    currentSport.title.toLowerCase() === 'basketball' ||
-    currentSport.title.toLowerCase().includes('tug of war')
-  );
+  // Reset team players roster when switching between relay and non-relay mode
+  useEffect(() => {
+    if (isRelay) {
+      // Relay: exactly 3 extra runner slots (total 4 runners including leader)
+      setTeamPlayers([
+        { name: '', rollNo: '', role: 'Runner 2', shirtSize: 'L' },
+        { name: '', rollNo: '', role: 'Runner 3', shirtSize: 'L' },
+        { name: '', rollNo: '', role: 'Runner 4 (Anchor)', shirtSize: 'L' },
+      ]);
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isRelay]);
 
   const handleSubEventToggle = (sub) => {
     setFormData((prev) => {
-      const isSingleSelect = currentSport.title.toLowerCase().includes('weight') || currentSport.title.toLowerCase().includes('push-up');
+      const title = currentSport.title.toLowerCase();
+      const isSingleSelect = title.includes('weight') || title.includes('push-up') || title.includes('table tennis');
+
       if (isSingleSelect) {
-        return {
-          ...prev,
-          selectedSubEvents: [sub],
-        };
+        return { ...prev, selectedSubEvents: [sub] };
       }
+
+      // ── Gender-lock logic for Badminton, Table Tennis, and other gendered sub-events ──
+      const isMenEvent = sub.toLowerCase().startsWith("men's") || sub.toLowerCase().startsWith("men:");
+      const isWomenEvent = sub.toLowerCase().startsWith("women's") || sub.toLowerCase().startsWith("women:");
+      const isMixedEvent = sub.toLowerCase().startsWith("mixed");
+
+      if (isMenEvent || isWomenEvent || isMixedEvent) {
+        const prevSelected = prev.selectedSubEvents;
+        const alreadySelected = prevSelected.includes(sub);
+
+        if (alreadySelected) {
+          // Deselect
+          return { ...prev, selectedSubEvents: prevSelected.filter(s => s !== sub) };
+        }
+
+        // Check gender conflict: if selecting a men's event, disallow women's and vice versa
+        const hasWomensSelected = prevSelected.some(s => s.toLowerCase().startsWith("women's") || s.toLowerCase().startsWith("women:"));
+        const hasMensSelected = prevSelected.some(s => s.toLowerCase().startsWith("men's") || s.toLowerCase().startsWith("men:"));
+
+        if (isMenEvent && hasWomensSelected) {
+          // Block: can't mix men's and women's events
+          alert("You cannot combine Men's and Women's events. Please deselect Women's events first.");
+          return prev;
+        }
+        if (isWomenEvent && hasMensSelected) {
+          alert("You cannot combine Women's and Men's events. Please deselect Men's events first.");
+          return prev;
+        }
+
+        return { ...prev, selectedSubEvents: [...prevSelected, sub] };
+      }
+
+      // ── Relay sub-events: only one relay per registration (can't mix relay and non-relay in athletics) ──
+      const relayEvs = currentSport.relaySubEvents || [];
+      const isSubRelay = relayEvs.includes(sub);
+
+      if (currentSport.id === 'athletics') {
+        const prevSelected = prev.selectedSubEvents;
+        const alreadySelected = prevSelected.includes(sub);
+
+        if (alreadySelected) {
+          return { ...prev, selectedSubEvents: prevSelected.filter(s => s !== sub) };
+        }
+
+        const hasRelaySelected = prevSelected.some(s => relayEvs.includes(s));
+        const hasNonRelaySelected = prevSelected.some(s => !relayEvs.includes(s));
+
+        if (isSubRelay && hasNonRelaySelected) {
+          alert("Relay events require team leader registration. Please deselect individual track/field events before selecting a relay.");
+          return prev;
+        }
+        if (!isSubRelay && hasRelaySelected) {
+          alert("Individual events cannot be combined with relay events. Please deselect relay events first.");
+          return prev;
+        }
+
+        return { ...prev, selectedSubEvents: [...prevSelected, sub] };
+      }
+
+      // Default toggle
       const exists = prev.selectedSubEvents.includes(sub);
       return {
         ...prev,
@@ -153,13 +317,23 @@ export default function RegistrationPage({
   };
 
   const handleAddPlayer = () => {
+    // For relay events, limit to exactly 3 extra slots (4 total incl. leader)
+    if (isRelay && teamPlayers.length >= relayTeamSize - 1) {
+      alert(`Relay teams require exactly ${relayTeamSize} runners. You already have the maximum squad size.`);
+      return;
+    }
     setTeamPlayers((prev) => [
       ...prev,
-      { name: '', rollNo: '', role: `Player ${prev.length + 2}`, shirtSize: 'L' },
+      { name: '', rollNo: '', role: `Runner ${prev.length + 2}`, shirtSize: 'L' },
     ]);
   };
 
   const handleRemovePlayer = (index) => {
+    // For relay, minimum 3 extra slots (4 total)
+    if (isRelay && teamPlayers.length <= relayTeamSize - 1) {
+      alert(`Relay teams require exactly ${relayTeamSize} runners. You cannot remove runners below the minimum.`);
+      return;
+    }
     setTeamPlayers((prev) => prev.filter((_, idx) => idx !== index));
   };
 
@@ -170,6 +344,25 @@ export default function RegistrationPage({
       return updated;
     });
   };
+
+  // ── Roster duplicate-roll validation (live feedback) ──
+  const getRosterRollConflicts = () => {
+    const conflicts = new Set();
+    const leaderRoll = (formData.rollNo || '').trim().toLowerCase();
+    const rollsSeen = leaderRoll ? [leaderRoll] : [];
+
+    teamPlayers.forEach((p, idx) => {
+      const pRoll = (p.rollNo || '').trim().toLowerCase();
+      if (!pRoll || pRoll === 'n/a') return;
+      if (rollsSeen.includes(pRoll)) {
+        conflicts.add(idx);
+      } else {
+        rollsSeen.push(pRoll);
+      }
+    });
+    return conflicts;
+  };
+  const rosterRollConflicts = isTeamGame ? getRosterRollConflicts() : new Set();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -192,6 +385,55 @@ export default function RegistrationPage({
       return;
     }
 
+    // ── Sub-event validation ──
+    const _hasSubEventsEarly = Boolean(
+      (currentSport.subEvents && currentSport.subEvents.length > 0) ||
+      currentSport.title.toLowerCase().includes('athletics') ||
+      currentSport.title.toLowerCase().includes('weight')
+    );
+    if (_hasSubEventsEarly && formData.selectedSubEvents.length === 0) {
+      setSubmitError('Please select at least one sub-event or category before registering.');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
+    // ── Relay: enforce exactly 4 runners ──
+    if (isRelay) {
+      const filledPlayers = teamPlayers.filter(p => p.name.trim() !== '');
+      if (filledPlayers.length !== relayTeamSize - 1) {
+        alert(`Relay teams require exactly ${relayTeamSize} runners (leader + ${relayTeamSize - 1} others). Please fill all ${relayTeamSize - 1} runner slots.`);
+        return;
+      }
+    }
+
+    // ── Roster duplicate roll-number check ──
+    if (isTeamGame && rosterMode === 'slots') {
+      const leaderRoll = (formData.rollNo || '').trim().toLowerCase();
+      const rollsSeen = leaderRoll ? [leaderRoll] : [];
+      for (let i = 0; i < teamPlayers.length; i++) {
+        const p = teamPlayers[i];
+        if (!p.name.trim()) continue; // Skip empty slots
+        const pRoll = (p.rollNo || '').trim().toLowerCase();
+        if (!pRoll || pRoll === 'n/a') continue;
+        if (rollsSeen.includes(pRoll)) {
+          const conflictSource = pRoll === leaderRoll
+            ? 'the Team Leader'
+            : `Player #${rollsSeen.indexOf(pRoll) + 1} (${teamPlayers[rollsSeen.indexOf(pRoll) - (leaderRoll ? 1 : 0)]?.name || 'earlier slot'})`;
+          alert(`Duplicate roll number detected: "${p.rollNo}" for ${p.name || `Player #${i + 2}`} conflicts with ${conflictSource}. Each squad member must have a unique roll number.`);
+          return;
+        }
+        rollsSeen.push(pRoll);
+      }
+    }
+
+    if (isAlreadyRegistered) {
+      setDuplicateError(
+        `You are already registered for ${currentSport.title}${existingRegistrationForCurrentSport?.regId ? ` (Pass ID: ${existingRegistrationForCurrentSport.regId})` : ''}. Each participant can register only once per event.`
+      );
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
     // ── Local Duplicate Check (Fast feedback) ──
     const existingRegs = JSON.parse(localStorage.getItem('tarang_registrations') || '[]');
     const roll = (formData.rollNo || '').trim().toLowerCase();
@@ -202,7 +444,10 @@ export default function RegistrationPage({
         const sameRoll = roll && r.rollNo && r.rollNo.trim().toLowerCase() === roll;
         const sameEmail = em && r.email && r.email.trim().toLowerCase() === em;
         const sameSport = r.sportTitle && r.sportTitle.trim().toLowerCase() === sport;
-        return sameSport && (sameRoll || sameEmail);
+        // Also check if present in existing team rosters
+        const inExistingRoster = roll && Array.isArray(r.compiledRoster) &&
+          r.compiledRoster.some(p => p && p.rollNo && p.rollNo.trim().toLowerCase() === roll);
+        return sameSport && (sameRoll || sameEmail || inExistingRoster);
       });
       if (alreadyRegistered) {
         setDuplicateError(`You are already registered for ${currentSport.title}. Each participant can only register once per event.`);
@@ -214,11 +459,11 @@ export default function RegistrationPage({
     // Compile squad roster for team games
     let compiledRoster = [];
     if (isTeamGame) {
-      // Leader is always Player 1 / Captain
+      // Leader is always Player 1 / Captain (or Lead Runner for relay)
       const leaderEntry = {
         name: formData.name,
         rollNo: formData.rollNo,
-        role: 'Team Captain & Leader',
+        role: isRelay ? 'Lead Runner (Relay Captain)' : 'Team Captain & Leader',
         shirtSize: formData.shirtSize || 'L',
         isLeader: true,
       };
@@ -229,7 +474,7 @@ export default function RegistrationPage({
           .map((p, idx) => ({
             name: p.name.trim(),
             rollNo: p.rollNo.trim() || 'N/A',
-            role: p.role || `Player ${idx + 2}`,
+            role: p.role || (isRelay ? `Runner ${idx + 2}` : `Player ${idx + 2}`),
             shirtSize: p.shirtSize || 'L',
           }));
         compiledRoster = [leaderEntry, ...otherPlayers];
@@ -244,7 +489,7 @@ export default function RegistrationPage({
           ...lines.map((l, idx) => ({
             name: l,
             rollNo: 'Included',
-            role: `Player ${idx + 2}`,
+            role: isRelay ? `Runner ${idx + 2}` : `Player ${idx + 2}`,
             shirtSize: 'L',
           })),
         ];
@@ -307,6 +552,7 @@ export default function RegistrationPage({
         console.warn('Local storage write warning:', e);
       }
 
+      setUserEvents((prev) => [savedReceipt, ...prev.filter(ev => ev.regId !== savedReceipt.regId)]);
       setRegistrationReceipt(savedReceipt);
       setSubmitted(true);
       setIsSubmitting(false);
@@ -316,10 +562,23 @@ export default function RegistrationPage({
       // Fallback save locally if offline
       try {
         const existing = JSON.parse(localStorage.getItem('tarang_registrations') || '[]');
+        const isOfflineDup = existing.some(r => {
+          const sameSport = (r.sportTitle || '').trim().toLowerCase() === (currentSport.title || '').trim().toLowerCase();
+          const sameRoll = roll && r.rollNo && r.rollNo.trim().toLowerCase() === roll;
+          const sameEmail = em && r.email && r.email.trim().toLowerCase() === em;
+          return sameSport && (sameRoll || sameEmail);
+        });
+        if (isOfflineDup) {
+          setDuplicateError(`You are already registered for ${currentSport.title}.`);
+          setIsSubmitting(false);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
         existing.unshift(newReceipt);
         localStorage.setItem('tarang_registrations', JSON.stringify(existing));
       } catch (e) {}
 
+      setUserEvents((prev) => [newReceipt, ...prev.filter(ev => ev.regId !== newReceipt.regId)]);
       setRegistrationReceipt(newReceipt);
       setSubmitted(true);
       setIsSubmitting(false);
@@ -703,6 +962,126 @@ export default function RegistrationPage({
                   </button>
                 </div>
 
+                {/* Quick Discipline Switcher */}
+                <div className="p-3 sm:p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-2">
+                  <div className="flex items-center justify-between text-xs font-space">
+                    <span className="text-neutral-400 uppercase tracking-wider font-semibold">
+                      Select Tournament Event:
+                    </span>
+                    <span className="text-amber-400 font-bold">
+                      {userEvents.length} Event{userEvents.length === 1 ? '' : 's'} Registered
+                    </span>
+                  </div>
+                  <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-thin">
+                    {eventsList.map((sport) => {
+                      const isSportActive = (currentSport.title || '').toLowerCase() === (sport.title || '').toLowerCase();
+                      const isSportReg = userEvents.some(
+                        (ev) => (ev.sportTitle || '').trim().toLowerCase() === (sport.title || '').trim().toLowerCase()
+                      );
+                      return (
+                        <button
+                          key={sport.id}
+                          type="button"
+                          onClick={() => {
+                            setSelectedSportName(sport.title);
+                            setDuplicateError('');
+                            setSubmitError('');
+                            const isAthletics = sport.title.toLowerCase().includes('athletics');
+                            const isWeightOrPushups = sport.title.toLowerCase().includes('weight') || sport.title.toLowerCase().includes('push-up');
+                            setFormData((prev) => ({
+                              ...prev,
+                              selectedSubEvents: isAthletics
+                                ? ['100m Sprint']
+                                : isWeightOrPushups
+                                ? ['Men: Below 59.0 kg']
+                                : [],
+                            }));
+                          }}
+                          className={`px-3 py-1.5 rounded-xl border text-xs font-space whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5 shrink-0 ${
+                            isSportActive
+                              ? 'border-amber-400 bg-amber-400 text-black font-bold shadow-[0_0_15px_rgba(255,180,0,0.35)]'
+                              : isSportReg
+                              ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300 font-semibold'
+                              : 'border-white/10 bg-black/40 text-neutral-300 hover:border-white/30'
+                          }`}
+                        >
+                          <span>{sport.title}</span>
+                          {isSportReg && (
+                            <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-emerald-500/20 text-emerald-300 font-bold">
+                              ✓ Registered
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Already Registered Notification Banner */}
+                {isAlreadyRegistered && existingRegistrationForCurrentSport && (
+                  <div className="p-4 sm:p-6 rounded-3xl bg-gradient-to-r from-emerald-950/60 via-[#0e1713] to-black border-2 border-emerald-500/50 shadow-[0_0_35px_rgba(16,185,129,0.2)] space-y-4">
+                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                      <div className="flex items-center gap-3">
+                        <div className="w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 flex items-center justify-center shrink-0 shadow-lg">
+                          <CheckCircle className="w-6 h-6" />
+                        </div>
+                        <div>
+                          <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-[10px] font-space font-bold uppercase tracking-wider">
+                            Registration Confirmed
+                          </span>
+                          <h3 className="font-space font-black text-lg sm:text-xl text-white uppercase tracking-tight mt-1">
+                            YOU ARE ALREADY REGISTERED FOR {currentSport.title.toUpperCase()}
+                          </h3>
+                        </div>
+                      </div>
+                      <div className="text-left sm:text-right">
+                        <span className="text-[10px] font-space text-neutral-400 uppercase tracking-wider block font-bold">
+                          OFFICIAL PASS ID
+                        </span>
+                        <span className="font-space font-black text-base sm:text-lg text-amber-300 font-mono">
+                          {existingRegistrationForCurrentSport.regId}
+                        </span>
+                      </div>
+                    </div>
+
+                    <p className="font-outfit text-xs sm:text-sm text-neutral-300 leading-relaxed">
+                      {existingRegistrationForCurrentSport.isTeamGame ? (
+                        <>
+                          You are already registered for <strong>{currentSport.title}</strong> in team{' '}
+                          <span className="text-amber-300 font-bold">"{existingRegistrationForCurrentSport.teamName || 'Your Team'}"</span>. Per festival rules, students can register only once per event.
+                        </>
+                      ) : (
+                        <>
+                          Your official athlete entry for <strong>{currentSport.title}</strong> has already been confirmed. Per festival rules, each student can only register once per discipline.
+                        </>
+                      )}
+                    </p>
+
+                    <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setRegistrationReceipt(existingRegistrationForCurrentSport);
+                          setSubmitted(true);
+                          window.scrollTo({ top: 0, behavior: 'smooth' });
+                        }}
+                        className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-amber-500 hover:from-emerald-400 hover:to-amber-400 text-black font-space font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 shadow-[0_0_20px_rgba(16,185,129,0.3)] cursor-pointer"
+                      >
+                        <Trophy className="w-4 h-4 text-black" />
+                        <span>View My Official Pass</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={onNavigateToMyEvents}
+                        className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-neutral-200 hover:text-white font-space text-xs uppercase tracking-wider transition-colors cursor-pointer"
+                      >
+                        <span>All My Passes &amp; Dashboard</span>
+                      </button>
+                    </div>
+                  </div>
+                )}
+
                 {/* 2. Selected Sport Spotlight Card */}
             <div className="relative w-full rounded-3xl bg-gradient-to-br from-black/90 via-[#0d121c]/95 to-black/90 border border-amber-500/35 backdrop-blur-xl shadow-[0_0_40px_rgba(255,140,0,0.15)] overflow-hidden">
               {currentSport.image && (
@@ -878,21 +1257,57 @@ export default function RegistrationPage({
                     <div className="grid grid-cols-1 min-[380px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-2.5">
                       {currentSport.subEvents.map((sub) => {
                         const isChecked = formData.selectedSubEvents.includes(sub);
+                        const isMen = sub.toLowerCase().startsWith("men's") || sub.toLowerCase().startsWith("men:");
+                        const isWomen = sub.toLowerCase().startsWith("women's") || sub.toLowerCase().startsWith("women:");
+                        const hasMens = formData.selectedSubEvents.some(s => s.toLowerCase().startsWith("men's") || s.toLowerCase().startsWith("men:"));
+                        const hasWomens = formData.selectedSubEvents.some(s => s.toLowerCase().startsWith("women's") || s.toLowerCase().startsWith("women:"));
+                        const relayEvs = currentSport.relaySubEvents || [];
+                        const isRelayItem = relayEvs.includes(sub);
+                        const hasRelay = currentSport.id === 'athletics' && formData.selectedSubEvents.some(s => relayEvs.includes(s));
+                        const hasNonRelay = currentSport.id === 'athletics' && formData.selectedSubEvents.some(s => !relayEvs.includes(s));
+
+                        const isLocked = (!isChecked) && (
+                          (isMen && hasWomens) ||
+                          (isWomen && hasMens) ||
+                          (currentSport.id === 'athletics' && ((isRelayItem && hasNonRelay) || (!isRelayItem && hasRelay)))
+                        );
+
+                        const lockReason = (isMen && hasWomens)
+                          ? "Women's selected"
+                          : (isWomen && hasMens)
+                          ? "Men's selected"
+                          : (isRelayItem && hasNonRelay)
+                          ? "Individual selected"
+                          : (hasRelay && !isRelayItem)
+                          ? "Relay selected"
+                          : null;
+
                         return (
                           <button
                             key={sub}
                             type="button"
-                            onClick={() => handleSubEventToggle(sub)}
-                            className={`p-2.5 sm:p-3 rounded-xl border text-left text-xs font-space transition-all cursor-pointer flex items-center justify-between gap-2 ${
+                            disabled={isLocked}
+                            onClick={() => !isLocked && handleSubEventToggle(sub)}
+                            className={`p-2.5 sm:p-3 rounded-xl border text-left text-xs font-space transition-all flex flex-col justify-between gap-1.5 ${
                               isChecked
-                                ? 'border-amber-400 bg-amber-500/15 text-amber-300 font-bold shadow-[0_0_15px_rgba(255,165,0,0.2)]'
-                                : 'border-white/10 bg-black/40 text-neutral-300 hover:border-white/30'
+                                ? 'border-amber-400 bg-amber-500/15 text-amber-300 font-bold shadow-[0_0_15px_rgba(255,165,0,0.2)] cursor-pointer'
+                                : isLocked
+                                ? 'border-white/5 bg-black/20 text-neutral-500 opacity-40 cursor-not-allowed'
+                                : 'border-white/10 bg-black/40 text-neutral-300 hover:border-white/30 cursor-pointer'
                             }`}
+                            title={lockReason || sub}
                           >
-                            <span className="truncate">{sub}</span>
-                            <span className={`w-3.5 h-3.5 rounded flex items-center justify-center border text-[10px] shrink-0 ${isChecked ? 'border-amber-400 bg-amber-400 text-black' : 'border-neutral-500'}`}>
-                              {isChecked && '✓'}
-                            </span>
+                            <div className="flex items-center justify-between gap-2 w-full">
+                              <span className="truncate">{sub}</span>
+                              <span className={`w-3.5 h-3.5 rounded flex items-center justify-center border text-[10px] shrink-0 ${isChecked ? 'border-amber-400 bg-amber-400 text-black' : 'border-neutral-500'}`}>
+                                {isChecked && '✓'}
+                              </span>
+                            </div>
+                            {isLocked && lockReason && (
+                              <span className="text-[9px] text-amber-500/80 font-mono tracking-tight block">
+                                Locked: {lockReason}
+                              </span>
+                            )}
                           </button>
                         );
                       })}
@@ -1221,81 +1636,115 @@ export default function RegistrationPage({
                   {rosterMode === 'slots' ? (
                     /* Dynamic Player Rows */
                     <div className="space-y-3">
-                      {teamPlayers.map((player, idx) => (
-                        <div
-                          key={idx}
-                          className="p-3 sm:p-3.5 rounded-2xl bg-black/40 border border-white/10 space-y-2.5 group hover:border-amber-500/30 transition-colors"
-                        >
-                          {/* Card Header: Slot #, Role label, and Remove button aligned cleanly on the right */}
-                          <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-2">
-                              <span className="w-6 h-6 rounded-md bg-white/5 border border-white/10 text-neutral-400 font-mono text-[11px] font-bold flex items-center justify-center">
-                                #{idx + 2}
-                              </span>
-                              <span className="text-xs font-space font-bold text-neutral-300">
-                                {player.role || `Player ${idx + 2}`}
-                              </span>
+                      {teamPlayers.map((player, idx) => {
+                        const hasConflict = rosterRollConflicts.has(idx);
+                        const roleTitle = isRelay
+                          ? idx === 0
+                            ? 'Runner 2'
+                            : idx === 1
+                            ? 'Runner 3'
+                            : 'Runner 4 (Anchor)'
+                          : player.role || `Player ${idx + 2}`;
+
+                        return (
+                          <div
+                            key={idx}
+                            className={`p-3 sm:p-3.5 rounded-2xl ${
+                              hasConflict
+                                ? 'bg-red-950/30 border-2 border-red-500/80 shadow-[0_0_15px_rgba(239,68,68,0.25)]'
+                                : 'bg-black/40 border border-white/10'
+                            } space-y-2.5 group hover:border-amber-500/30 transition-colors`}
+                          >
+                            {/* Card Header: Slot #, Role label, and Remove button */}
+                            <div className="flex items-center justify-between">
+                              <div className="flex items-center gap-2">
+                                <span className={`w-6 h-6 rounded-md font-mono text-[11px] font-bold flex items-center justify-center ${
+                                  hasConflict ? 'bg-red-500/20 text-red-300 border border-red-500/40' : 'bg-white/5 border border-white/10 text-neutral-400'
+                                }`}>
+                                  #{idx + 2}
+                                </span>
+                                <span className={`text-xs font-space font-bold ${hasConflict ? 'text-red-300' : 'text-neutral-300'}`}>
+                                  {roleTitle}
+                                </span>
+                              </div>
+
+                              {(!isRelay || teamPlayers.length > relayTeamSize - 1) && teamPlayers.length > 2 && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleRemovePlayer(idx)}
+                                  className="p-1.5 rounded-lg text-neutral-500 hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer"
+                                  title="Remove player slot"
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                </button>
+                              )}
                             </div>
 
-                            {teamPlayers.length > 2 && (
-                              <button
-                                type="button"
-                                onClick={() => handleRemovePlayer(idx)}
-                                className="p-1.5 rounded-lg text-neutral-500 hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer"
-                                title="Remove player slot"
-                              >
-                                <Trash2 className="w-4 h-4" />
-                              </button>
+                            {/* Inputs: Full Name, Roll No, and Jersey Size */}
+                            <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                              <div className="sm:col-span-5">
+                                <input
+                                  type="text"
+                                  placeholder={isRelay ? `Runner ${idx + 2} Full Name` : `Player ${idx + 2} Full Name`}
+                                  value={player.name}
+                                  onChange={(e) => handlePlayerChange(idx, 'name', e.target.value)}
+                                  className="w-full px-3.5 py-2.5 rounded-xl bg-black/60 border border-white/15 text-white placeholder-neutral-500 focus:border-amber-500 focus:outline-none font-outfit text-xs transition-colors"
+                                />
+                              </div>
+                              <div className="sm:col-span-4">
+                                <input
+                                  type="text"
+                                  placeholder="Roll No / Staff ID"
+                                  value={player.rollNo}
+                                  onChange={(e) => handlePlayerChange(idx, 'rollNo', e.target.value)}
+                                  className={`w-full px-3.5 py-2.5 rounded-xl bg-black/60 border ${
+                                    hasConflict ? 'border-red-500/80 text-red-200' : 'border-white/15 text-white'
+                                  } placeholder-neutral-500 focus:border-amber-500 focus:outline-none font-outfit text-xs transition-colors`}
+                                />
+                              </div>
+                              <div className="sm:col-span-3">
+                                <select
+                                  value={player.shirtSize || 'L'}
+                                  onChange={(e) => handlePlayerChange(idx, 'shirtSize', e.target.value)}
+                                  className="w-full px-3 py-2.5 rounded-xl bg-black/70 border border-white/15 text-amber-300 focus:border-amber-500 focus:outline-none font-space font-semibold text-xs transition-colors cursor-pointer"
+                                  title="Jersey / Shirt Size"
+                                >
+                                  <option value="S" className="bg-neutral-900 text-white">Size S (38)</option>
+                                  <option value="M" className="bg-neutral-900 text-white">Size M (40)</option>
+                                  <option value="L" className="bg-neutral-900 text-white">Size L (42)</option>
+                                  <option value="XL" className="bg-neutral-900 text-white">Size XL (44)</option>
+                                  <option value="XXL" className="bg-neutral-900 text-white">Size XXL (46)</option>
+                                </select>
+                              </div>
+                            </div>
+
+                            {/* Duplicate Conflict Warning Notice */}
+                            {hasConflict && (
+                              <p className="text-xs text-red-400 font-space font-semibold flex items-center gap-1.5 pt-0.5">
+                                <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                                <span>Duplicate player roll number! This student is already entered in this squad or is the team leader.</span>
+                              </p>
                             )}
                           </div>
-
-                          {/* Inputs: Full Name, Roll No, and Jersey Size */}
-                          <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">
-                            <div className="sm:col-span-5">
-                              <input
-                                type="text"
-                                placeholder={`Player ${idx + 2} Full Name`}
-                                value={player.name}
-                                onChange={(e) => handlePlayerChange(idx, 'name', e.target.value)}
-                                className="w-full px-3.5 py-2.5 rounded-xl bg-black/60 border border-white/15 text-white placeholder-neutral-500 focus:border-amber-500 focus:outline-none font-outfit text-xs transition-colors"
-                              />
-                            </div>
-                            <div className="sm:col-span-4">
-                              <input
-                                type="text"
-                                placeholder="Roll No / Staff ID"
-                                value={player.rollNo}
-                                onChange={(e) => handlePlayerChange(idx, 'rollNo', e.target.value)}
-                                className="w-full px-3.5 py-2.5 rounded-xl bg-black/60 border border-white/15 text-white placeholder-neutral-500 focus:border-amber-500 focus:outline-none font-outfit text-xs transition-colors"
-                              />
-                            </div>
-                            <div className="sm:col-span-3">
-                              <select
-                                value={player.shirtSize || 'L'}
-                                onChange={(e) => handlePlayerChange(idx, 'shirtSize', e.target.value)}
-                                className="w-full px-3 py-2.5 rounded-xl bg-black/70 border border-white/15 text-amber-300 focus:border-amber-500 focus:outline-none font-space font-semibold text-xs transition-colors cursor-pointer"
-                                title="Jersey / Shirt Size"
-                              >
-                                <option value="S" className="bg-neutral-900 text-white">Size S (38)</option>
-                                <option value="M" className="bg-neutral-900 text-white">Size M (40)</option>
-                                <option value="L" className="bg-neutral-900 text-white">Size L (42)</option>
-                                <option value="XL" className="bg-neutral-900 text-white">Size XL (44)</option>
-                                <option value="XXL" className="bg-neutral-900 text-white">Size XXL (46)</option>
-                              </select>
-                            </div>
-                          </div>
-                        </div>
-                      ))}
+                        );
+                      })}
 
                       {/* Add Player Slot Button */}
-                      <button
-                        type="button"
-                        onClick={handleAddPlayer}
-                        className="w-full py-3 rounded-xl border border-dashed border-amber-500/40 hover:border-amber-400 text-amber-400 hover:text-amber-300 font-space text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 bg-amber-500/5 hover:bg-amber-500/10 transition-all cursor-pointer"
-                      >
-                        <Plus className="w-4 h-4" />
-                        <span>Add Another Player Slot</span>
-                      </button>
+                      {(!isRelay || teamPlayers.length < relayTeamSize - 1) && (
+                        <button
+                          type="button"
+                          onClick={handleAddPlayer}
+                          className="w-full py-3 rounded-xl border border-dashed border-amber-500/40 hover:border-amber-400 text-amber-400 hover:text-amber-300 font-space text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 bg-amber-500/5 hover:bg-amber-500/10 transition-all cursor-pointer"
+                        >
+                          <Plus className="w-4 h-4" />
+                          <span>{isRelay ? 'Add Runner Slot' : 'Add Another Player Slot'}</span>
+                        </button>
+                      )}
+                      {isRelay && teamPlayers.length >= relayTeamSize - 1 && (
+                        <p className="text-center text-[11px] font-space text-amber-400/80 uppercase tracking-wider py-1">
+                          ✓ Relay squad complete (4 total runners: Leader + 3 runners)
+                        </p>
+                      )}
                     </div>
                   ) : (
                     /* Paste List Textarea */
@@ -1339,17 +1788,54 @@ export default function RegistrationPage({
 
               {/* Submit CTA */}
               <div className="pt-2">
-                <button
-                  type="submit"
-                  className="w-full py-4 px-4 rounded-xl font-space font-bold text-xs sm:text-sm tracking-wider uppercase text-black bg-amber-400 hover:bg-amber-300 transition-colors flex items-center justify-center gap-2.5 cursor-pointer leading-tight text-center"
-                >
-                  <Flame className="w-4 h-4 text-black shrink-0" />
-                  <span>
-                    {isTeamGame
-                      ? `REGISTER TEAM FOR ${currentSport.title.toUpperCase()}`
-                      : `CONFIRM & REGISTER FOR ${currentSport.title.toUpperCase()}`}
-                  </span>
-                </button>
+                {isAlreadyRegistered ? (
+                  <div className="space-y-2">
+                    <button
+                      type="button"
+                      disabled
+                      className="w-full py-4 px-4 rounded-xl font-space font-bold text-xs sm:text-sm tracking-wider uppercase text-neutral-400 bg-neutral-900 border border-neutral-700/80 cursor-not-allowed flex items-center justify-center gap-2.5 shadow-inner"
+                    >
+                      <Lock className="w-4 h-4 text-amber-500/80 shrink-0" />
+                      <span>
+                        ALREADY REGISTERED FOR {currentSport.title.toUpperCase()} (PASS: {existingRegistrationForCurrentSport?.regId})
+                      </span>
+                    </button>
+                    <p className="text-center text-[11px] font-outfit text-neutral-400">
+                      You are already officially enrolled for this event. Click{' '}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setRegistrationReceipt(existingRegistrationForCurrentSport);
+                          setSubmitted(true);
+                          window.scrollTo({ top: 0, behavior: 'smooth' });
+                        }}
+                        className="text-amber-400 underline font-semibold hover:text-amber-300 cursor-pointer"
+                      >
+                        "View My Official Pass"
+                      </button>{' '}
+                      to view or print your tournament credential.
+                    </p>
+                  </div>
+                ) : (
+                  <button
+                    type="submit"
+                    disabled={isSubmitting || rosterRollConflicts.size > 0}
+                    className={`w-full py-4 px-4 rounded-xl font-space font-bold text-xs sm:text-sm tracking-wider uppercase text-black bg-amber-400 hover:bg-amber-300 transition-colors flex items-center justify-center gap-2.5 cursor-pointer leading-tight text-center ${
+                      isSubmitting || rosterRollConflicts.size > 0 ? 'opacity-60 cursor-not-allowed' : ''
+                    }`}
+                  >
+                    <Flame className="w-4 h-4 text-black shrink-0" />
+                    <span>
+                      {isSubmitting
+                        ? 'RECORDING REGISTRATION...'
+                        : isRelay
+                        ? `REGISTER 4-RUNNER RELAY TEAM FOR ${currentSport.title.toUpperCase()}`
+                        : isTeamGame
+                        ? `REGISTER TEAM FOR ${currentSport.title.toUpperCase()}`
+                        : `CONFIRM & REGISTER FOR ${currentSport.title.toUpperCase()}`}
+                    </span>
+                  </button>
+                )}
               </div>
 
             </form>

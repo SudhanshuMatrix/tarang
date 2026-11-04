@@ -96,6 +96,7 @@
     "badgeColor": "border-amber-400/40 bg-amber-400/10 text-amber-300",
     "description": "Blistering top-spin loops, backhand chops, and tactical services in high-stakes table tennis battles.",
     "rulebookUrl": "/rulebook/UMANG'27 Table Tennis Rule Book.pdf",
+    "subEvents": ["Singles", "Doubles"],
     "rules": [
       "ITTF rules: Best of 5 games, 11 points per game",
       "Serve switches every 2 points",

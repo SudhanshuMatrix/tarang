@@ -110,6 +110,17 @@ export default function ParticipantPortal({
 
   const years = ['1st Year', '2nd Year', '3rd Year', '4th Year', 'Faculty'];
 
+  const getNextAvailableSport = () => {
+    const registered = new Set(myEvents.map(e => (e.sportTitle || '').trim().toLowerCase()));
+    const sportsList = [
+      'Cricket', 'Volleyball', 'Badminton', 'Table Tennis', 'Kabaddi',
+      'Chess', 'Carrom', 'Athletics', 'Basketball', 'Weightlifting',
+      'Tug of War', 'Push-Ups'
+    ];
+    const available = sportsList.find(s => !registered.has(s.toLowerCase()));
+    return available || 'Cricket';
+  };
+
   // Switch to dashboard if already logged in
   useEffect(() => {
     if (participantUser) {
@@ -344,7 +355,7 @@ export default function ParticipantPortal({
             <div className="flex items-center gap-2.5">
               <button
                 type="button"
-                onClick={() => onNavigateToRegister('Cricket')}
+                onClick={() => onNavigateToRegister(getNextAvailableSport())}
                 className="px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-xl bg-gradient-to-r from-orange-500 via-amber-400 to-yellow-300 text-black font-space font-black text-xs uppercase tracking-wider flex items-center gap-1.5 shadow-[0_0_20px_rgba(255,140,0,0.35)] hover:scale-105 active:scale-95 transition-all cursor-pointer whitespace-nowrap"
               >
                 <Plus className="w-4 h-4 text-black shrink-0" />
@@ -464,7 +475,7 @@ export default function ParticipantPortal({
                 <div className="pt-2">
                   <button
                     type="button"
-                    onClick={() => onNavigateToRegister('Cricket')}
+                    onClick={() => onNavigateToRegister(getNextAvailableSport())}
                     className="px-6 py-3 rounded-xl bg-gradient-to-r from-orange-500 via-amber-400 to-yellow-300 text-black font-space font-black text-xs uppercase tracking-wider inline-flex items-center gap-2 shadow-[0_0_20px_rgba(255,140,0,0.3)] hover:scale-105 active:scale-95 transition-all cursor-pointer"
                   >
                     <Plus className="w-4 h-4 text-black" />

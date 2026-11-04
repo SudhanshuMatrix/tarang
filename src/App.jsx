@@ -319,7 +319,10 @@ function App() {
               <PrizeTrophySection onExploreEvents={() => handleNavigate('home', '#events')} />
 
               {/* Events Section (all 12 disciplines loaded from JSON) */}
-              <EventsSection onSelectEventForRegister={handleRegisterForSport} />
+              <EventsSection
+                onSelectEventForRegister={handleRegisterForSport}
+                participantUser={participantUser}
+              />
 
               {/* Chief Patron & Principal */}
               <PrincipalSection />

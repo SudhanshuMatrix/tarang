@@ -18,6 +18,7 @@ import {
   ChevronDown,
   FileText,
   ExternalLink,
+  CheckCircle,
 } from 'lucide-react';
 import defaultEvents from '../data/events.json';
 
@@ -53,11 +54,59 @@ const defaultEventIcons = {
   'push-up': '/events/push-up.png',
 };
 
-export default function EventsSection({ onSelectEventForRegister = () => {} }) {
+export default function EventsSection({
+  onSelectEventForRegister = () => {},
+  participantUser = null,
+}) {
   const [eventsList, setEventsList] = useState(defaultEvents);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('ALL');
   const [selectedEligibility, setSelectedEligibility] = useState('ALL');
+  const [registeredSports, setRegisteredSports] = useState([]);
+
+  // Fetch registered events if participant is logged in
+  useEffect(() => {
+    const roll = (participantUser?.rollNo || '').trim().toLowerCase();
+    const email = (participantUser?.email || '').trim().toLowerCase();
+
+    const loadRegs = async () => {
+      let regTitles = [];
+
+      // Check local storage
+      try {
+        const local = JSON.parse(localStorage.getItem('tarang_registrations') || '[]');
+        local.forEach((r) => {
+          const matchRoll = roll && r.rollNo && r.rollNo.trim().toLowerCase() === roll;
+          const matchEmail = email && r.email && r.email.trim().toLowerCase() === email;
+          const matchRoster = roll && Array.isArray(r.compiledRoster) && r.compiledRoster.some(
+            (p) => p && p.rollNo && String(p.rollNo).trim().toLowerCase() === roll
+          );
+          if (matchRoll || matchEmail || matchRoster) {
+            if (r.sportTitle) regTitles.push(r.sportTitle.trim().toLowerCase());
+          }
+        });
+      } catch (e) {}
+
+      // Check server API
+      if (participantUser && (roll || email)) {
+        try {
+          const res = await fetch(`/api/participant/my-events?rollNo=${encodeURIComponent(participantUser.rollNo || '')}&email=${encodeURIComponent(participantUser.email || '')}`);
+          if (res.ok) {
+            const data = await res.json();
+            if (data.success && Array.isArray(data.events)) {
+              data.events.forEach((ev) => {
+                if (ev.sportTitle) regTitles.push(ev.sportTitle.trim().toLowerCase());
+              });
+            }
+          }
+        } catch (e) {}
+      }
+
+      setRegisteredSports([...new Set(regTitles)]);
+    };
+
+    loadRegs();
+  }, [participantUser]);
 
   // Attempt to fetch fresh data from public/data/events.json if available
   useEffect(() => {
@@ -243,14 +292,17 @@ export default function EventsSection({ onSelectEventForRegister = () => {} }) {
           {filteredEvents.map((event) => {
             const FallbackIcon = iconMap[event.icon] || Trophy;
             const customIconSrc = event.iconUrl || defaultEventIcons[event.id];
+            const isRegistered = registeredSports.includes(event.title.trim().toLowerCase());
 
             return (
               <div
                 key={event.id}
-                className="group relative flex flex-col justify-between rounded-2xl sm:rounded-3xl bg-black/50 border border-white/10 hover:border-amber-500/40 backdrop-blur-md overflow-hidden transition-all duration-300 h-full"
+                className={`group relative flex flex-col justify-between rounded-2xl sm:rounded-3xl bg-black/50 border ${
+                  isRegistered ? 'border-emerald-500/40 shadow-[0_0_20px_rgba(16,185,129,0.15)]' : 'border-white/10 hover:border-amber-500/40'
+                } backdrop-blur-md overflow-hidden transition-all duration-300 h-full`}
               >
                 {/* Top Glowing Header Strip */}
-                <div className={`h-1.5 w-full bg-gradient-to-r ${event.color || 'from-amber-500 to-orange-500'}`} />
+                <div className={`h-1.5 w-full bg-gradient-to-r ${isRegistered ? 'from-emerald-500 to-teal-400' : event.color || 'from-amber-500 to-orange-500'}`} />
 
                 <div className="p-4 sm:p-6 md:p-7 space-y-4 sm:space-y-5 flex-1 flex flex-col">
                   
@@ -272,6 +324,11 @@ export default function EventsSection({ onSelectEventForRegister = () => {} }) {
                     </div>
 
                     <div className="flex flex-col items-end gap-1.5">
+                      {isRegistered && (
+                        <span className="text-[10px] font-space font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 shadow-[0_0_10px_rgba(16,185,129,0.3)]">
+                          ✓ Registered
+                        </span>
+                      )}
                       <span className="text-[10px] sm:text-[11px] font-space font-bold uppercase tracking-wider px-2 sm:px-2.5 py-1 rounded-lg border border-white/10 bg-white/5 text-neutral-300">
                         {event.category}
                       </span>
@@ -346,13 +403,23 @@ export default function EventsSection({ onSelectEventForRegister = () => {} }) {
                       Registration Open
                     </span>
                   )}
-                  <button
-                    onClick={() => onSelectEventForRegister(event.title)}
-                    className="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-space font-bold text-[11px] sm:text-xs uppercase tracking-wider transition-colors cursor-pointer active:scale-95 ml-auto"
-                  >
-                    <span>Register</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
+                  {isRegistered ? (
+                    <button
+                      onClick={() => onSelectEventForRegister(event.title)}
+                      className="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 font-space font-bold text-[11px] sm:text-xs uppercase tracking-wider transition-colors cursor-pointer active:scale-95 ml-auto shadow-[0_0_15px_rgba(16,185,129,0.2)]"
+                    >
+                      <CheckCircle className="w-3.5 h-3.5 text-emerald-400" />
+                      <span>View Pass</span>
+                    </button>
+                  ) : (
+                    <button
+                      onClick={() => onSelectEventForRegister(event.title)}
+                      className="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-space font-bold text-[11px] sm:text-xs uppercase tracking-wider transition-colors cursor-pointer active:scale-95 ml-auto"
+                    >
+                      <span>Register</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                  )}
                 </div>
 
               </div>
