@@ -26,7 +26,7 @@ export default async function handler(req, res) {
     });
   } catch (err) {
     console.error('Registration error:', err);
-    if (err.code === 'DUPLICATE_REGISTRATION') {
+    if (err.code === 'DUPLICATE_REGISTRATION' || err.status === 409) {
       return sendJson(res, 409, {
         success: false,
         duplicate: true,

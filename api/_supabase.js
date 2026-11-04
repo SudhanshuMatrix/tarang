@@ -120,6 +120,95 @@ function saveLocalParticipants(data) {
   }
 }
 
+// ================= Duplicate Check Helper =================
+export function checkDuplicateRegistration(newRecord, existingRegistrations) {
+  const roll = (newRecord.rollNo || '').trim().toLowerCase();
+  const em = (newRecord.email || '').trim().toLowerCase();
+  const sport = (newRecord.sportTitle || '').trim().toLowerCase();
+  const isTeam = Boolean(newRecord.isTeamGame);
+
+  // 1. Check intra-roster duplicates (within the newly submitted squad)
+  const roster = Array.isArray(newRecord.compiledRoster) ? newRecord.compiledRoster : [];
+  const rosterRolls = [];
+
+  for (const player of roster) {
+    const pRoll = (player && player.rollNo ? String(player.rollNo) : '').trim().toLowerCase();
+    if (pRoll && pRoll !== 'n/a' && pRoll !== 'included') {
+      if (roll && pRoll === roll && !player.isLeader) {
+        const err = new Error(`Team Leader roll number (${newRecord.rollNo}) cannot be entered as a squad member. The leader is already player #1.`);
+        err.code = 'DUPLICATE_REGISTRATION';
+        err.status = 409;
+        throw err;
+      }
+      if (rosterRolls.includes(pRoll)) {
+        const pName = player.name || pRoll;
+        const err = new Error(`Duplicate roll number "${player.rollNo}" (${pName}) found in squad roster. Each player can only be listed once.`);
+        err.code = 'DUPLICATE_REGISTRATION';
+        err.status = 409;
+        throw err;
+      }
+      rosterRolls.push(pRoll);
+    }
+  }
+
+  // 2. Check against all existing registrations for this sport
+  if (!Array.isArray(existingRegistrations) || existingRegistrations.length === 0) {
+    return;
+  }
+
+  for (const existing of existingRegistrations) {
+    const existingSport = (existing.sportTitle || '').trim().toLowerCase();
+    if (existingSport !== sport) continue;
+
+    const existingRoll = (existing.rollNo || '').trim().toLowerCase();
+    const existingEmail = (existing.email || '').trim().toLowerCase();
+    const existingRoster = Array.isArray(existing.compiledRoster) ? existing.compiledRoster : [];
+
+    // Check if the primary applicant is already registered for this sport
+    const isPrimaryRollMatch = roll && existingRoll && roll === existingRoll;
+    const isPrimaryEmailMatch = em && existingEmail && em === existingEmail;
+    const rosterMatchForPrimary = roll && existingRoster.find(
+      p => p && p.rollNo && String(p.rollNo).trim().toLowerCase() === roll
+    );
+
+    if (isPrimaryRollMatch || isPrimaryEmailMatch || rosterMatchForPrimary) {
+      const teamContext = existing.isTeamGame ? ` in team "${existing.teamName || 'Existing Squad'}"` : '';
+      const passInfo = existing.regId ? ` (Pass ID: ${existing.regId})` : '';
+      const err = new Error(
+        `You are already registered for ${newRecord.sportTitle}${teamContext}${passInfo}. Each participant can register only once per event.`
+      );
+      err.code = 'DUPLICATE_REGISTRATION';
+      err.status = 409;
+      err.existingPass = existing;
+      throw err;
+    }
+
+    // If new submission is a team with squad members, check if any squad member is already registered
+    if (isTeam && rosterRolls.length > 0) {
+      for (const pRoll of rosterRolls) {
+        const isRosterPlayerLeaderMatch = existingRoll && pRoll === existingRoll;
+        const rosterMatchInExisting = existingRoster.find(
+          p => p && p.rollNo && String(p.rollNo).trim().toLowerCase() === pRoll
+        );
+
+        if (isRosterPlayerLeaderMatch || rosterMatchInExisting) {
+          const matchedPlayer = roster.find(p => p && p.rollNo && String(p.rollNo).trim().toLowerCase() === pRoll);
+          const playerName = matchedPlayer ? matchedPlayer.name : 'Squad player';
+          const teamContext = existing.isTeamGame ? ` in team "${existing.teamName || 'Existing Squad'}"` : '';
+          const passInfo = existing.regId ? ` (Pass ID: ${existing.regId})` : '';
+          const err = new Error(
+            `Squad player "${playerName}" (Roll: ${matchedPlayer?.rollNo || pRoll}) is already registered for ${newRecord.sportTitle}${teamContext}${passInfo}. Each participant can be registered only once per event.`
+          );
+          err.code = 'DUPLICATE_REGISTRATION';
+          err.status = 409;
+          err.existingPass = existing;
+          throw err;
+        }
+      }
+    }
+  }
+}
+
 // ================= Registrations Operations =================
 export async function getRegistrations({ sport, category, department, search } = {}) {
   if (isSupabaseConfigured) {
@@ -203,49 +292,59 @@ export async function addRegistration(payload) {
     selectedSubEvents: Array.isArray(payload.selectedSubEvents) ? payload.selectedSubEvents : []
   };
 
-  const roll = (newRecord.rollNo || '').trim().toLowerCase();
-  const em = (newRecord.email || '').trim().toLowerCase();
-  const sport = (newRecord.sportTitle || '').trim().toLowerCase();
-
   if (isSupabaseConfigured) {
-    // 1. Duplicate check (only if roll or email is provided)
-    if (roll || em) {
-      try {
-        let dupQuery = supabase
-          .from('registrations')
-          .select('regId, rollNo, email')
-          .ilike('sportTitle', newRecord.sportTitle);
+    // 1. Comprehensive duplicate check in Supabase
+    try {
+      const { data: sportRegs, error: fetchErr } = await supabase
+        .from('registrations')
+        .select('*')
+        .ilike('sportTitle', newRecord.sportTitle.trim());
 
-        if (roll && em) {
-          dupQuery = dupQuery.or(`rollNo.ilike.${newRecord.rollNo},email.ilike.${newRecord.email}`);
-        } else if (roll) {
-          dupQuery = dupQuery.ilike('rollNo', newRecord.rollNo);
-        } else if (em) {
-          dupQuery = dupQuery.ilike('email', newRecord.email);
-        }
-
-        const { data: dups } = await dupQuery.limit(1);
-        if (dups && dups.length > 0) {
-          const err = new Error(`You are already registered for ${newRecord.sportTitle}. Each participant can register only once per event.`);
-          err.code = 'DUPLICATE_REGISTRATION';
-          throw err;
-        }
-      } catch (dupErr) {
-        if (dupErr.code === 'DUPLICATE_REGISTRATION') throw dupErr;
-        // Non-blocking if dup query syntax fails
-        console.warn('Supabase duplicate check notice:', dupErr.message);
+      if (!fetchErr && Array.isArray(sportRegs)) {
+        checkDuplicateRegistration(newRecord, sportRegs);
       }
+    } catch (dupErr) {
+      if (dupErr.code === 'DUPLICATE_REGISTRATION') throw dupErr;
+      console.warn('Supabase duplicate check query warning:', dupErr.message);
     }
 
     // 2. Perform insert into Supabase registrations table
     let insertResult = await supabase.from('registrations').insert([newRecord]).select();
     
-    // If SELECT failed (e.g., RLS allows INSERT but not SELECT for public anon key)
+    // Check for PostgreSQL unique constraint violation (error code 23505)
     if (insertResult.error) {
+      if (
+        insertResult.error.code === '23505' ||
+        insertResult.error.message?.toLowerCase().includes('duplicate key') ||
+        insertResult.error.message?.toLowerCase().includes('unique constraint')
+      ) {
+        const err = new Error(
+          `You are already registered for ${newRecord.sportTitle}. Each participant can register only once per event.`
+        );
+        err.code = 'DUPLICATE_REGISTRATION';
+        err.status = 409;
+        throw err;
+      }
+
+      // If SELECT failed (e.g., RLS allows INSERT but not SELECT for public anon key)
       console.warn('Supabase insert with select failed, trying basic insert:', insertResult.error.message);
       const basicInsert = await supabase.from('registrations').insert([newRecord]);
       if (!basicInsert.error) {
         return newRecord;
+      }
+
+      // If Postgres unique violation on basicInsert
+      if (
+        basicInsert.error?.code === '23505' ||
+        basicInsert.error?.message?.toLowerCase().includes('duplicate key') ||
+        basicInsert.error?.message?.toLowerCase().includes('unique constraint')
+      ) {
+        const err = new Error(
+          `You are already registered for ${newRecord.sportTitle}. Each participant can register only once per event.`
+        );
+        err.code = 'DUPLICATE_REGISTRATION';
+        err.status = 409;
+        throw err;
       }
 
       // If column mismatch (e.g. older schema missing shirtSize)
@@ -270,19 +369,7 @@ export async function addRegistration(payload) {
 
   // Local JSON duplicate check
   const list = getLocalRegistrations();
-  if (roll || em) {
-    const isDuplicate = list.some(r => {
-      const sameRoll = roll && r.rollNo && r.rollNo.trim().toLowerCase() === roll;
-      const sameEmail = em && r.email && r.email.trim().toLowerCase() === em;
-      const sameSport = r.sportTitle && r.sportTitle.trim().toLowerCase() === sport;
-      return sameSport && (sameRoll || sameEmail);
-    });
-    if (isDuplicate) {
-      const err = new Error(`You are already registered for ${newRecord.sportTitle}. Each participant can register only once per event.`);
-      err.code = 'DUPLICATE_REGISTRATION';
-      throw err;
-    }
-  }
+  checkDuplicateRegistration(newRecord, list);
 
   list.unshift(newRecord);
   saveLocalRegistrations(list);

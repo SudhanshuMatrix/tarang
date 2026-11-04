@@ -50,6 +50,11 @@ CREATE INDEX IF NOT EXISTS idx_registrations_rollno ON registrations("rollNo");
 CREATE INDEX IF NOT EXISTS idx_participants_rollno ON participants("rollNo");
 CREATE INDEX IF NOT EXISTS idx_participants_email ON participants("email");
 
+-- Prevent duplicate registrations for the same sport by the same student (Roll Number)
+CREATE UNIQUE INDEX IF NOT EXISTS idx_unique_sport_rollno 
+  ON registrations (LOWER(TRIM("sportTitle")), LOWER(TRIM("rollNo"))) 
+  WHERE "rollNo" IS NOT NULL AND TRIM("rollNo") != '';
+
 -- 4. Enable Row Level Security (RLS) and allow public read/write access
 ALTER TABLE registrations ENABLE ROW LEVEL SECURITY;
 ALTER TABLE participants ENABLE ROW LEVEL SECURITY;

@@ -4,6 +4,7 @@ import HeroSection from './components/HeroSection';
 import AboutSection from './components/AboutSection';
 import JerseySection from './components/JerseySection';
 import TextImagesSlider from './components/TextImagesSlider';
+import PrizeTrophySection from './components/PrizeTrophySection';
 import EventsSection from './components/EventsSection';
 import PrincipalSection from './components/PrincipalSection';
 import FacultyCoordinators from './components/FacultyCoordinators';
@@ -313,6 +314,9 @@ function App() {
 
               {/* Visual Reel & Carousel Slider */}
               <TextImagesSlider />
+
+              {/* Best Department Championship Trophy & Scoring System */}
+              <PrizeTrophySection onExploreEvents={() => handleNavigate('home', '#events')} />
 
               {/* Events Section (all 12 disciplines loaded from JSON) */}
               <EventsSection onSelectEventForRegister={handleRegisterForSport} />

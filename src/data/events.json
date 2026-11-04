@@ -182,13 +182,13 @@
       "Boys",
       "Girls"
     ],
-    "teamSize": "Individual & Relay Squads",
+    "teamSize": "Individual & Relay Squads (4 per relay team)",
     "venue": "Bidupur Cricket Stadium (Track) & In front of Faculty Quarter (Field)",
     "icon": "Gauge",
     "iconUrl": "/events/athletics-svgrepo-com.svg",
     "color": "from-amber-400 to-orange-500",
     "badgeColor": "border-amber-400/40 bg-amber-400/10 text-amber-300",
-    "description": "The heartbeat of TARANG 4.0. Sprints (100m, 200m, 400m) & Relays (4x100m, 4x400m) at Bidupur Cricket Stadium; Jumps (Long Jump, High Jump) & Throws (Shot Put, Discus, Javelin) In front of Faculty Quarter.",
+    "description": "The heartbeat of TARANG 4.0. Sprints (100m, 200m, 400m) & Relays (4x100m, 4x400m) at Bidupur Cricket Stadium; Jumps (Long Jump, High Jump) & Throws (Shot Put, Discus, Javelin) In front of Faculty Quarter. Relay events require team leader registration (4 runners per team).",
     "subEvents": [
       "100m Sprint",
       "200m Sprint",
@@ -201,11 +201,13 @@
       "Discus Throw",
       "Javelin Throw"
     ],
+    "relaySubEvents": ["Relay 4x100m", "Relay 4x400m"],
     "rules": [
       "Electronic timing & certified judges for sprints at Bidupur Cricket Stadium",
       "Field events (Long Jump, High Jump, Shot Put, Discus, Javelin) hosted in front of Faculty Quarter",
       "3 attempts allowed in field events (Shot Put, Discus, Javelin, Long Jump, High Jump)",
-      "Spikes permitted on designated track surfaces only"
+      "Spikes permitted on designated track surfaces only",
+      "Relay events (4x100m, 4x400m): exactly 4 runners required per team — register via Team Leader mode"
     ],
     "rulebookUrl": "/rulebook/Athletics_Rulebook_Umang_27.pdf"
   },

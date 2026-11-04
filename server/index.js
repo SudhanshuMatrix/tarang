@@ -208,7 +208,13 @@ const server = http.createServer(async (req, res) => {
         registration
       });
     } catch (err) {
-      return sendJson(res, 400, { success: false, error: err.message });
+      console.error('Registration error:', err);
+      const isDuplicate = err.code === 'DUPLICATE_REGISTRATION' || err.status === 409;
+      return sendJson(res, isDuplicate ? 409 : 400, {
+        success: false,
+        duplicate: isDuplicate,
+        error: err.message
+      });
     }
   }
 

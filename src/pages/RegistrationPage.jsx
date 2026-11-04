@@ -18,6 +18,7 @@ import {
   FileText,
   ExternalLink,
   BookOpen,
+  AlertCircle,
 } from 'lucide-react';
 import defaultEvents from '../data/events.json';
 
