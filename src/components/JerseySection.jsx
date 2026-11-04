@@ -6,7 +6,7 @@ import {
   Check,
 } from 'lucide-react';
 
-export default function JerseySection({ onRegister = () => {} }) {
+export default function JerseySection({ onRegister = () => { } }) {
   const points = [
     { title: 'Mandatory Rule', desc: 'Must be purchased & worn to participate in any of the 12 events.' },
     { title: 'Customized Print', desc: 'Your personalized Name and Squad Number #26 printed on back.' },
@@ -25,7 +25,7 @@ export default function JerseySection({ onRegister = () => {} }) {
       <div className="absolute top-1/3 right-1/4 -translate-y-1/2 w-[450px] h-[450px] bg-gradient-to-bl from-amber-500/10 via-orange-600/10 to-transparent rounded-full blur-[140px] pointer-events-none" />
 
       <div className="max-w-6xl mx-auto relative z-10 space-y-6 sm:space-y-12">
-        
+
         {/* Section Header */}
         <div className="text-center space-y-2 max-w-2xl mx-auto">
           <h2 className="font-space font-black text-2xl sm:text-4xl md:text-5xl text-white tracking-tight uppercase leading-tight">
@@ -40,7 +40,7 @@ export default function JerseySection({ onRegister = () => {} }) {
 
         {/* Symmetrical 2-Card Showcase on PC & Mobile */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6 lg:gap-8 items-stretch">
-          
+
           {/* Card 1: Official Jersey Visual */}
           <div className="relative group flex flex-col">
             {/* Glowing Backdrop */}
@@ -51,12 +51,12 @@ export default function JerseySection({ onRegister = () => {} }) {
               {/* Top Accent Gradient Line */}
               <div className="h-1 w-full bg-gradient-to-r from-orange-600 via-amber-400 to-yellow-400 shrink-0" />
 
-              {/* Jersey Photo Preview */}
-              <div className="relative flex-1 w-full aspect-[4/3] min-h-[250px] sm:min-h-[340px] md:min-h-[380px] bg-black/50 overflow-hidden">
+              {/* Jersey Photo Preview - Fitted to container without cropping */}
+              <div className="relative flex-1 w-full flex items-center justify-center min-h-[260px] sm:min-h-[340px] md:min-h-[380px] bg-gradient-to-b from-black/80 via-[#0a0b12] to-black/95 overflow-hidden p-3 sm:p-5">
                 <img
-                  src="/tarang-official-jersey.jpg"
+                  src="/tarang-official-jersey.jpeg"
                   alt="Official TARANG 26 Sports Jersey"
-                  className="w-full h-full object-cover object-center transform group-hover:scale-[1.02] transition-transform duration-500 ease-out"
+                  className="w-full h-full max-h-[360px] sm:max-h-[420px] object-contain object-center drop-shadow-[0_12px_28px_rgba(0,0,0,0.8)] transform group-hover:scale-[1.02] transition-transform duration-500 ease-out"
                 />
 
                 {/* Sleek Floating Price Tag */}

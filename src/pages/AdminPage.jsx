@@ -21,7 +21,10 @@ import {
   CheckCircle,
   FileText,
   AlertCircle,
-  X
+  X,
+  Database,
+  HardDrive,
+  WifiOff
 } from 'lucide-react';
 
 export default function AdminPage({ onBackToHome = () => {} }) {
@@ -47,6 +50,9 @@ export default function AdminPage({ onBackToHome = () => {} }) {
 
   // Print Mode state
   const [isPrintPreview, setIsPrintPreview] = useState(false);
+
+  // DB connection status: 'supabase' | 'local' | 'offline' | null
+  const [dbStatus, setDbStatus] = useState(null);
 
   // Sports list for filter
   const sports = [
@@ -113,9 +119,29 @@ export default function AdminPage({ onBackToHome = () => {} }) {
     }
   };
 
+  const fetchDbStatus = async () => {
+    try {
+      const res = await fetch('/api/health');
+      if (res.ok) {
+        const data = await res.json();
+        const storage = (data.storage || '').toLowerCase();
+        if (storage.includes('supabase') || storage.includes('postgres')) {
+          setDbStatus('supabase');
+        } else {
+          setDbStatus('local');
+        }
+      } else {
+        setDbStatus('offline');
+      }
+    } catch {
+      setDbStatus('offline');
+    }
+  };
+
   useEffect(() => {
     if (isAuthenticated) {
       fetchRegistrations();
+      fetchDbStatus();
     }
   }, [isAuthenticated]);
 
@@ -479,6 +505,22 @@ export default function AdminPage({ onBackToHome = () => {} }) {
               </p>
             </div>
           </div>
+
+
+          {/* DB Connection Status Pill */}
+          {dbStatus && (
+            <div className={
+              dbStatus === 'supabase'
+                ? 'flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-space font-bold uppercase tracking-wider border bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
+                : dbStatus === 'local'
+                ? 'flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-space font-bold uppercase tracking-wider border bg-amber-500/10 border-amber-500/30 text-amber-300'
+                : 'flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-space font-bold uppercase tracking-wider border bg-red-500/10 border-red-500/30 text-red-400'
+            }>
+              {dbStatus === 'supabase' && <><Database className="w-3.5 h-3.5" /><span>PostgreSQL Connected</span></>}
+              {dbStatus === 'local'    && <><HardDrive className="w-3.5 h-3.5" /><span>Local JSON Mode</span></>}
+              {dbStatus === 'offline'  && <><WifiOff className="w-3.5 h-3.5" /><span>Backend Offline</span></>}
+            </div>
+          )}
 
           {/* Action CTAs: Export to Excel */}
           <div className="flex items-center gap-2.5 flex-wrap">

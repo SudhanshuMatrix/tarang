@@ -5,7 +5,7 @@ import { ChevronLeft, ChevronRight, Play, Pause, Maximize2, X } from 'lucide-rea
 const slides = [
   {
     id: 1,
-    image: '/slider/slide-1.jpg',
+    image: '/slider/slide-1.jpeg',
     title: 'Clash of Champions',
     tag: 'Athletic Spirit',
     caption: 'Moments of unyielding determination and intense athletic battles from previous TARANG editions.',
@@ -26,14 +26,14 @@ const slides = [
   },
   {
     id: 4,
-    image: '/slider/slide-4.jpg',
+    image: '/slider/slide-4.jpeg',
     title: 'Unshakable Focus',
     tag: 'Precision & Power',
     caption: 'Calculated moves, nerves of steel, and flawless technique under high-stakes tournament pressure.',
   },
   {
     id: 5,
-    image: '/slider/slide-5.jpg',
+    image: '/slider/slide-5.jpeg',
     title: 'Campus Brotherhood',
     tag: 'Sportsmanship',
     caption: 'Celebrating shared victory, mutual respect, and the unbreakable bond of sportsmanship.',
@@ -97,7 +97,7 @@ export default function TextImagesSlider() {
   return (
     <section id="gallery" className="relative z-20 py-12 sm:py-16 md:py-24 overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-12 lg:px-16">
-        
+
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 sm:mb-10 gap-4">
           <div>
@@ -137,15 +137,14 @@ export default function TextImagesSlider() {
 
         {/* ── 2. Featured Main Showcase Slide ── */}
         <div className="relative w-full aspect-[4/3] sm:aspect-[16/10] md:aspect-[16/9] rounded-2xl sm:rounded-3xl overflow-hidden border border-white/15 bg-black shadow-[0_0_50px_rgba(255,140,0,0.2)] group">
-          
+
           {slides.map((slide, idx) => {
             const isActive = idx === currentIndex;
             return (
               <div
                 key={slide.id}
-                className={`absolute inset-0 transition-opacity duration-700 ease-in-out ${
-                  isActive ? 'opacity-100 z-10 scale-100' : 'opacity-0 z-0 pointer-events-none'
-                }`}
+                className={`absolute inset-0 transition-opacity duration-700 ease-in-out ${isActive ? 'opacity-100 z-10 scale-100' : 'opacity-0 z-0 pointer-events-none'
+                  }`}
               >
                 <img
                   src={slide.image}
@@ -188,9 +187,8 @@ export default function TextImagesSlider() {
               <button
                 key={i}
                 onClick={() => setCurrentIndex(i)}
-                className={`h-1 sm:h-1.5 rounded-full transition-all duration-300 ${
-                  i === currentIndex ? 'w-6 sm:w-8 bg-amber-400' : 'w-2 bg-white/30 hover:bg-white/60'
-                }`}
+                className={`h-1 sm:h-1.5 rounded-full transition-all duration-300 ${i === currentIndex ? 'w-6 sm:w-8 bg-amber-400' : 'w-2 bg-white/30 hover:bg-white/60'
+                  }`}
                 aria-label={`Go to slide ${i + 1}`}
               />
             ))}
@@ -203,11 +201,10 @@ export default function TextImagesSlider() {
             <button
               key={slide.id}
               onClick={() => setCurrentIndex(idx)}
-              className={`relative aspect-[4/3] rounded-xl overflow-hidden border-2 transition-all duration-300 group ${
-                idx === currentIndex
+              className={`relative aspect-[4/3] rounded-xl overflow-hidden border-2 transition-all duration-300 group ${idx === currentIndex
                   ? 'border-amber-400 ring-2 ring-amber-400/40 scale-105'
                   : 'border-white/10 opacity-60 hover:opacity-100 hover:border-white/40'
-              }`}
+                }`}
             >
               <img
                 src={slide.image}
