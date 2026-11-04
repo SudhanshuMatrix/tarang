@@ -47,8 +47,8 @@ export default function RegistrationPage({
     teamName: '',
     selectedSubEvents: (initialSport && initialSport.toLowerCase().includes('athletics'))
       ? ['100m Sprint']
-      : (initialSport && initialSport.toLowerCase().includes('weight'))
-      ? ['Under 60 kg']
+      : (initialSport && (initialSport.toLowerCase().includes('weight') || initialSport.toLowerCase().includes('push-up')))
+      ? ['Men: Below 59.0 kg']
       : [],
     agreeTerms: false,
   });
@@ -84,13 +84,13 @@ export default function RegistrationPage({
     if (initialSport) {
       setSelectedSportName(initialSport);
       const isAthletics = initialSport.toLowerCase().includes('athletics');
-      const isWeightlifting = initialSport.toLowerCase().includes('weight');
+      const isWeightOrPushups = initialSport.toLowerCase().includes('weight') || initialSport.toLowerCase().includes('push-up');
       setFormData((prev) => ({
         ...prev,
         selectedSubEvents: isAthletics
           ? (prev.selectedSubEvents.length > 0 ? prev.selectedSubEvents : ['100m Sprint'])
-          : isWeightlifting
-          ? (prev.selectedSubEvents.length > 0 ? prev.selectedSubEvents : ['Under 60 kg'])
+          : isWeightOrPushups
+          ? (prev.selectedSubEvents.length > 0 ? prev.selectedSubEvents : ['Men: Below 59.0 kg'])
           : [],
       }));
     }
@@ -131,8 +131,8 @@ export default function RegistrationPage({
 
   const handleSubEventToggle = (sub) => {
     setFormData((prev) => {
-      const isWeight = currentSport.title.toLowerCase().includes('weight');
-      if (isWeight) {
+      const isSingleSelect = currentSport.title.toLowerCase().includes('weight') || currentSport.title.toLowerCase().includes('push-up');
+      if (isSingleSelect) {
         return {
           ...prev,
           selectedSubEvents: [sub],
@@ -812,8 +812,10 @@ export default function RegistrationPage({
                 {currentSport.subEvents && (
                   <div className="pt-4 border-t border-white/10 space-y-3">
                     <label className="block text-xs font-space font-bold tracking-wider uppercase text-amber-400">
-                      {currentSport.title.toLowerCase().includes('weight')
+                      {currentSport.title.toLowerCase().includes('weight') || currentSport.title.toLowerCase().includes('push-up')
                         ? 'Select Weight Category to Compete In:'
+                        : currentSport.title.toLowerCase().includes('badminton')
+                        ? 'Select Badminton Event(s) to Compete In:'
                         : 'Select Track & Field Events to Compete In:'}
                     </label>
                     <div className="grid grid-cols-1 min-[380px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-2.5">

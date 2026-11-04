@@ -4,7 +4,10 @@
     "title": "Cricket",
     "tagline": "The Gentleman's Game of Power & Strategy",
     "category": "Team Sport",
-    "eligibility": ["Boys", "Faculty"],
+    "eligibility": [
+      "Boys",
+      "Faculty"
+    ],
     "teamSize": "11 Players + 4 Substitutes",
     "venue": "Bidupur Cricket Stadium",
     "icon": "Trophy",
@@ -24,7 +27,11 @@
     "title": "Volleyball",
     "tagline": "High Spikes, Resilient Blocks & Court Dominance",
     "category": "Team Sport",
-    "eligibility": ["Boys", "Girls", "Faculty"],
+    "eligibility": [
+      "Boys",
+      "Girls",
+      "Faculty"
+    ],
     "teamSize": "6 Players + 3 Substitutes",
     "venue": "Outdoor Volleyball Court",
     "icon": "Flame",
@@ -44,7 +51,11 @@
     "title": "Badminton",
     "tagline": "Speed, Deceptive Drops & Lightning Reflexes",
     "category": "Racquet Sports",
-    "eligibility": ["Boys", "Girls", "Faculty"],
+    "eligibility": [
+      "Boys",
+      "Girls",
+      "Faculty"
+    ],
     "teamSize": "Singles & Doubles",
     "venue": "Indoor Badminton Arena",
     "icon": "Zap",
@@ -53,9 +64,18 @@
     "badgeColor": "border-yellow-500/40 bg-yellow-500/10 text-yellow-400",
     "description": "Fierce smashes and delicate net drops on professional wooden/synthetic indoor courts.",
     "rules": [
-      "BWF standard 21-point rally scoring system",
-      "Matches played with Yonex Mavis 350 tournament shuttles",
-      "Separate knockouts for Singles and Doubles categories"
+      "BWF standard 21-point rally scoring system (Best of 3 games; deuce cap at 30 points)",
+      "Matches played with Yonex Mavis 350 tournament shuttles on indoor courts",
+      "Non-marking rubber shoes are strictly mandatory; no outdoor/black soles permitted",
+      "Separate knockouts for Singles, Doubles, and Mixed Doubles divisions"
+    ],
+    "rulebookUrl": "/rulebook/UMANG 27 badminton rule book.pdf",
+    "subEvents": [
+      "Men's Singles",
+      "Men's Doubles",
+      "Women's Singles",
+      "Women's Doubles",
+      "Mixed Doubles"
     ]
   },
   {
@@ -63,7 +83,11 @@
     "title": "Table Tennis",
     "tagline": "Microsecond Decisions & Hyper-Spin Precision",
     "category": "Racquet Sports",
-    "eligibility": ["Boys", "Girls", "Faculty (Individual)"],
+    "eligibility": [
+      "Boys",
+      "Girls",
+      "Faculty (Individual)"
+    ],
     "teamSize": "Singles & Doubles (Faculty Individual)",
     "venue": "Behind the MPH Academic Building",
     "icon": "Target",
@@ -83,7 +107,10 @@
     "title": "Kabaddi",
     "tagline": "Raw Strength, Ferocious Raids & Mud Grit",
     "category": "Team Sport",
-    "eligibility": ["Boys", "Girls"],
+    "eligibility": [
+      "Boys",
+      "Girls"
+    ],
     "teamSize": "7 On-Mat + 3 Reserves",
     "venue": "Main Kabaddi Arena",
     "icon": "Shield",
@@ -103,7 +130,11 @@
     "title": "Chess",
     "tagline": "Mastering the 64 Squares of Strategic Warfare",
     "category": "Mind Sports",
-    "eligibility": ["Boys", "Girls", "Faculty"],
+    "eligibility": [
+      "Boys",
+      "Girls",
+      "Faculty"
+    ],
     "teamSize": "Individual (Swiss League)",
     "venue": "Central Conference Hall",
     "icon": "Crown",
@@ -123,7 +154,11 @@
     "title": "Carrom",
     "tagline": "Pinpoint Precision, Smooth Pockets & White Men Sniping",
     "category": "Board & Precision",
-    "eligibility": ["Boys", "Girls", "Faculty"],
+    "eligibility": [
+      "Boys",
+      "Girls",
+      "Faculty"
+    ],
     "teamSize": "Singles & Doubles",
     "venue": "SAC Hall 2",
     "icon": "Crosshair",
@@ -143,7 +178,10 @@
     "title": "Athletics",
     "tagline": "The Ultimate Test of Speed, Stride & Pure Power",
     "category": "Track & Field",
-    "eligibility": ["Boys", "Girls"],
+    "eligibility": [
+      "Boys",
+      "Girls"
+    ],
     "teamSize": "Individual & Relay Squads",
     "venue": "Bidupur Cricket Stadium (Track) & In front of Faculty Quarter (Field)",
     "icon": "Gauge",
@@ -168,14 +206,18 @@
       "Field events (Long Jump, High Jump, Shot Put, Discus, Javelin) hosted in front of Faculty Quarter",
       "3 attempts allowed in field events (Shot Put, Discus, Javelin, Long Jump, High Jump)",
       "Spikes permitted on designated track surfaces only"
-    ]
+    ],
+    "rulebookUrl": "/rulebook/Athletics_Rulebook_Umang_27.pdf"
   },
   {
     "id": "basketball",
     "title": "Basketball",
     "tagline": "Rim Rockers, Full-Court Hustle & Beyond the Arc",
     "category": "Team Sport",
-    "eligibility": ["Boys", "Girls"],
+    "eligibility": [
+      "Boys",
+      "Girls"
+    ],
     "teamSize": "5 on Court + 5 Substitutes",
     "venue": "Campus Basketball Arena",
     "icon": "Activity",
@@ -193,9 +235,13 @@
   {
     "id": "weightlifting",
     "title": "Weightlifting",
-    "tagline": "The Iron Arena of Maximum Power & Discipline",
+    "tagline": "Push-Pull Powerlifting: Bench Press & Deadlift",
     "category": "Strength & Power",
-    "eligibility": ["Boys", "Girls", "Faculty"],
+    "eligibility": [
+      "Boys",
+      "Girls",
+      "Faculty"
+    ],
     "teamSize": "Individual (Weight Categories)",
     "venue": "Academic Ground",
     "icon": "Dumbbell",
@@ -204,23 +250,30 @@
     "badgeColor": "border-rose-500/40 bg-rose-500/10 text-rose-400",
     "description": "Testing the raw boundaries of human biomechanics across Snatch, Clean & Jerk, and Power Bench/Deadlift lifts across three weight classes.",
     "subEvents": [
-      "Under 60 kg",
-      "60 - 75 kg",
-      "Above 75 kg"
+      "Men: Below 59.0 kg",
+      "Men: 59.1 - 66.0 kg",
+      "Men: 66.1+ kg",
+      "Women: Below 50.0 kg",
+      "Women: 50.1 - 56.0 kg",
+      "Women: 56.1+ kg"
     ],
     "rules": [
-      "Official Weight Classes: Under 60 kg, 60 - 75 kg, and Above 75 kg",
-      "Official weigh-in 2 hours prior to competition start at Academic Ground",
-      "3 attempts per lift with progressive weight calls",
-      "Referees evaluate lockouts, foot movement, and bar drop"
-    ]
+      "Push-Pull Format: 2 attempts on Bench Press and 2 attempts on Deadlift; combined maximum successful weight determines score",
+      "Official Weight Classes: Men (<59kg, 59.1–66kg, 66+kg) | Women (<50kg, 50.1–56kg, 56+kg)",
+      "Mandatory Attire: Loose T-shirt, athletic trousers/track pants, and closed-toe sports shoes; lifting straps strictly prohibited",
+      "Equipment: Only organizer-provided belts and chalk permitted; personal belts prohibited for uniformity"
+    ],
+    "rulebookUrl": "/rulebook/Championship Rulebook (2)-merge.pdf"
   },
   {
     "id": "tug-of-war",
     "title": "Tug of War",
     "tagline": "Unshakable Stance, Collective Strength & Pure Grit",
     "category": "Team Power",
-    "eligibility": ["Boys", "Girls"],
+    "eligibility": [
+      "Boys",
+      "Girls"
+    ],
     "teamSize": "8 Members per Squad",
     "venue": "Central Lawn Arena",
     "icon": "Users",
@@ -229,17 +282,23 @@
     "badgeColor": "border-amber-500/40 bg-amber-500/10 text-amber-400",
     "description": "Synchronized cadence, digging heels into the turf, and fighting inch by inch until the victory ribbon crosses the marker.",
     "rules": [
-      "Best of 3 pulls; teams switch sides between pulls",
-      "No locking rope around the body except for the anchor",
-      "Cleats and special grip footwear regulated by match referee"
-    ]
+      "Open weight category; team composition of 8 active pullers plus up to 2 registered substitutes",
+      "Match Format: Best 2 out of 3 pulls; pull won when red center ribbon crosses the 4-meter target line",
+      "Bare hands only (chalk provided); gloves and grip spray strictly forbidden",
+      "Standard athletic shoes only; cleats, spikes, deliberate sitting/sliding, or locking the rope around body are grounds for disqualification"
+    ],
+    "rulebookUrl": "/rulebook/Championship Rulebook (2)-merge.pdf"
   },
   {
     "id": "push-ups",
     "title": "Push-Ups",
-    "tagline": "Max Reps, Pure Upper Body Endurance & Core Grit",
+    "tagline": "Bodyweight Endurance: Push-ups & Pull-ups",
     "category": "Strength & Power",
-    "eligibility": ["Boys", "Girls", "Faculty"],
+    "eligibility": [
+      "Boys",
+      "Girls",
+      "Faculty"
+    ],
     "teamSize": "Individual (Repetition Challenge)",
     "venue": "Student Activity Center (SAC) / Central Stage",
     "icon": "Flame",
@@ -248,9 +307,19 @@
     "badgeColor": "border-orange-500/40 bg-orange-500/10 text-orange-400",
     "description": "High-intensity repetition showdown testing pectoral endurance, strict form lockouts, and relentless core stamina under official judge scrutiny.",
     "rules": [
-      "Strict full range of motion: chest must touch the ground beacon or fist on descent",
-      "Full elbow lockout required at the apex of each repetition",
-      "Resting permitted only in the plank position; knees touching ground terminates attempt"
+      "Maximum strict repetitions until muscle failure (no time limit)",
+      "Range of Motion: Chest must lower to within 2 inches of the floor (or touch soft foam marker); full elbow lockout at top",
+      "Attempt terminates if knees, hips, or stomach touch the ground, or if participant cannot return to full lockout",
+      "Official Weight Divisions: Men (<59kg, 59.1–66kg, 66+kg) | Women (<50kg, 50.1–56kg, 56+kg)"
+    ],
+    "rulebookUrl": "/rulebook/Championship Rulebook (2)-merge.pdf",
+    "subEvents": [
+      "Men: Below 59.0 kg",
+      "Men: 59.1 - 66.0 kg",
+      "Men: 66.1+ kg",
+      "Women: Below 50.0 kg",
+      "Women: 50.1 - 56.0 kg",
+      "Women: 56.1+ kg"
     ]
   }
 ]
