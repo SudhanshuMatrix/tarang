@@ -31,6 +31,48 @@ export const supabase = isSupabaseConfigured
     })
   : null;
 
+
+// Check real connectivity to PostgreSQL / Supabase
+export async function checkDatabaseHealth() {
+  if (!isSupabaseConfigured) {
+    return {
+      connected: false,
+      mode: 'local',
+      storage: 'Local JSON Storage',
+      message: 'SUPABASE_URL or SUPABASE_ANON_KEY not configured in environment.'
+    };
+  }
+
+  try {
+    const { count, error } = await supabase
+      .from('registrations')
+      .select('regId', { count: 'exact', head: true });
+
+    if (error) {
+      return {
+        connected: false,
+        mode: 'error',
+        storage: 'Supabase Error',
+        error: error.message || error.details || 'PostgreSQL query failed'
+      };
+    }
+
+    return {
+      connected: true,
+      mode: 'supabase',
+      storage: 'Supabase PostgreSQL Cloud',
+      count: count ?? 0
+    };
+  } catch (err) {
+    return {
+      connected: false,
+      mode: 'error',
+      storage: 'Supabase Error',
+      error: err.message || 'Connection failed'
+    };
+  }
+}
+
 // ================= Local File Helpers (Fallback) =================
 function getLocalRegistrations() {
   try {
@@ -166,45 +208,80 @@ export async function addRegistration(payload) {
   const sport = (newRecord.sportTitle || '').trim().toLowerCase();
 
   if (isSupabaseConfigured) {
-    // Duplicate check: same (roll OR email) + same sport
-    let dupQuery = supabase
-      .from('registrations')
-      .select('regId')
-      .ilike('sportTitle', newRecord.sportTitle);
-    if (roll && em) {
-      dupQuery = dupQuery.or(`rollNo.ilike.${newRecord.rollNo},email.ilike.${newRecord.email}`);
-    } else if (roll) {
-      dupQuery = dupQuery.ilike('rollNo', newRecord.rollNo);
-    } else if (em) {
-      dupQuery = dupQuery.ilike('email', newRecord.email);
-    }
-    const { data: dupData } = await dupQuery.maybeSingle();
-    if (dupData) {
-      const err = new Error(`You are already registered for ${newRecord.sportTitle}. Each participant can register only once per event.`);
-      err.code = 'DUPLICATE_REGISTRATION';
-      throw err;
+    // 1. Duplicate check (only if roll or email is provided)
+    if (roll || em) {
+      try {
+        let dupQuery = supabase
+          .from('registrations')
+          .select('regId, rollNo, email')
+          .ilike('sportTitle', newRecord.sportTitle);
+
+        if (roll && em) {
+          dupQuery = dupQuery.or(`rollNo.ilike.${newRecord.rollNo},email.ilike.${newRecord.email}`);
+        } else if (roll) {
+          dupQuery = dupQuery.ilike('rollNo', newRecord.rollNo);
+        } else if (em) {
+          dupQuery = dupQuery.ilike('email', newRecord.email);
+        }
+
+        const { data: dups } = await dupQuery.limit(1);
+        if (dups && dups.length > 0) {
+          const err = new Error(`You are already registered for ${newRecord.sportTitle}. Each participant can register only once per event.`);
+          err.code = 'DUPLICATE_REGISTRATION';
+          throw err;
+        }
+      } catch (dupErr) {
+        if (dupErr.code === 'DUPLICATE_REGISTRATION') throw dupErr;
+        // Non-blocking if dup query syntax fails
+        console.warn('Supabase duplicate check notice:', dupErr.message);
+      }
     }
 
-    const { data, error } = await supabase.from('registrations').insert([newRecord]).select().single();
-    if (error) {
-      console.error('Supabase addRegistration error:', error);
-      throw error;
+    // 2. Perform insert into Supabase registrations table
+    let insertResult = await supabase.from('registrations').insert([newRecord]).select();
+    
+    // If SELECT failed (e.g., RLS allows INSERT but not SELECT for public anon key)
+    if (insertResult.error) {
+      console.warn('Supabase insert with select failed, trying basic insert:', insertResult.error.message);
+      const basicInsert = await supabase.from('registrations').insert([newRecord]);
+      if (!basicInsert.error) {
+        return newRecord;
+      }
+
+      // If column mismatch (e.g. older schema missing shirtSize)
+      if (basicInsert.error.message?.includes('shirtSize') || basicInsert.error.message?.includes('column')) {
+        console.warn('Retrying insert without shirtSize column...');
+        const copyWithoutShirt = { ...newRecord };
+        delete copyWithoutShirt.shirtSize;
+        const retry = await supabase.from('registrations').insert([copyWithoutShirt]);
+        if (!retry.error) {
+          return newRecord;
+        }
+      }
+
+      console.error('Supabase addRegistration error details:', basicInsert.error);
+      const customErr = new Error(`PostgreSQL error: ${basicInsert.error.message || 'Database insert failed'}`);
+      customErr.details = basicInsert.error;
+      throw customErr;
     }
-    return data || newRecord;
+
+    return (insertResult.data && insertResult.data[0]) || newRecord;
   }
 
   // Local JSON duplicate check
   const list = getLocalRegistrations();
-  const isDuplicate = list.some(r => {
-    const sameRoll = roll && r.rollNo && r.rollNo.trim().toLowerCase() === roll;
-    const sameEmail = em && r.email && r.email.trim().toLowerCase() === em;
-    const sameSport = r.sportTitle && r.sportTitle.trim().toLowerCase() === sport;
-    return sameSport && (sameRoll || sameEmail);
-  });
-  if (isDuplicate) {
-    const err = new Error(`You are already registered for ${newRecord.sportTitle}. Each participant can register only once per event.`);
-    err.code = 'DUPLICATE_REGISTRATION';
-    throw err;
+  if (roll || em) {
+    const isDuplicate = list.some(r => {
+      const sameRoll = roll && r.rollNo && r.rollNo.trim().toLowerCase() === roll;
+      const sameEmail = em && r.email && r.email.trim().toLowerCase() === em;
+      const sameSport = r.sportTitle && r.sportTitle.trim().toLowerCase() === sport;
+      return sameSport && (sameRoll || sameEmail);
+    });
+    if (isDuplicate) {
+      const err = new Error(`You are already registered for ${newRecord.sportTitle}. Each participant can register only once per event.`);
+      err.code = 'DUPLICATE_REGISTRATION';
+      throw err;
+    }
   }
 
   list.unshift(newRecord);

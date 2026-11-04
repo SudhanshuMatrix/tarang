@@ -1,5 +1,5 @@
 import { handleCors, sendJson } from './_utils.js';
-import { isSupabaseConfigured } from './_supabase.js';
+import { checkDatabaseHealth } from './_supabase.js';
 
 export default async function handler(req, res) {
   if (handleCors(req, res)) return;
@@ -8,11 +8,13 @@ export default async function handler(req, res) {
     return sendJson(res, 405, { error: 'Method not allowed' });
   }
 
+  const health = await checkDatabaseHealth();
+
   return sendJson(res, 200, {
     status: 'online',
     festival: 'TARANG 4.0',
     institution: 'Government Engineering College, Vaishali',
-    storage: isSupabaseConfigured ? 'Supabase PostgreSQL Cloud' : 'Local JSON fallback',
+    ...health,
     time: new Date().toISOString()
   });
 }

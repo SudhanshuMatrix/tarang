@@ -124,17 +124,32 @@ export default function AdminPage({ onBackToHome = () => {} }) {
       const res = await fetch('/api/health');
       if (res.ok) {
         const data = await res.json();
-        const storage = (data.storage || '').toLowerCase();
-        if (storage.includes('supabase') || storage.includes('postgres')) {
-          setDbStatus('supabase');
+        if (data.connected === true) {
+          setDbStatus({
+            type: 'supabase',
+            label: `PostgreSQL Live (${data.count ?? 0} in cloud)`
+          });
+        } else if (data.mode === 'error') {
+          setDbStatus({
+            type: 'error',
+            label: `DB Error: ${data.error || 'Check Supabase'}`
+          });
+        } else if (data.mode === 'local' || (data.storage || '').toLowerCase().includes('local')) {
+          setDbStatus({
+            type: 'local',
+            label: 'Local JSON Mode'
+          });
         } else {
-          setDbStatus('local');
+          setDbStatus({
+            type: 'supabase',
+            label: data.storage || 'PostgreSQL Connected'
+          });
         }
       } else {
-        setDbStatus('offline');
+        setDbStatus({ type: 'offline', label: 'Backend Offline' });
       }
     } catch {
-      setDbStatus('offline');
+      setDbStatus({ type: 'offline', label: 'Backend Offline' });
     }
   };
 
@@ -510,15 +525,16 @@ export default function AdminPage({ onBackToHome = () => {} }) {
           {/* DB Connection Status Pill */}
           {dbStatus && (
             <div className={
-              dbStatus === 'supabase'
+              (dbStatus.type === 'supabase' || dbStatus === 'supabase')
                 ? 'flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-space font-bold uppercase tracking-wider border bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
-                : dbStatus === 'local'
+                : (dbStatus.type === 'local' || dbStatus === 'local')
                 ? 'flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-space font-bold uppercase tracking-wider border bg-amber-500/10 border-amber-500/30 text-amber-300'
                 : 'flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-space font-bold uppercase tracking-wider border bg-red-500/10 border-red-500/30 text-red-400'
-            }>
-              {dbStatus === 'supabase' && <><Database className="w-3.5 h-3.5" /><span>PostgreSQL Connected</span></>}
-              {dbStatus === 'local'    && <><HardDrive className="w-3.5 h-3.5" /><span>Local JSON Mode</span></>}
-              {dbStatus === 'offline'  && <><WifiOff className="w-3.5 h-3.5" /><span>Backend Offline</span></>}
+            } title={typeof dbStatus === 'object' ? dbStatus.label : dbStatus}>
+              {(dbStatus.type === 'supabase' || dbStatus === 'supabase') && <><Database className="w-3.5 h-3.5" /><span>{typeof dbStatus === 'object' ? dbStatus.label : 'PostgreSQL Connected'}</span></>}
+              {(dbStatus.type === 'local' || dbStatus === 'local')       && <><HardDrive className="w-3.5 h-3.5" /><span>{typeof dbStatus === 'object' ? dbStatus.label : 'Local JSON Mode'}</span></>}
+              {(dbStatus.type === 'error')                               && <><AlertCircle className="w-3.5 h-3.5" /><span className="truncate max-w-[220px]">{dbStatus.label}</span></>}
+              {(dbStatus.type === 'offline' || dbStatus === 'offline')   && <><WifiOff className="w-3.5 h-3.5" /><span>{typeof dbStatus === 'object' ? dbStatus.label : 'Backend Offline'}</span></>}
             </div>
           )}
 

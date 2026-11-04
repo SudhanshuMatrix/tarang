@@ -33,6 +33,8 @@ export default function RegistrationPage({
   const [selectedSportName, setSelectedSportName] = useState(initialSport || 'Cricket');
   const [submitted, setSubmitted] = useState(false);
   const [duplicateError, setDuplicateError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
   const [registrationReceipt, setRegistrationReceipt] = useState(null);
 
   // Form states
@@ -168,8 +170,11 @@ export default function RegistrationPage({
     });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setDuplicateError('');
+    setSubmitError('');
+
     if (!participantUser) {
       alert('Participant login required. Only logged-in participants can register for events.');
       onRequireLogin();
@@ -184,6 +189,25 @@ export default function RegistrationPage({
     if (isTeamGame && !formData.teamName.trim()) {
       alert('Please provide your official Team Name.');
       return;
+    }
+
+    // ── Local Duplicate Check (Fast feedback) ──
+    const existingRegs = JSON.parse(localStorage.getItem('tarang_registrations') || '[]');
+    const roll = (formData.rollNo || '').trim().toLowerCase();
+    const em = (formData.email || '').trim().toLowerCase();
+    const sport = (currentSport.title || '').trim().toLowerCase();
+    if (roll || em) {
+      const alreadyRegistered = existingRegs.some(r => {
+        const sameRoll = roll && r.rollNo && r.rollNo.trim().toLowerCase() === roll;
+        const sameEmail = em && r.email && r.email.trim().toLowerCase() === em;
+        const sameSport = r.sportTitle && r.sportTitle.trim().toLowerCase() === sport;
+        return sameSport && (sameRoll || sameEmail);
+      });
+      if (alreadyRegistered) {
+        setDuplicateError(`You are already registered for ${currentSport.title}. Each participant can only register once per event.`);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
     }
 
     // Compile squad roster for team games
@@ -248,27 +272,58 @@ export default function RegistrationPage({
       compiledRoster,
     };
 
-    // Save locally
+    setIsSubmitting(true);
+
     try {
-      const existing = JSON.parse(localStorage.getItem('tarang_registrations') || '[]');
-      existing.unshift(newReceipt);
-      localStorage.setItem('tarang_registrations', JSON.stringify(existing));
-    } catch (e) {
-      console.warn('Local storage write warning:', e);
+      // Send to backend server / PostgreSQL
+      const response = await fetch('/api/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(newReceipt),
+      });
+
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        if (response.status === 409 || data.duplicate) {
+          setDuplicateError(data.error || `You are already registered for ${currentSport.title}.`);
+        } else {
+          setSubmitError(data.error || 'Server registration failed. Please check connection and try again.');
+        }
+        setIsSubmitting(false);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      // Success: Save receipt locally
+      const savedReceipt = data.registration || newReceipt;
+      try {
+        const existing = JSON.parse(localStorage.getItem('tarang_registrations') || '[]');
+        const filtered = existing.filter(r => r.regId !== savedReceipt.regId);
+        filtered.unshift(savedReceipt);
+        localStorage.setItem('tarang_registrations', JSON.stringify(filtered));
+      } catch (e) {
+        console.warn('Local storage write warning:', e);
+      }
+
+      setRegistrationReceipt(savedReceipt);
+      setSubmitted(true);
+      setIsSubmitting(false);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (networkErr) {
+      console.warn('Network / API error:', networkErr);
+      // Fallback save locally if offline
+      try {
+        const existing = JSON.parse(localStorage.getItem('tarang_registrations') || '[]');
+        existing.unshift(newReceipt);
+        localStorage.setItem('tarang_registrations', JSON.stringify(existing));
+      } catch (e) {}
+
+      setRegistrationReceipt(newReceipt);
+      setSubmitted(true);
+      setIsSubmitting(false);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
-
-    // Send to backend server
-    fetch('/api/register', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(newReceipt),
-    }).catch((err) => {
-      console.log('Backend sync offline, registered locally:', err);
-    });
-
-    setRegistrationReceipt(newReceipt);
-    setSubmitted(true);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleResetForNew = () => {
@@ -858,6 +913,18 @@ export default function RegistrationPage({
                   <div>
                     <h3 className="font-space font-bold text-sm text-red-400 uppercase tracking-wide">Already Registered</h3>
                     <p className="font-outfit text-xs text-neutral-300 mt-0.5 leading-relaxed">{duplicateError}</p>
+                  </div>
+                </div>
+              )}
+
+              {submitError && (
+                <div className="p-4 rounded-2xl bg-red-500/10 border border-red-500/40 flex items-start gap-3">
+                  <div className="w-9 h-9 rounded-xl bg-red-500/20 border border-red-500/40 flex items-center justify-center text-red-400 shrink-0 mt-0.5">
+                    <AlertCircle className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h3 className="font-space font-bold text-sm text-red-400 uppercase tracking-wide">Registration Failed</h3>
+                    <p className="font-outfit text-xs text-neutral-300 mt-0.5 leading-relaxed">{submitError}</p>
                   </div>
                 </div>
               )}

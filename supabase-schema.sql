@@ -27,6 +27,9 @@ CREATE TABLE IF NOT EXISTS registrations (
   "selectedSubEvents" JSONB DEFAULT '[]'::jsonb
 );
 
+-- Make sure shirtSize column exists if upgrading existing table
+ALTER TABLE registrations ADD COLUMN IF NOT EXISTS "shirtSize" TEXT DEFAULT 'L';
+
 -- 2. Create participants table (for participant portal accounts)
 CREATE TABLE IF NOT EXISTS participants (
   id TEXT PRIMARY KEY,

@@ -20,7 +20,8 @@ import {
   createParticipantAccount,
   loginParticipantAccount,
   getParticipantEvents,
-  isSupabaseConfigured
+  isSupabaseConfigured,
+  checkDatabaseHealth
 } from '../api/_supabase.js';
 import { handleCors, sendJson, parseBody } from '../api/_utils.js';
 
