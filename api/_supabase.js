@@ -161,7 +161,30 @@ export async function addRegistration(payload) {
     selectedSubEvents: Array.isArray(payload.selectedSubEvents) ? payload.selectedSubEvents : []
   };
 
+  const roll = (newRecord.rollNo || '').trim().toLowerCase();
+  const em = (newRecord.email || '').trim().toLowerCase();
+  const sport = (newRecord.sportTitle || '').trim().toLowerCase();
+
   if (isSupabaseConfigured) {
+    // Duplicate check: same (roll OR email) + same sport
+    let dupQuery = supabase
+      .from('registrations')
+      .select('regId')
+      .ilike('sportTitle', newRecord.sportTitle);
+    if (roll && em) {
+      dupQuery = dupQuery.or(`rollNo.ilike.${newRecord.rollNo},email.ilike.${newRecord.email}`);
+    } else if (roll) {
+      dupQuery = dupQuery.ilike('rollNo', newRecord.rollNo);
+    } else if (em) {
+      dupQuery = dupQuery.ilike('email', newRecord.email);
+    }
+    const { data: dupData } = await dupQuery.maybeSingle();
+    if (dupData) {
+      const err = new Error(`You are already registered for ${newRecord.sportTitle}. Each participant can register only once per event.`);
+      err.code = 'DUPLICATE_REGISTRATION';
+      throw err;
+    }
+
     const { data, error } = await supabase.from('registrations').insert([newRecord]).select().single();
     if (error) {
       console.error('Supabase addRegistration error:', error);
@@ -170,7 +193,20 @@ export async function addRegistration(payload) {
     return data || newRecord;
   }
 
+  // Local JSON duplicate check
   const list = getLocalRegistrations();
+  const isDuplicate = list.some(r => {
+    const sameRoll = roll && r.rollNo && r.rollNo.trim().toLowerCase() === roll;
+    const sameEmail = em && r.email && r.email.trim().toLowerCase() === em;
+    const sameSport = r.sportTitle && r.sportTitle.trim().toLowerCase() === sport;
+    return sameSport && (sameRoll || sameEmail);
+  });
+  if (isDuplicate) {
+    const err = new Error(`You are already registered for ${newRecord.sportTitle}. Each participant can register only once per event.`);
+    err.code = 'DUPLICATE_REGISTRATION';
+    throw err;
+  }
+
   list.unshift(newRecord);
   saveLocalRegistrations(list);
   return newRecord;

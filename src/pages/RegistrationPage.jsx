@@ -32,6 +32,7 @@ export default function RegistrationPage({
   const [eventsList, setEventsList] = useState(defaultEvents);
   const [selectedSportName, setSelectedSportName] = useState(initialSport || 'Cricket');
   const [submitted, setSubmitted] = useState(false);
+  const [duplicateError, setDuplicateError] = useState('');
   const [registrationReceipt, setRegistrationReceipt] = useState(null);
 
   // Form states
@@ -847,6 +848,19 @@ export default function RegistrationPage({
 
             {/* 3. Official Registration Form */}
             <form onSubmit={handleSubmit} className="space-y-8 w-full">
+
+              {/* Duplicate Registration Error Banner */}
+              {duplicateError && (
+                <div className="p-4 rounded-2xl bg-red-500/10 border border-red-500/40 flex items-start gap-3">
+                  <div className="w-9 h-9 rounded-xl bg-red-500/20 border border-red-500/40 flex items-center justify-center text-red-400 shrink-0 mt-0.5">
+                    <AlertCircle className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h3 className="font-space font-bold text-sm text-red-400 uppercase tracking-wide">Already Registered</h3>
+                    <p className="font-outfit text-xs text-neutral-300 mt-0.5 leading-relaxed">{duplicateError}</p>
+                  </div>
+                </div>
+              )}
 
               {/* Team Registration Mode Banner for Team Games */}
               {isTeamGame ? (
