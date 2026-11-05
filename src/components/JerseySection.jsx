@@ -112,7 +112,7 @@ export default function JerseySection({ onRegister = () => { }, onOrderJersey = 
                 {/* Direct, Less-Text Notice */}
                 <div className="p-3 sm:p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/20">
                   <p className="font-space font-bold text-xs sm:text-sm text-neutral-100 uppercase tracking-wide leading-relaxed">
-                    MANDATORY: <span className="text-amber-300 font-normal normal-case font-outfit text-xs sm:text-sm">Every participant must purchase and wear this official jersey to compete in TARANG 4.0.</span>
+                    MANDATORY: <span className="text-amber-300 font-normal normal-case font-outfit text-xs sm:text-sm">Every participant must purchase this jersey before 9 November and wear this official jersey to compete in TARANG 4.0 .</span>
                   </p>
                 </div>
 
