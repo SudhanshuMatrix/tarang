@@ -55,7 +55,7 @@ const defaultEventIcons = {
 };
 
 export default function EventsSection({
-  onSelectEventForRegister = () => {},
+  onSelectEventForRegister = () => { },
   participantUser = null,
 }) {
   const [eventsList, setEventsList] = useState(defaultEvents);
@@ -85,7 +85,7 @@ export default function EventsSection({
             if (r.sportTitle) regTitles.push(r.sportTitle.trim().toLowerCase());
           }
         });
-      } catch (e) {}
+      } catch (e) { }
 
       // Check server API
       if (participantUser && (roll || email)) {
@@ -99,7 +99,7 @@ export default function EventsSection({
               });
             }
           }
-        } catch (e) {}
+        } catch (e) { }
       }
 
       setRegisteredSports([...new Set(regTitles)]);
@@ -161,13 +161,13 @@ export default function EventsSection({
 
   return (
     <section id="events" className="relative z-20 py-12 sm:py-20 md:py-28 px-4 sm:px-6 md:px-12 lg:px-16 overflow-hidden">
-      
+
       {/* Ambient background glows */}
       <div className="absolute top-1/4 right-0 w-96 h-96 bg-orange-500/10 rounded-full blur-[120px] pointer-events-none" />
       <div className="absolute bottom-1/4 left-0 w-96 h-96 bg-amber-500/10 rounded-full blur-[120px] pointer-events-none" />
 
       <div className="max-w-7xl mx-auto relative z-10">
-        
+
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto space-y-3 sm:space-y-4 mb-8 sm:mb-12">
           <h2 className="font-space font-extrabold text-2xl sm:text-4xl md:text-5xl text-white tracking-tight uppercase leading-tight">
@@ -175,13 +175,13 @@ export default function EventsSection({
           </h2>
 
           <p className="font-outfit text-neutral-300 text-xs sm:text-base md:text-lg leading-relaxed">
-            From thunderous cricket boundaries to tactical chess moves and explosive track sprints — explore all 12 disciplines slated for TARANG 4.0.
+            Every participant must registor in events before <b>9</b> November to compete in TARANG 4.0.
           </p>
         </div>
 
         {/* ── Search & Filter Controls ── */}
         <div className="space-y-3 sm:space-y-4 mb-8 sm:mb-10">
-          
+
           <div className="flex flex-col md:flex-row items-center justify-between gap-4">
             {/* Search Input */}
             <div className="relative w-full md:w-96">
@@ -212,11 +212,10 @@ export default function EventsSection({
                 <button
                   key={elig}
                   onClick={() => setSelectedEligibility(elig)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-space font-semibold tracking-wide transition-all ${
-                    selectedEligibility === elig
-                      ? 'bg-amber-500 text-black shadow-[0_0_15px_rgba(255,165,0,0.4)]'
-                      : 'bg-white/5 text-neutral-300 hover:bg-white/10 hover:text-white border border-white/10'
-                  }`}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-space font-semibold tracking-wide transition-all ${selectedEligibility === elig
+                    ? 'bg-amber-500 text-black shadow-[0_0_15px_rgba(255,165,0,0.4)]'
+                    : 'bg-white/5 text-neutral-300 hover:bg-white/10 hover:text-white border border-white/10'
+                    }`}
                 >
                   {elig}
                 </button>
@@ -275,11 +274,10 @@ export default function EventsSection({
               <button
                 key={cat}
                 onClick={() => setSelectedCategory(cat)}
-                className={`px-4 py-2 rounded-xl whitespace-nowrap transition-all duration-200 uppercase tracking-wider font-semibold ${
-                  selectedCategory === cat
-                    ? 'border border-orange-500/60 bg-gradient-to-r from-orange-500/20 to-amber-500/20 text-amber-300 shadow-[0_0_15px_rgba(255,120,0,0.2)]'
-                    : 'border border-white/10 bg-black/30 text-neutral-400 hover:text-white hover:border-white/25'
-                }`}
+                className={`px-4 py-2 rounded-xl whitespace-nowrap transition-all duration-200 uppercase tracking-wider font-semibold ${selectedCategory === cat
+                  ? 'border border-orange-500/60 bg-gradient-to-r from-orange-500/20 to-amber-500/20 text-amber-300 shadow-[0_0_15px_rgba(255,120,0,0.2)]'
+                  : 'border border-white/10 bg-black/30 text-neutral-400 hover:text-white hover:border-white/25'
+                  }`}
               >
                 {cat === 'ALL' ? 'All Disciplines' : cat}
               </button>
@@ -297,15 +295,14 @@ export default function EventsSection({
             return (
               <div
                 key={event.id}
-                className={`group relative flex flex-col justify-between rounded-2xl sm:rounded-3xl bg-black/50 border ${
-                  isRegistered ? 'border-emerald-500/40 shadow-[0_0_20px_rgba(16,185,129,0.15)]' : 'border-white/10 hover:border-amber-500/40'
-                } backdrop-blur-md overflow-hidden transition-all duration-300 h-full`}
+                className={`group relative flex flex-col justify-between rounded-2xl sm:rounded-3xl bg-black/50 border ${isRegistered ? 'border-emerald-500/40 shadow-[0_0_20px_rgba(16,185,129,0.15)]' : 'border-white/10 hover:border-amber-500/40'
+                  } backdrop-blur-md overflow-hidden transition-all duration-300 h-full`}
               >
                 {/* Top Glowing Header Strip */}
                 <div className={`h-1.5 w-full bg-gradient-to-r ${isRegistered ? 'from-emerald-500 to-teal-400' : event.color || 'from-amber-500 to-orange-500'}`} />
 
                 <div className="p-4 sm:p-6 md:p-7 space-y-4 sm:space-y-5 flex-1 flex flex-col">
-                  
+
                   {/* Top Bar: Dedicated Custom Icon from public/events/ + Category Badge */}
                   <div className="flex items-start justify-between gap-3">
                     <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-amber-500/20 via-black/50 to-orange-500/10 border border-orange-500/35 p-2 sm:p-2.5 flex items-center justify-center group-hover:scale-110 transition-transform shadow-[0_0_20px_rgba(255,140,0,0.25)] shrink-0 bg-black/40 backdrop-blur-sm overflow-hidden">
