@@ -59,11 +59,10 @@ export default function JerseySection({ onRegister = () => { }, onOrderJersey = 
               <div className="h-1 w-full bg-gradient-to-r from-orange-600 via-amber-400 to-yellow-400 shrink-0" />
 
               {/* Jersey Photo Preview - Fitted to container without cropping */}
-              <div className="relative flex-1 w-full flex items-center justify-center min-h-[260px] sm:min-h-[340px] md:min-h-[380px] bg-gradient-to-b from-black/80 via-[#0a0b12] to-black/95 overflow-hidden p-3 sm:p-5">
-                <img
-                  src="/tarang-official-jersey.jpeg"
+              <div className="relative flex-1 w-full flex items-center justify-center min-h-[260px] sm:min-h-[340px] md:min-h-[380px] bg-gradient-to-b from-black/80 via-[#0a0b12] to-black/95 overflow-hidden">
+                <img src="/tarang-official-jersey.jpeg"
                   alt="Official TARANG 26 Sports Jersey"
-                  className="w-full h-full max-h-[360px] sm:max-h-[420px] object-contain object-center drop-shadow-[0_12px_28px_rgba(0,0,0,0.8)] transform group-hover:scale-[1.04] transition-transform duration-500 ease-out"
+                  className="w-full h-full object-fit object-center drop-shadow-[0_12px_28px_rgba(0,0,0,0.8)] transform group-hover:scale-[1.04] transition-transform duration-500 ease-out"
                 />
 
                 {/* Sleek Floating Price Tag */}
