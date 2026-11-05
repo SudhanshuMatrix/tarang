@@ -146,7 +146,7 @@ export default function JerseySection({ onRegister = () => { }, onOrderJersey = 
                   className="w-full py-3.5 sm:py-4 px-3 rounded-xl bg-gradient-to-r from-orange-500 via-amber-400 to-yellow-300 hover:from-orange-400 hover:to-amber-300 text-black font-space font-black text-xs sm:text-sm uppercase tracking-wider shadow-[0_0_25px_rgba(255,140,0,0.4)] hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer flex items-center justify-center gap-2"
                 >
                   <Flame className="w-4 h-4 text-black shrink-0" />
-                  <span>CLAIM JERSEY • ₹399</span>
+                  <span>BUY JERSEY • ₹399</span>
                   <ArrowRight className="w-4 h-4 text-black shrink-0" />
                 </button>
 
