@@ -9,7 +9,7 @@
       "Faculty"
     ],
     "teamSize": "11 Players + 4 Substitutes",
-    "venue": "Bidupur Cricket Stadium",
+    "venue": "TBD",
     "icon": "Trophy",
     "iconUrl": "/events/cricket-game-svgrepo-com.svg",
     "color": "from-amber-500 to-orange-600",
@@ -96,7 +96,10 @@
     "badgeColor": "border-amber-400/40 bg-amber-400/10 text-amber-300",
     "description": "Blistering top-spin loops, backhand chops, and tactical services in high-stakes table tennis battles.",
     "rulebookUrl": "/rulebook/UMANG'27 Table Tennis Rule Book.pdf",
-    "subEvents": ["Singles", "Doubles"],
+    "subEvents": [
+      "Singles",
+      "Doubles"
+    ],
     "rules": [
       "ITTF rules: Best of 5 games, 11 points per game",
       "Serve switches every 2 points",
@@ -184,12 +187,12 @@
       "Girls"
     ],
     "teamSize": "Individual & Relay Squads (4 per relay team)",
-    "venue": "Bidupur Cricket Stadium (Track) & In front of Faculty Quarter (Field)",
+    "venue": "TBD",
     "icon": "Gauge",
     "iconUrl": "/events/athletics-svgrepo-com.svg",
     "color": "from-amber-400 to-orange-500",
     "badgeColor": "border-amber-400/40 bg-amber-400/10 text-amber-300",
-    "description": "The heartbeat of TARANG 4.0. Sprints (100m, 200m, 400m) & Relays (4x100m, 4x400m) at Bidupur Cricket Stadium; Jumps (Long Jump, High Jump) & Throws (Shot Put, Discus, Javelin) In front of Faculty Quarter. Relay events require team leader registration (4 runners per team).",
+    "description": "The heartbeat of TARANG 4.0. Sprints (100m, 200m, 400m) & Relays (4x100m, 4x400m) at prior decided venue; Jumps (Long Jump, High Jump) & Throws (Shot Put, Discus, Javelin) In front of Faculty Quarter. Relay events require team leader registration (4 runners per team).",
     "subEvents": [
       "100m Sprint",
       "200m Sprint",
@@ -202,9 +205,12 @@
       "Discus Throw",
       "Javelin Throw"
     ],
-    "relaySubEvents": ["Relay 4x100m", "Relay 4x400m"],
+    "relaySubEvents": [
+      "Relay 4x100m",
+      "Relay 4x400m"
+    ],
     "rules": [
-      "Electronic timing & certified judges for sprints at Bidupur Cricket Stadium",
+      "Electronic timing & certified judges for sprints at prior decided venue",
       "Field events (Long Jump, High Jump, Shot Put, Discus, Javelin) hosted in front of Faculty Quarter",
       "3 attempts allowed in field events (Shot Put, Discus, Javelin, Long Jump, High Jump)",
       "Spikes permitted on designated track surfaces only",

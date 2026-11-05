@@ -1,4 +1,15 @@
 {
+  "functions": {
+    "api/upload.js": {
+      "maxDuration": 30
+    },
+    "api/jersey-orders.js": {
+      "maxDuration": 15
+    },
+    "api/jersey-orders/[id].js": {
+      "maxDuration": 15
+    }
+  },
   "rewrites": [
     { "source": "/((?!api/).*)", "destination": "/index.html" }
   ]

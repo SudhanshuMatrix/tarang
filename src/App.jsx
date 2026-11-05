@@ -13,6 +13,7 @@ import TeamPage from './pages/TeamPage';
 import RegistrationPage from './pages/RegistrationPage';
 import ParticipantPortal from './pages/ParticipantPortal';
 import AdminPage from './pages/AdminPage';
+import JerseyOrderPage from './pages/JerseyOrderPage';
 import Footer from './components/Footer';
 import RegistrationModal from './components/RegistrationModal';
 import FootballLoader from './components/FootballLoader';
@@ -25,6 +26,7 @@ function getRouteFromLocation() {
   if (path === '/participant' || path.startsWith('/participant/') || path === '/login' || hash.includes('participant') || hash.includes('login') || hash.includes('my-events')) return 'participant';
   if (path === '/team' || path.startsWith('/team/') || hash.includes('team')) return 'team';
   if (path === '/register' || path.startsWith('/register/') || hash.includes('register')) return 'register';
+  if (path === '/jersey' || path.startsWith('/jersey/') || hash.includes('jersey')) return 'jersey';
   return 'home';
 }
 
@@ -152,6 +154,10 @@ function App() {
       setCurrentPage('admin');
       window.history.pushState({}, '', '/admin');
       window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (page === 'jersey') {
+      setCurrentPage('jersey');
+      window.history.pushState({}, '', '/jersey');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     } else if (page === 'team') {
       setCurrentPage('team');
       if (window.location.pathname.startsWith('/admin')) {
@@ -231,7 +237,7 @@ function App() {
       )}
 
       {/* 1. Global Navigation Bar with TEAM and REGISTER links */}
-      {currentPage !== 'admin' && (
+      {currentPage !== 'admin' && currentPage !== 'jersey' && (
         <Navbar
           currentPage={currentPage}
           onNavigate={handleNavigate}
@@ -245,6 +251,9 @@ function App() {
       {currentPage === 'admin' ? (
         /* ── CENTRAL REGISTRATION ADMIN CONTROL PORTAL ── */
         <AdminPage onBackToHome={() => handleNavigate('home', '#home')} />
+      ) : currentPage === 'jersey' ? (
+        /* ── JERSEY ORDER & PAYMENT PAGE ── */
+        <JerseyOrderPage onBack={() => handleNavigate('home', '#jersey')} />
       ) : currentPage === 'participant' ? (
         /* ── DEDICATED PARTICIPANT PORTAL & MY REGISTERED EVENTS ── */
         <ParticipantPortal
@@ -310,7 +319,10 @@ function App() {
               <AboutSection />
 
               {/* Official Tournament Jersey Section */}
-              <JerseySection onRegister={() => handleNavigate('register')} />
+              <JerseySection
+                onRegister={() => handleNavigate('jersey')}
+                onOrderJersey={() => handleNavigate('jersey')}
+              />
 
               {/* Visual Reel & Carousel Slider */}
               <TextImagesSlider />

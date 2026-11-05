@@ -14,6 +14,7 @@ const __dirname = path.dirname(__filename);
 const DATA_DIR = path.join(__dirname, '..', 'server', 'data');
 const DATA_FILE = path.join(DATA_DIR, 'registrations.json');
 const PARTICIPANTS_FILE = path.join(DATA_DIR, 'participants.json');
+const JERSEY_ORDERS_FILE = path.join(DATA_DIR, 'jersey_orders.json');
 
 const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
 const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY;
@@ -116,6 +117,29 @@ function saveLocalParticipants(data) {
     return true;
   } catch (err) {
     console.error('Error saving local participants:', err);
+    return false;
+  }
+}
+
+function getLocalJerseyOrders() {
+  try {
+    if (!fs.existsSync(JERSEY_ORDERS_FILE)) return [];
+    return JSON.parse(fs.readFileSync(JERSEY_ORDERS_FILE, 'utf8'));
+  } catch (err) {
+    console.error('Error reading local jersey orders:', err);
+    return [];
+  }
+}
+
+function saveLocalJerseyOrders(data) {
+  try {
+    if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+    const tmp = `${JERSEY_ORDERS_FILE}.tmp`;
+    fs.writeFileSync(tmp, JSON.stringify(data, null, 2), 'utf8');
+    fs.renameSync(tmp, JERSEY_ORDERS_FILE);
+    return true;
+  } catch (err) {
+    console.error('Error saving local jersey orders:', err);
     return false;
   }
 }
@@ -516,4 +540,220 @@ export async function getParticipantEvents(rollNo, email) {
   });
 
   return myEvents;
+}
+
+// ================= Official Jersey Orders =================
+export async function getJerseyOrders({ status, category, department, size, search } = {}) {
+  if (isSupabaseConfigured) {
+    try {
+      let query = supabase
+        .from('jersey_orders')
+        .select('*')
+        .order('createdAt', { ascending: false });
+
+      if (status && status !== 'ALL') {
+        query = query.eq('paymentStatus', status);
+      }
+      if (category && category !== 'ALL') {
+        query = query.ilike('category', `%${category}%`);
+      }
+      if (department && department !== 'ALL') {
+        query = query.ilike('department', `%${department}%`);
+      }
+      if (size && size !== 'ALL') {
+        query = query.eq('jerseySize', size.toUpperCase());
+      }
+
+      const { data, error } = await query;
+      if (error) {
+        console.warn('Supabase fetch jersey_orders warning, falling back to local:', error.message);
+      } else if (Array.isArray(data)) {
+        let results = data;
+        if (search) {
+          const q = search.toLowerCase();
+          results = results.filter(r =>
+            (r.name && r.name.toLowerCase().includes(q)) ||
+            (r.rollNo && r.rollNo.toLowerCase().includes(q)) ||
+            (r.orderId && r.orderId.toLowerCase().includes(q)) ||
+            (r.transactionId && r.transactionId.toLowerCase().includes(q)) ||
+            (r.jerseyName && r.jerseyName.toLowerCase().includes(q)) ||
+            (r.phone && r.phone.includes(q)) ||
+            (r.email && r.email.toLowerCase().includes(q))
+          );
+        }
+        return results;
+      }
+    } catch (err) {
+      console.warn('Supabase getJerseyOrders failed:', err.message);
+    }
+  }
+
+  // Local JSON fallback
+  let list = getLocalJerseyOrders();
+  if (status && status !== 'ALL') {
+    list = list.filter(r => r.paymentStatus && r.paymentStatus.toLowerCase() === status.toLowerCase());
+  }
+  if (category && category !== 'ALL') {
+    list = list.filter(r => r.category && r.category.toLowerCase().includes(category.toLowerCase()));
+  }
+  if (department && department !== 'ALL') {
+    list = list.filter(r => r.department && r.department.toLowerCase().includes(department.toLowerCase()));
+  }
+  if (size && size !== 'ALL') {
+    list = list.filter(r => r.jerseySize && r.jerseySize.toUpperCase() === size.toUpperCase());
+  }
+  if (search) {
+    const q = search.toLowerCase();
+    list = list.filter(r =>
+      (r.name && r.name.toLowerCase().includes(q)) ||
+      (r.rollNo && r.rollNo.toLowerCase().includes(q)) ||
+      (r.orderId && r.orderId.toLowerCase().includes(q)) ||
+      (r.transactionId && r.transactionId.toLowerCase().includes(q)) ||
+      (r.jerseyName && r.jerseyName.toLowerCase().includes(q)) ||
+      (r.phone && r.phone.includes(q)) ||
+      (r.email && r.email.toLowerCase().includes(q))
+    );
+  }
+  return list;
+}
+
+export async function addJerseyOrder(payload) {
+  if (!payload.name || !payload.rollNo || !payload.transactionId) {
+    const err = new Error('Name, College Roll Number, and Payment Transaction ID are required');
+    err.status = 400;
+    throw err;
+  }
+
+  const txnId = (payload.transactionId || '').trim();
+
+  const newOrder = {
+    orderId: payload.orderId || `JRSY-${Math.floor(100000 + Math.random() * 900000)}`,
+    timestamp: payload.timestamp || new Date().toLocaleString(),
+    createdAt: new Date().toISOString(),
+    name: payload.name.trim(),
+    rollNo: (payload.rollNo || '').trim(),
+    department: payload.department || 'General',
+    category: payload.category || 'Boys',
+    year: payload.year || '1st Year',
+    phone: (payload.phone || '').trim(),
+    email: (payload.email || '').trim(),
+    jerseySize: (payload.jerseySize || 'L').toUpperCase(),
+    jerseyName: (payload.jerseyName || '').trim().toUpperCase(),
+    jerseyNumber: String(payload.jerseyNumber || '').trim(),
+    transactionId: txnId,
+    paymentApp: payload.paymentApp || 'PhonePe',
+    screenshotUrl: payload.screenshotUrl || '',
+    amount: Number(payload.amount) || 399,
+    paymentStatus: payload.paymentStatus || 'Pending',
+    verificationNote: payload.verificationNote || '',
+    verifiedBy: '',
+    verifiedAt: null
+  };
+
+  if (isSupabaseConfigured) {
+    try {
+      // 1. Check duplicate transaction ID
+      const { data: existingTxn } = await supabase
+        .from('jersey_orders')
+        .select('orderId, transactionId')
+        .ilike('transactionId', txnId)
+        .maybeSingle();
+
+      if (existingTxn) {
+        const err = new Error(`Transaction ID "${txnId}" has already been submitted for Order ${existingTxn.orderId}. Please check your transaction details.`);
+        err.code = 'DUPLICATE_TRANSACTION';
+        err.status = 409;
+        throw err;
+      }
+
+      const { data, error } = await supabase.from('jersey_orders').insert([newOrder]).select().single();
+      if (!error && data) {
+        return data;
+      }
+      if (error) {
+        if (error.code === '23505' || error.message?.toLowerCase().includes('unique') || error.message?.toLowerCase().includes('duplicate')) {
+          const err = new Error(`Transaction ID "${txnId}" has already been submitted. Please check your transaction details.`);
+          err.code = 'DUPLICATE_TRANSACTION';
+          err.status = 409;
+          throw err;
+        }
+        console.warn('Supabase insert jersey_orders failed, trying local fallback:', error.message);
+      }
+    } catch (dbErr) {
+      if (dbErr.code === 'DUPLICATE_TRANSACTION' || dbErr.status === 409) throw dbErr;
+      console.warn('Supabase jersey order warning:', dbErr.message);
+    }
+  }
+
+  // Local fallback
+  const list = getLocalJerseyOrders();
+  const dup = list.find(o => o.transactionId && o.transactionId.trim().toLowerCase() === txnId.toLowerCase());
+  if (dup) {
+    const err = new Error(`Transaction ID "${txnId}" has already been submitted for Order ${dup.orderId}.`);
+    err.code = 'DUPLICATE_TRANSACTION';
+    err.status = 409;
+    throw err;
+  }
+
+  list.unshift(newOrder);
+  saveLocalJerseyOrders(list);
+  return newOrder;
+}
+
+export async function updateJerseyOrderStatus(orderId, updateData = {}) {
+  const { paymentStatus, verificationNote, verifiedBy } = updateData;
+
+  const patch = {
+    paymentStatus: paymentStatus || 'Pending',
+    verificationNote: verificationNote !== undefined ? verificationNote : '',
+    verifiedBy: verifiedBy || 'Admin Desk',
+    verifiedAt: new Date().toISOString()
+  };
+
+  if (isSupabaseConfigured) {
+    try {
+      const { data, error } = await supabase
+        .from('jersey_orders')
+        .update(patch)
+        .eq('orderId', orderId)
+        .select()
+        .single();
+
+      if (!error && data) return data;
+    } catch (err) {
+      console.warn('Supabase updateJerseyOrderStatus failed:', err.message);
+    }
+  }
+
+  // Local fallback
+  const list = getLocalJerseyOrders();
+  const idx = list.findIndex(o => o.orderId === orderId);
+  if (idx !== -1) {
+    list[idx] = { ...list[idx], ...patch };
+    saveLocalJerseyOrders(list);
+    return list[idx];
+  }
+  return null;
+}
+
+export async function deleteJerseyOrder(orderId) {
+  if (isSupabaseConfigured) {
+    try {
+      const { error } = await supabase
+        .from('jersey_orders')
+        .delete()
+        .eq('orderId', orderId);
+
+      if (!error) return true;
+    } catch (err) {
+      console.warn('Supabase deleteJerseyOrder failed:', err.message);
+    }
+  }
+
+  let list = getLocalJerseyOrders();
+  const initLen = list.length;
+  list = list.filter(o => o.orderId !== orderId);
+  if (list.length === initLen) return false;
+  saveLocalJerseyOrders(list);
+  return true;
 }

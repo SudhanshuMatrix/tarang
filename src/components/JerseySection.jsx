@@ -6,7 +6,8 @@ import {
   Check,
 } from 'lucide-react';
 
-export default function JerseySection({ onRegister = () => { } }) {
+export default function JerseySection({ onRegister = () => { }, onOrderJersey = null }) {
+  const handleOrder = onOrderJersey || onRegister;
   const points = [
     { title: 'Mandatory Rule', desc: 'Must be purchased & worn to participate in any of the 12 events.' },
     { title: 'Customized Print', desc: 'Your personalized Name and Squad Number #26 printed on back.' },
@@ -42,12 +43,18 @@ export default function JerseySection({ onRegister = () => { } }) {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6 lg:gap-8 items-stretch">
 
           {/* Card 1: Official Jersey Visual */}
-          <div className="relative group flex flex-col">
+          <div
+            onClick={handleOrder}
+            className="relative group flex flex-col cursor-pointer"
+            role="button"
+            tabIndex={0}
+            title="Click to Order & Customize Official Jersey"
+          >
             {/* Glowing Backdrop */}
             <div className="absolute -inset-1 rounded-2xl sm:rounded-3xl bg-gradient-to-r from-orange-500/20 via-amber-500/25 to-yellow-500/15 blur-lg opacity-70 group-hover:opacity-100 transition duration-500 pointer-events-none" />
 
             {/* Jersey Card */}
-            <div className="relative flex-1 flex flex-col rounded-2xl sm:rounded-3xl overflow-hidden border border-amber-500/40 bg-[#0c0d16] shadow-[0_0_40px_rgba(255,140,0,0.2)]">
+            <div className="relative flex-1 flex flex-col rounded-2xl sm:rounded-3xl overflow-hidden border border-amber-500/40 group-hover:border-amber-400 bg-[#0c0d16] shadow-[0_0_40px_rgba(255,140,0,0.2)] transition-all">
               {/* Top Accent Gradient Line */}
               <div className="h-1 w-full bg-gradient-to-r from-orange-600 via-amber-400 to-yellow-400 shrink-0" />
 
@@ -56,7 +63,7 @@ export default function JerseySection({ onRegister = () => { } }) {
                 <img
                   src="/tarang-official-jersey.jpeg"
                   alt="Official TARANG 26 Sports Jersey"
-                  className="w-full h-full max-h-[360px] sm:max-h-[420px] object-contain object-center drop-shadow-[0_12px_28px_rgba(0,0,0,0.8)] transform group-hover:scale-[1.02] transition-transform duration-500 ease-out"
+                  className="w-full h-full max-h-[360px] sm:max-h-[420px] object-contain object-center drop-shadow-[0_12px_28px_rgba(0,0,0,0.8)] transform group-hover:scale-[1.04] transition-transform duration-500 ease-out"
                 />
 
                 {/* Sleek Floating Price Tag */}
@@ -135,7 +142,7 @@ export default function JerseySection({ onRegister = () => { } }) {
               <div className="pt-5 sm:pt-7 space-y-2 border-t border-white/10 mt-5 sm:mt-6">
                 <button
                   type="button"
-                  onClick={onRegister}
+                  onClick={handleOrder}
                   className="w-full py-3.5 sm:py-4 px-3 rounded-xl bg-gradient-to-r from-orange-500 via-amber-400 to-yellow-300 hover:from-orange-400 hover:to-amber-300 text-black font-space font-black text-xs sm:text-sm uppercase tracking-wider shadow-[0_0_25px_rgba(255,140,0,0.4)] hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer flex items-center justify-center gap-2"
                 >
                   <Flame className="w-4 h-4 text-black shrink-0" />

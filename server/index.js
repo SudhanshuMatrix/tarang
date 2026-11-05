@@ -20,6 +20,10 @@ import {
   createParticipantAccount,
   loginParticipantAccount,
   getParticipantEvents,
+  getJerseyOrders,
+  addJerseyOrder,
+  updateJerseyOrderStatus,
+  deleteJerseyOrder,
   isSupabaseConfigured,
   checkDatabaseHealth
 } from '../api/_supabase.js';
@@ -255,7 +259,59 @@ const server = http.createServer(async (req, res) => {
     }
   }
 
-  // ── 6. Production Static File Serving (dist directory) ──
+  // ── 6. API: Jersey Orders ──
+  if (pathname === '/api/jersey-orders' && req.method === 'GET') {
+    try {
+      const status = searchParams.get('status');
+      const category = searchParams.get('category');
+      const department = searchParams.get('department');
+      const size = searchParams.get('size');
+      const search = searchParams.get('search');
+      const orders = await getJerseyOrders({ status, category, department, size, search });
+      return sendJson(res, 200, { success: true, count: orders.length, orders });
+    } catch (err) {
+      return sendJson(res, 500, { success: false, error: err.message });
+    }
+  }
+
+  if (pathname === '/api/jersey-orders' && req.method === 'POST') {
+    try {
+      const payload = await parseBody(req);
+      if (!payload.name || !payload.rollNo || !payload.transactionId) {
+        return sendJson(res, 400, { success: false, error: 'Name, Roll Number, and Transaction ID are required.' });
+      }
+      const order = await addJerseyOrder(payload);
+      return sendJson(res, 201, { success: true, order });
+    } catch (err) {
+      const isDup = err.code === 'DUPLICATE_TRANSACTION' || err.status === 409;
+      return sendJson(res, isDup ? 409 : 400, { success: false, duplicate: isDup, error: err.message });
+    }
+  }
+
+  if (pathname.startsWith('/api/jersey-orders/') && req.method === 'PATCH') {
+    const orderId = pathname.replace('/api/jersey-orders/', '');
+    try {
+      const body = await parseBody(req);
+      const updated = await updateJerseyOrderStatus(orderId, body);
+      if (!updated) return sendJson(res, 404, { success: false, error: 'Order not found.' });
+      return sendJson(res, 200, { success: true, order: updated });
+    } catch (err) {
+      return sendJson(res, 500, { success: false, error: err.message });
+    }
+  }
+
+  if (pathname.startsWith('/api/jersey-orders/') && req.method === 'DELETE') {
+    const orderId = pathname.replace('/api/jersey-orders/', '');
+    try {
+      const deleted = await deleteJerseyOrder(orderId);
+      if (!deleted) return sendJson(res, 404, { success: false, error: 'Order not found.' });
+      return sendJson(res, 200, { success: true, message: `Order ${orderId} deleted.` });
+    } catch (err) {
+      return sendJson(res, 500, { success: false, error: err.message });
+    }
+  }
+
+  // ── 7. Production Static File Serving (dist directory) ──
   if (fs.existsSync(DIST_DIR)) {
     let filePath = path.join(DIST_DIR, pathname === '/' ? 'index.html' : pathname);
 
