@@ -175,7 +175,7 @@ export default function EventsSection({
           </h2>
 
           <p className="font-outfit text-neutral-300 text-xs sm:text-base md:text-lg leading-relaxed">
-            Every participant must registor in events before <b>9</b> November to compete in TARANG 4.0.
+            Every participant must registor in events before <b>15</b> November to compete in TARANG 4.0.
           </p>
         </div>
 
