@@ -96,7 +96,9 @@ export default function RegistrationPage({
     currentSport.title.toLowerCase() === 'volleyball' ||
     currentSport.title.toLowerCase() === 'kabaddi' ||
     currentSport.title.toLowerCase() === 'basketball' ||
-    currentSport.title.toLowerCase().includes('tug of war')
+    currentSport.title.toLowerCase().includes('tug of war') ||
+    currentSport.title.toLowerCase() === 'badminton' ||
+    currentSport.title.toLowerCase() === 'table tennis'
   );
 
   // Relay teams need exactly 4 runners (leader is #1 + 3 more slots)
@@ -225,7 +227,7 @@ export default function RegistrationPage({
     }
   }, [participantUser]);
 
-  // Reset team players roster when switching between relay and non-relay mode
+  // Reset team players roster when switching sports or relay mode
   useEffect(() => {
     if (isRelay) {
       // Relay: exactly 3 extra runner slots (total 4 runners including leader)
@@ -234,20 +236,26 @@ export default function RegistrationPage({
         { name: '', rollNo: '', role: 'Runner 3', shirtSize: 'L' },
         { name: '', rollNo: '', role: 'Runner 4 (Anchor)', shirtSize: 'L' },
       ]);
+    } else if (currentSport.title.toLowerCase() === 'badminton' || currentSport.title.toLowerCase() === 'table tennis') {
+      // Badminton / Table Tennis: start with 2 extra player slots (team leader + 2 = 3 total)
+      setTeamPlayers([
+        { name: '', rollNo: '', role: 'Vice Captain', shirtSize: 'L' },
+        { name: '', rollNo: '', role: 'Player 3', shirtSize: 'L' },
+      ]);
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isRelay]);
+  }, [currentSport.id, isRelay]);
 
   const handleSubEventToggle = (sub) => {
     setFormData((prev) => {
       const title = currentSport.title.toLowerCase();
-      const isSingleSelect = title.includes('weight') || title.includes('push-up') || title.includes('table tennis');
+      const isSingleSelect = title.includes('weight') || title.includes('push-up');
 
       if (isSingleSelect) {
         return { ...prev, selectedSubEvents: [sub] };
       }
 
-      // ── Gender-lock logic for Badminton, Table Tennis, and other gendered sub-events ──
+      // Gender-lock logic for gendered sub-events (Athletics etc.)
       const isMenEvent = sub.toLowerCase().startsWith("men's") || sub.toLowerCase().startsWith("men:");
       const isWomenEvent = sub.toLowerCase().startsWith("women's") || sub.toLowerCase().startsWith("women:");
       const isMixedEvent = sub.toLowerCase().startsWith("mixed");
@@ -1250,8 +1258,6 @@ export default function RegistrationPage({
                     <label className="block text-xs font-space font-bold tracking-wider uppercase text-amber-400">
                       {currentSport.title.toLowerCase().includes('weight') || currentSport.title.toLowerCase().includes('push-up')
                         ? 'Select Weight Category to Compete In:'
-                        : currentSport.title.toLowerCase().includes('badminton')
-                        ? 'Select Badminton Event(s) to Compete In:'
                         : 'Select Track & Field Events to Compete In:'}
                     </label>
                     <div className="grid grid-cols-1 min-[380px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-2.5">

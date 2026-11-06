@@ -128,7 +128,6 @@ export default function EventsSection({
   const categories = [
     'ALL',
     'Team Sport',
-    'Racquet Sports',
     'Track & Field',
     'Mind Sports',
     'Board & Precision',

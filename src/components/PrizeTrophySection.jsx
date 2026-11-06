@@ -68,7 +68,7 @@ export default function PrizeTrophySection() {
                     Team Sports
                   </h3>
                   <p className="font-outfit text-xs text-neutral-400">
-                    Cricket, Volleyball, Kabaddi, Tug of War, Basketball
+                    Cricket, Volleyball, Kabaddi, Tug of War, Basketball, Badminton, Table Tennis
                   </p>
                 </div>
                 <span className="text-[11px] font-space text-amber-400/80 uppercase">
@@ -115,7 +115,7 @@ export default function PrizeTrophySection() {
                     Individual Sports
                   </h3>
                   <p className="font-outfit text-xs text-neutral-400">
-                    Athletics, Badminton, Table Tennis, Chess, Carrom, Weightlifting, Push-Ups
+                    Athletics, Chess, Carrom, Weightlifting, Push-Ups
                   </p>
                 </div>
                 <span className="text-[11px] font-space text-amber-400/80 uppercase">

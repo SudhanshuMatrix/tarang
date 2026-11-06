@@ -50,60 +50,52 @@
     "id": "badminton",
     "title": "Badminton",
     "tagline": "Speed, Deceptive Drops & Lightning Reflexes",
-    "category": "Racquet Sports",
+    "category": "Team Sport",
     "eligibility": [
       "Boys",
       "Girls",
       "Faculty"
     ],
-    "teamSize": "Singles & Doubles",
+    "teamSize": "Team (Registered by Team Leader)",
     "venue": "Indoor Badminton Arena",
     "icon": "Zap",
     "iconUrl": "/events/badminton-svgrepo-com.svg",
     "color": "from-yellow-400 to-amber-600",
     "badgeColor": "border-yellow-500/40 bg-yellow-500/10 text-yellow-400",
-    "description": "Fierce smashes and delicate net drops on professional wooden/synthetic indoor courts.",
+    "description": "Fierce smashes and delicate net drops on professional wooden/synthetic indoor courts. Teams compete in a knockout format — registered and led by the Team Leader.",
     "rules": [
       "BWF standard 21-point rally scoring system (Best of 3 games; deuce cap at 30 points)",
       "Matches played with Yonex Mavis 350 tournament shuttles on indoor courts",
       "Non-marking rubber shoes are strictly mandatory; no outdoor/black soles permitted",
-      "Separate knockouts for Singles, Doubles, and Mixed Doubles divisions"
+      "Team format only — no individual singles/doubles; Team Leader registers the full squad",
+      "Team knockout rounds — each team sends players per match as decided by the Team Leader"
     ],
-    "rulebookUrl": "/rulebook/UMANG 27 badminton rule book.pdf",
-    "subEvents": [
-      "Men's Singles",
-      "Men's Doubles",
-      "Women's Singles",
-      "Women's Doubles",
-      "Mixed Doubles"
-    ]
+    "rulebookUrl": "/rulebook/UMANG 27 badminton rule book.pdf"
   },
   {
     "id": "table-tennis",
     "title": "Table Tennis",
     "tagline": "Microsecond Decisions & Hyper-Spin Precision",
-    "category": "Racquet Sports",
+    "category": "Team Sport",
     "eligibility": [
       "Boys",
       "Girls",
-      "Faculty (Individual)"
+      "Faculty"
     ],
-    "teamSize": "Singles & Doubles (Faculty Individual)",
+    "teamSize": "Team (Registered by Team Leader)",
     "venue": "Behind the MPH Academic Building",
     "icon": "Target",
     "iconUrl": "/events/table-tennis-racket-and-ball-svgrepo-com.svg",
     "color": "from-orange-400 to-amber-500",
     "badgeColor": "border-amber-400/40 bg-amber-400/10 text-amber-300",
-    "description": "Blistering top-spin loops, backhand chops, and tactical services in high-stakes table tennis battles.",
+    "description": "Blistering top-spin loops, backhand chops, and tactical services in high-stakes team table tennis battles. Team Leader registers the squad.",
     "rulebookUrl": "/rulebook/UMANG'27 Table Tennis Rule Book.pdf",
-    "subEvents": [
-      "Singles",
-      "Doubles"
-    ],
     "rules": [
       "ITTF rules: Best of 5 games, 11 points per game",
       "Serve switches every 2 points",
-      "Tournament grade 40+ mm seamless celluloid balls"
+      "Tournament grade 40+ mm seamless celluloid balls",
+      "Team format only — no individual singles/doubles; Team Leader registers the squad",
+      "Team knockout rounds — each team nominates a player per match as decided by the Team Leader"
     ]
   },
   {
@@ -268,7 +260,7 @@
     ],
     "rules": [
       "Push-Pull Format: 2 attempts on Bench Press and 2 attempts on Deadlift; combined maximum successful weight determines score",
-      "Official Weight Classes: Men (<59kg, 59.1–66kg, 66+kg) | Women (<50kg, 50.1–56kg, 56+kg)",
+      "Official Weight Classes: Men (<59kg, 59.1\u201366kg, 66+kg) | Women (<50kg, 50.1\u201356kg, 56+kg)",
       "Mandatory Attire: Loose T-shirt, athletic trousers/track pants, and closed-toe sports shoes; lifting straps strictly prohibited",
       "Equipment: Only organizer-provided belts and chalk permitted; personal belts prohibited for uniformity"
     ],
@@ -319,7 +311,7 @@
       "Maximum strict repetitions until muscle failure (no time limit)",
       "Range of Motion: Chest must lower to within 2 inches of the floor (or touch soft foam marker); full elbow lockout at top",
       "Attempt terminates if knees, hips, or stomach touch the ground, or if participant cannot return to full lockout",
-      "Official Weight Divisions: Men (<59kg, 59.1–66kg, 66+kg) | Women (<50kg, 50.1–56kg, 56+kg)"
+      "Official Weight Divisions: Men (<59kg, 59.1\u201366kg, 66+kg) | Women (<50kg, 50.1\u201356kg, 56+kg)"
     ],
     "rulebookUrl": "/rulebook/Championship Rulebook (2)-merge.pdf",
     "subEvents": [

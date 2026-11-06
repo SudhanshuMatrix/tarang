@@ -50,8 +50,8 @@ export default function RegistrationModal({
   const sportsList = [
     { name: 'Cricket', category: 'Boys & Faculty', icon: '🏏', slots: '11+4 Squad' },
     { name: 'Volleyball', category: 'Boys, Girls & Faculty', icon: '🏐', slots: '6+3 Squad' },
-    { name: 'Badminton', category: 'Boys, Girls & Faculty', icon: '🏸', slots: 'Singles & Doubles' },
-    { name: 'Table Tennis', category: 'Boys, Girls & Faculty', icon: '🏓', slots: 'Singles & Doubles' },
+    { name: 'Badminton', category: 'Boys, Girls & Faculty', icon: '🏸', slots: 'Team (Leader Registers)' },
+    { name: 'Table Tennis', category: 'Boys, Girls & Faculty', icon: '🏓', slots: 'Team (Leader Registers)' },
     { name: 'Kabaddi', category: 'Boys & Girls', icon: '🤼', slots: '7+3 Squad' },
     { name: 'Chess', category: 'Boys, Girls & Faculty', icon: '♟️', slots: 'Swiss Rapid' },
     { name: 'Carrom', category: 'Boys, Girls & Faculty', icon: '🎯', slots: 'Singles & Doubles' },

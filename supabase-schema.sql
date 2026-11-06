@@ -199,7 +199,7 @@ INSERT INTO registrations (
   '29/10/2026, 09:45:10 AM',
   'Badminton',
   'Girls',
-  false,
+  true,
   'Pooja Kumari',
   '24105128009',
   'Electrical Engineering (EE)',
@@ -207,9 +207,9 @@ INSERT INTO registrations (
   'pooja.ee24@gecvaishali.ac.in',
   '9431098765',
   'Indoor Badminton Arena',
-  'Singles & Doubles',
-  '',
-  '[]'::jsonb,
+  'Team (Registered by Team Leader)',
+  'GEC Vaishali Girls Badminton',
+  '[{"name":"Pooja Kumari","rollNo":"24105128009","role":"Team Captain & Leader","isLeader":true}]'::jsonb,
   '[]'::jsonb
 )
 ON CONFLICT ("regId") DO NOTHING;
