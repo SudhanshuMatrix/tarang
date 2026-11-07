@@ -9,6 +9,8 @@
       "Faculty"
     ],
     "teamSize": "11 Players + 4 Substitutes",
+    "minPlayers": 11,
+    "maxPlayers": 15,
     "venue": "TBD",
     "icon": "Trophy",
     "iconUrl": "/events/cricket-game-svgrepo-com.svg",
@@ -33,6 +35,8 @@
       "Faculty"
     ],
     "teamSize": "6 Players + 3 Substitutes",
+    "minPlayers": 6,
+    "maxPlayers": 9,
     "venue": "Outdoor Volleyball Court",
     "icon": "Flame",
     "iconUrl": "/events/volleyball-svgrepo-com.svg",
@@ -57,6 +61,8 @@
       "Faculty"
     ],
     "teamSize": "Team (Registered by Team Leader)",
+    "minPlayers": 3,
+    "maxPlayers": 5,
     "venue": "Indoor Badminton Arena",
     "icon": "Zap",
     "iconUrl": "/events/badminton-svgrepo-com.svg",
@@ -83,6 +89,8 @@
       "Faculty"
     ],
     "teamSize": "Team (Registered by Team Leader)",
+    "minPlayers": 3,
+    "maxPlayers": 5,
     "venue": "Behind the MPH Academic Building",
     "icon": "Target",
     "iconUrl": "/events/table-tennis-racket-and-ball-svgrepo-com.svg",
@@ -108,6 +116,8 @@
       "Girls"
     ],
     "teamSize": "7 On-Mat + 3 Reserves",
+    "minPlayers": 7,
+    "maxPlayers": 10,
     "venue": "Main Kabaddi Arena",
     "icon": "Shield",
     "iconUrl": "/events/kabaddi.png",
@@ -220,6 +230,8 @@
       "Girls"
     ],
     "teamSize": "5 on Court + 5 Substitutes",
+    "minPlayers": 5,
+    "maxPlayers": 10,
     "venue": "Campus Basketball Arena",
     "icon": "Activity",
     "iconUrl": "/events/basketball-svgrepo-com.svg",
@@ -276,6 +288,8 @@
       "Girls"
     ],
     "teamSize": "8 Members per Squad",
+    "minPlayers": 8,
+    "maxPlayers": 10,
     "venue": "Central Lawn Arena",
     "icon": "Users",
     "iconUrl": "/events/struggle.png",

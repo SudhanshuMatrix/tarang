@@ -316,6 +316,35 @@ export async function addRegistration(payload) {
     selectedSubEvents: Array.isArray(payload.selectedSubEvents) ? payload.selectedSubEvents : []
   };
 
+  // Enforce minimum squad members for team games
+  if (newRecord.isTeamGame) {
+    const sportLower = (newRecord.sportTitle || '').toLowerCase();
+    const isRelay = Array.isArray(newRecord.selectedSubEvents) && newRecord.selectedSubEvents.some(s => s.toLowerCase().includes('relay'));
+    let minRequired = 2;
+    if (isRelay) minRequired = 4;
+    else if (sportLower.includes('cricket')) minRequired = 11;
+    else if (sportLower.includes('volleyball')) minRequired = 6;
+    else if (sportLower.includes('kabaddi')) minRequired = 7;
+    else if (sportLower.includes('tug of war')) minRequired = 8;
+    else if (sportLower.includes('basketball')) minRequired = 5;
+    else if (sportLower.includes('badminton') || sportLower.includes('table tennis')) minRequired = 3;
+
+    if (!newRecord.teamName || !newRecord.teamName.trim()) {
+      const err = new Error('Official Team Name is required for team game registration.');
+      err.status = 400;
+      throw err;
+    }
+
+    const currentCount = newRecord.compiledRoster.length;
+    if (currentCount < minRequired) {
+      const err = new Error(
+        `Insufficient team members for ${newRecord.sportTitle}! A minimum of ${minRequired} squad members is required (Leader + ${minRequired - 1} squad members). Your team currently has only ${currentCount} member${currentCount === 1 ? '' : 's'}.`
+      );
+      err.status = 400;
+      throw err;
+    }
+  }
+
   if (isSupabaseConfigured) {
     // 1. Comprehensive duplicate check in Supabase
     try {

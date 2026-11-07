@@ -22,6 +22,137 @@ import {
 } from 'lucide-react';
 import defaultEvents from '../data/events.json';
 
+// Helper for minimum and maximum team sizes
+export const getTeamRequirements = (sport, isRelay = false) => {
+  if (isRelay) {
+    return {
+      minMembers: 4,
+      maxMembers: 4,
+      requiredExtra: 3, // excluding leader
+      roles: ['Runner 2', 'Runner 3', 'Runner 4 (Anchor)'],
+      label: '4 Runners required (1 Leader + 3 Squad Runners)',
+      minLabel: 'exactly 4 runners (Leader + 3 squad runners)',
+    };
+  }
+
+  const id = (sport?.id || '').toLowerCase();
+  const title = (sport?.title || '').toLowerCase();
+
+  if (title.includes('cricket') || id === 'cricket') {
+    return {
+      minMembers: 11,
+      maxMembers: 15,
+      requiredExtra: 10,
+      roles: [
+        'Vice Captain',
+        'Wicket Keeper',
+        'Player 4 (Batsman)',
+        'Player 5 (All-Rounder)',
+        'Player 6 (All-Rounder)',
+        'Player 7 (Bowler)',
+        'Player 8 (Bowler)',
+        'Player 9 (Bowler)',
+        'Player 10 (Bowler)',
+        'Player 11 (Fielder)',
+      ],
+      label: '11 to 15 Players (Minimum 11 required to field a squad)',
+      minLabel: 'at least 11 players (Leader + 10 squad members)',
+    };
+  }
+
+  if (title.includes('volleyball') || id === 'volleyball') {
+    return {
+      minMembers: 6,
+      maxMembers: 9,
+      requiredExtra: 5,
+      roles: ['Vice Captain', 'Setter', 'Attacker / Spiker', 'Libero / Defender', 'Blocker'],
+      label: '6 to 9 Players (Minimum 6 on court)',
+      minLabel: 'at least 6 players (Leader + 5 squad members)',
+    };
+  }
+
+  if (title.includes('kabaddi') || id === 'kabaddi') {
+    return {
+      minMembers: 7,
+      maxMembers: 10,
+      requiredExtra: 6,
+      roles: ['Vice Captain / Raider', 'Left Corner', 'Right Corner', 'Left Cover', 'Right Cover', 'Raider'],
+      label: '7 to 10 Players (Minimum 7 on mat)',
+      minLabel: 'at least 7 players (Leader + 6 squad members)',
+    };
+  }
+
+  if (title.includes('basketball') || id === 'basketball') {
+    return {
+      minMembers: 5,
+      maxMembers: 10,
+      requiredExtra: 4,
+      roles: ['Vice Captain', 'Point Guard', 'Shooting Guard', 'Forward / Center'],
+      label: '5 to 10 Players (Minimum 5 on court)',
+      minLabel: 'at least 5 players (Leader + 4 squad members)',
+    };
+  }
+
+  if (title.includes('tug of war') || id === 'tug-of-war') {
+    return {
+      minMembers: 8,
+      maxMembers: 10,
+      requiredExtra: 7,
+      roles: [
+        'Vice Captain / Puller 2',
+        'Puller 3',
+        'Puller 4',
+        'Puller 5',
+        'Puller 6',
+        'Puller 7',
+        'Anchor Puller',
+      ],
+      label: '8 to 10 Pullers (Minimum 8 active pullers required)',
+      minLabel: 'at least 8 pullers (Leader + 7 squad pullers)',
+    };
+  }
+
+  if (title.includes('badminton') || id === 'badminton') {
+    return {
+      minMembers: 3,
+      maxMembers: 5,
+      requiredExtra: 2,
+      roles: ['Vice Captain (Singles/Doubles)', 'Player 3 (Singles/Doubles)'],
+      label: '3 to 5 Players (Leader + 2 to 4 squad members)',
+      minLabel: 'at least 3 players (Leader + 2 squad members)',
+    };
+  }
+
+  if (title.includes('table tennis') || id === 'table-tennis') {
+    return {
+      minMembers: 3,
+      maxMembers: 5,
+      requiredExtra: 2,
+      roles: ['Vice Captain', 'Player 3'],
+      label: '3 to 5 Players (Leader + 2 to 4 squad members)',
+      minLabel: 'at least 3 players (Leader + 2 squad members)',
+    };
+  }
+
+  return {
+    minMembers: 2,
+    maxMembers: 20,
+    requiredExtra: 1,
+    roles: ['Vice Captain'],
+    label: 'Minimum 2 Players',
+    minLabel: 'at least 2 players',
+  };
+};
+
+export const generateDefaultSlots = (teamReq) => {
+  return (teamReq.roles || []).map((role) => ({
+    name: '',
+    rollNo: '',
+    role: role,
+    shirtSize: 'L',
+  }));
+};
+
 export default function RegistrationPage({
   initialSport = 'Cricket',
   onBackToEvents = () => {},
@@ -66,17 +197,6 @@ export default function RegistrationPage({
     agreeTerms: false,
   });
 
-  // Team Players Roster (Registered by the Team Leader)
-  const [rosterMode, setRosterMode] = useState('slots'); // 'slots' or 'paste'
-  const [rosterText, setRosterText] = useState('');
-  const [teamPlayers, setTeamPlayers] = useState([
-    { name: '', rollNo: '', role: 'Vice Captain', shirtSize: 'L' },
-    { name: '', rollNo: '', role: 'Player 3', shirtSize: 'L' },
-    { name: '', rollNo: '', role: 'Player 4', shirtSize: 'L' },
-    { name: '', rollNo: '', role: 'Player 5', shirtSize: 'L' },
-    { name: '', rollNo: '', role: 'Player 6', shirtSize: 'L' },
-  ]);
-
   // Determine if this is a team game
   // For Athletics: only relay sub-events make it a team game (leader + 3 squad runners)
   const isRelayOnly = relaySubEvents.length > 0 &&
@@ -100,6 +220,20 @@ export default function RegistrationPage({
   // Relay teams need exactly 4 runners (leader is #1 + 3 more slots)
   const isRelay = isAthleticsRelay;
   const relayTeamSize = 4;
+  const teamReq = getTeamRequirements(currentSport, isRelay);
+
+  // Team Players Roster (Registered by the Team Leader)
+  const [rosterMode, setRosterMode] = useState('slots'); // 'slots' or 'paste'
+  const [rosterText, setRosterText] = useState('');
+  const [teamPlayers, setTeamPlayers] = useState(() => {
+    const initialSportObj = defaultEvents.find(
+      (e) =>
+        e.title.toLowerCase() === (initialSport || 'cricket').toLowerCase() ||
+        e.id.toLowerCase() === (initialSport || 'cricket').toLowerCase()
+    ) || defaultEvents[0];
+    const initialReq = getTeamRequirements(initialSportObj, false);
+    return generateDefaultSlots(initialReq);
+  });
 
   // Check if current participant has already registered for the active sport
   const userRoll = (formData.rollNo || participantUser?.rollNo || '').trim().toLowerCase();
@@ -221,22 +355,12 @@ export default function RegistrationPage({
 
   // Reset team players roster when switching sports or relay mode
   useEffect(() => {
-    if (isRelay) {
-      // Relay: exactly 3 extra runner slots (total 4 runners including leader)
-      setTeamPlayers([
-        { name: '', rollNo: '', role: 'Runner 2', shirtSize: 'L' },
-        { name: '', rollNo: '', role: 'Runner 3', shirtSize: 'L' },
-        { name: '', rollNo: '', role: 'Runner 4 (Anchor)', shirtSize: 'L' },
-      ]);
-    } else if (currentSport.title.toLowerCase() === 'badminton' || currentSport.title.toLowerCase() === 'table tennis') {
-      // Badminton / Table Tennis: start with 2 extra player slots (team leader + 2 = 3 total)
-      setTeamPlayers([
-        { name: '', rollNo: '', role: 'Vice Captain', shirtSize: 'L' },
-        { name: '', rollNo: '', role: 'Player 3', shirtSize: 'L' },
-      ]);
+    if (isTeamGame) {
+      const req = getTeamRequirements(currentSport, isRelay);
+      setTeamPlayers(generateDefaultSlots(req));
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentSport.id, isRelay]);
+  }, [currentSport.id, isRelay, isTeamGame]);
 
   // Reset category to first valid option when sport changes and current category isn't eligible
   useEffect(() => {
@@ -345,21 +469,26 @@ export default function RegistrationPage({
   };
 
   const handleAddPlayer = () => {
-    // For relay events, limit to exactly 3 extra slots (4 total incl. leader)
-    if (isRelay && teamPlayers.length >= relayTeamSize - 1) {
-      alert(`Relay teams require exactly ${relayTeamSize} runners. You already have the maximum squad size.`);
+    const req = getTeamRequirements(currentSport, isRelay);
+    if (teamPlayers.length >= req.maxMembers - 1) {
+      alert(`${currentSport.title} allows a maximum squad size of ${req.maxMembers} players (Leader + ${req.maxMembers - 1} squad members). You have reached the maximum squad limit.`);
       return;
     }
     setTeamPlayers((prev) => [
       ...prev,
-      { name: '', rollNo: '', role: `Runner ${prev.length + 2}`, shirtSize: 'L' },
+      {
+        name: '',
+        rollNo: '',
+        role: isRelay ? `Runner ${prev.length + 2}` : `Substitute / Player ${prev.length + 2}`,
+        shirtSize: 'L',
+      },
     ]);
   };
 
   const handleRemovePlayer = (index) => {
-    // For relay, minimum 3 extra slots (4 total)
-    if (isRelay && teamPlayers.length <= relayTeamSize - 1) {
-      alert(`Relay teams require exactly ${relayTeamSize} runners. You cannot remove runners below the minimum.`);
+    const req = getTeamRequirements(currentSport, isRelay);
+    if (isRelay && teamPlayers.length <= req.requiredExtra) {
+      alert(`Relay teams require exactly 4 runners. You cannot remove runners below the minimum.`);
       return;
     }
     setTeamPlayers((prev) => prev.filter((_, idx) => idx !== index));
@@ -408,9 +537,73 @@ export default function RegistrationPage({
       return;
     }
 
-    if (isTeamGame && !formData.teamName.trim()) {
-      alert('Please provide your official Team Name.');
-      return;
+    if (isTeamGame) {
+      if (!formData.teamName.trim()) {
+        alert('Please provide your official Team Name.');
+        return;
+      }
+
+      // ── Enforce Minimum Squad Members ──
+      const req = getTeamRequirements(currentSport, isRelay);
+
+      if (rosterMode === 'slots') {
+        const filledPlayers = teamPlayers.filter((p) => p.name && p.name.trim().length > 0);
+        const totalMembers = 1 + filledPlayers.length; // Leader + filled squad members
+
+        if (totalMembers < req.minMembers) {
+          const missing = req.minMembers - totalMembers;
+          const errorMsg = `Cannot register team: Minimum squad requirement not met! ${currentSport.title} requires ${req.minLabel}. Your team currently has only ${totalMembers} member${totalMembers === 1 ? '' : 's'} (including Team Leader). Please fill details for at least ${missing} more squad member${missing === 1 ? '' : 's'}.`;
+          setSubmitError(errorMsg);
+          alert(errorMsg);
+          const el = document.getElementById('squad-roster-section');
+          if (el) el.scrollIntoView({ behavior: 'smooth' });
+          return;
+        }
+
+        if (totalMembers > req.maxMembers) {
+          const errorMsg = `Team roster exceeds maximum allowed squad size! ${currentSport.title} allows a maximum of ${req.maxMembers} players. Your squad has ${totalMembers} players.`;
+          setSubmitError(errorMsg);
+          alert(errorMsg);
+          return;
+        }
+
+        // Validate that every filled player has a roll number
+        for (let i = 0; i < filledPlayers.length; i++) {
+          const p = filledPlayers[i];
+          if (!p.rollNo || !p.rollNo.trim() || p.rollNo.trim().toLowerCase() === 'n/a') {
+            const errorMsg = `Squad player #${i + 2} ("${p.name}") is missing a valid College Roll Number. Every squad member must have a valid Roll Number to register.`;
+            setSubmitError(errorMsg);
+            alert(errorMsg);
+            const el = document.getElementById('squad-roster-section');
+            if (el) el.scrollIntoView({ behavior: 'smooth' });
+            return;
+          }
+        }
+      } else {
+        // Paste list mode
+        const pastedLines = rosterText
+          .split('\n')
+          .map((l) => l.trim())
+          .filter(Boolean);
+        const totalMembers = 1 + pastedLines.length;
+
+        if (totalMembers < req.minMembers) {
+          const missing = req.minMembers - totalMembers;
+          const errorMsg = `Cannot register team: Minimum squad requirement not met! ${currentSport.title} requires ${req.minLabel}. Your pasted roster currently has only ${totalMembers} member${totalMembers === 1 ? '' : 's'} (including Team Leader). Please list at least ${missing} more squad member${missing === 1 ? '' : 's'}.`;
+          setSubmitError(errorMsg);
+          alert(errorMsg);
+          const el = document.getElementById('squad-roster-section');
+          if (el) el.scrollIntoView({ behavior: 'smooth' });
+          return;
+        }
+
+        if (totalMembers > req.maxMembers) {
+          const errorMsg = `Team roster exceeds maximum allowed squad size! ${currentSport.title} allows a maximum of ${req.maxMembers} players. Your pasted list has ${totalMembers} players.`;
+          setSubmitError(errorMsg);
+          alert(errorMsg);
+          return;
+        }
+      }
     }
 
     // ── Sub-event validation ──
@@ -427,15 +620,6 @@ export default function RegistrationPage({
       alert(msg);
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
-    }
-
-    // ── Relay: enforce exactly 4 runners ──
-    if (isRelay) {
-      const filledPlayers = teamPlayers.filter(p => p.name.trim() !== '');
-      if (filledPlayers.length !== relayTeamSize - 1) {
-        alert(`Relay teams require exactly ${relayTeamSize} runners (leader + ${relayTeamSize - 1} others). Please fill all ${relayTeamSize - 1} runner slots.`);
-        return;
-      }
     }
 
     // ── Roster duplicate roll-number check ──
@@ -634,13 +818,8 @@ export default function RegistrationPage({
       selectedSubEvents: [],
       agreeTerms: false,
     });
-    setTeamPlayers([
-      { name: '', rollNo: '', role: 'Vice Captain', shirtSize: 'L' },
-      { name: '', rollNo: '', role: 'Player 3', shirtSize: 'L' },
-      { name: '', rollNo: '', role: 'Player 4', shirtSize: 'L' },
-      { name: '', rollNo: '', role: 'Player 5', shirtSize: 'L' },
-      { name: '', rollNo: '', role: 'Player 6', shirtSize: 'L' },
-    ]);
+    const req = getTeamRequirements(currentSport, isRelay);
+    setTeamPlayers(generateDefaultSlots(req));
     setRosterText('');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -1619,210 +1798,262 @@ export default function RegistrationPage({
               </div>
 
               {/* ── 2. TEAM PLAYER ROSTER (REGISTERED BY TEAM LEADER) ── */}
-              {isTeamGame && (
-                <div className="p-4 sm:p-6 rounded-3xl bg-white/[0.02] border border-amber-500/30 space-y-4 sm:space-y-5">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-4">
-                    <div>
-                      <h4 className="font-space font-extrabold text-sm text-amber-300 uppercase tracking-wider flex items-center gap-2">
-                        <Users className="w-4 h-4 text-amber-400 shrink-0" />
-                        <span>2. SQUAD PLAYERS ROSTER (ENTERED BY LEADER)</span>
-                      </h4>
-                      <p className="font-outfit text-xs text-neutral-400 mt-1">
-                        Register all team players who will compete in this tournament.
-                      </p>
-                    </div>
+              {isTeamGame && (() => {
+                const currentFilledCount = 1 + (
+                  rosterMode === 'slots'
+                    ? teamPlayers.filter(p => p.name && p.name.trim().length > 0).length
+                    : rosterText.split('\n').map(l => l.trim()).filter(Boolean).length
+                );
+                const isMinMet = currentFilledCount >= teamReq.minMembers;
 
-                    {/* Mode Toggle (Full-width 2-column segmented control on mobile) */}
-                    <div className="grid grid-cols-2 gap-1 bg-black/60 p-1 rounded-xl border border-white/10 w-full sm:w-auto shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => setRosterMode('slots')}
-                        className={`py-2 px-3 sm:py-1 rounded-lg text-xs font-space uppercase tracking-wider text-center transition-all cursor-pointer ${
-                          rosterMode === 'slots'
-                            ? 'bg-amber-400 text-black font-bold shadow-sm'
-                            : 'text-neutral-400 hover:text-white'
-                        }`}
-                      >
-                        Player Slots
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setRosterMode('paste')}
-                        className={`py-2 px-3 sm:py-1 rounded-lg text-xs font-space uppercase tracking-wider text-center transition-all cursor-pointer ${
-                          rosterMode === 'paste'
-                            ? 'bg-amber-400 text-black font-bold shadow-sm'
-                            : 'text-neutral-400 hover:text-white'
-                        }`}
-                      >
-                        Paste List
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Player 1 Card (Leader - Locked) */}
-                  <div className="p-3 sm:p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-8 h-8 rounded-lg bg-amber-500/20 text-amber-300 font-mono text-xs font-bold flex items-center justify-center shrink-0">
-                        #1
-                      </div>
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className="font-space font-bold text-sm text-white truncate">
-                            {formData.name || 'Team Leader / Captain'}
-                          </span>
-                          <span className="px-2 py-0.5 rounded bg-amber-400 text-black text-[10px] font-space font-bold uppercase tracking-wider">
-                            Captain
+                return (
+                  <div id="squad-roster-section" className="p-4 sm:p-6 rounded-3xl bg-white/[0.02] border border-amber-500/30 space-y-4 sm:space-y-5">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-4">
+                      <div className="space-y-1">
+                        <div className="flex items-center gap-2.5 flex-wrap">
+                          <h4 className="font-space font-extrabold text-sm text-amber-300 uppercase tracking-wider flex items-center gap-2">
+                            <Users className="w-4 h-4 text-amber-400 shrink-0" />
+                            <span>2. SQUAD PLAYERS ROSTER (ENTERED BY LEADER)</span>
+                          </h4>
+                          <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-space font-bold uppercase tracking-wider border ${
+                            isMinMet
+                              ? 'border-emerald-500/40 bg-emerald-500/20 text-emerald-300 shadow-[0_0_10px_rgba(16,185,129,0.2)]'
+                              : 'border-amber-500/40 bg-amber-500/15 text-amber-300'
+                          }`}>
+                            {isMinMet
+                              ? `✓ Minimum Met: ${currentFilledCount} / ${teamReq.minMembers} Players`
+                              : `Squad: ${currentFilledCount} / ${teamReq.minMembers} Min Required (${teamReq.minMembers - currentFilledCount} more needed)`}
                           </span>
                         </div>
-                        <span className="text-neutral-400 text-xs font-outfit block mt-0.5">
-                          {formData.rollNo ? `Roll: ${formData.rollNo}` : 'Roll no as filled above'}
+                        <p className="font-outfit text-xs text-neutral-400">
+                          {teamReq.label}. All squad members will be officially issued tournament passes under this squad.
+                        </p>
+                      </div>
+
+                      {/* Mode Toggle (Full-width 2-column segmented control on mobile) */}
+                      <div className="grid grid-cols-2 gap-1 bg-black/60 p-1 rounded-xl border border-white/10 w-full sm:w-auto shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => setRosterMode('slots')}
+                          className={`py-2 px-3 sm:py-1 rounded-lg text-xs font-space uppercase tracking-wider text-center transition-all cursor-pointer ${
+                            rosterMode === 'slots'
+                              ? 'bg-amber-400 text-black font-bold shadow-sm'
+                              : 'text-neutral-400 hover:text-white'
+                          }`}
+                        >
+                          Player Slots
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setRosterMode('paste')}
+                          className={`py-2 px-3 sm:py-1 rounded-lg text-xs font-space uppercase tracking-wider text-center transition-all cursor-pointer ${
+                            rosterMode === 'paste'
+                              ? 'bg-amber-400 text-black font-bold shadow-sm'
+                              : 'text-neutral-400 hover:text-white'
+                          }`}
+                        >
+                          Paste List
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Minimum Squad Requirement Alert Notice */}
+                    <div className={`p-3 sm:p-3.5 rounded-2xl border text-xs font-outfit flex items-start gap-2.5 transition-all ${
+                      isMinMet
+                        ? 'border-emerald-500/30 bg-emerald-950/20 text-emerald-200'
+                        : 'border-amber-500/40 bg-amber-500/10 text-amber-200'
+                    }`}>
+                      {isMinMet ? (
+                        <CheckCircle className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                      ) : (
+                        <AlertCircle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                      )}
+                      <div className="space-y-0.5">
+                        <span className="font-space font-bold uppercase text-[11px] block tracking-wider text-white">
+                          {isMinMet ? 'Squad Size Requirement Satisfied' : 'Minimum Squad Rule Enforced'}
+                        </span>
+                        <p className="text-neutral-300 text-xs leading-relaxed">
+                          {isMinMet
+                            ? `You have reached the minimum required squad size of ${teamReq.minMembers} players for ${currentSport.title}. You may add up to ${teamReq.maxMembers} players.`
+                            : `Per tournament rules, teams cannot register with fewer than ${teamReq.minMembers} players for ${currentSport.title} (1 Team Leader + at least ${teamReq.minMembers - 1} squad members). Please complete at least ${teamReq.minMembers - currentFilledCount} more squad member slot(s).`}
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Player 1 Card (Leader - Locked) */}
+                    <div className="p-3 sm:p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-8 h-8 rounded-lg bg-amber-500/20 text-amber-300 font-mono text-xs font-bold flex items-center justify-center shrink-0">
+                          #1
+                        </div>
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="font-space font-bold text-sm text-white truncate">
+                              {formData.name || 'Team Leader / Captain'}
+                            </span>
+                            <span className="px-2 py-0.5 rounded bg-amber-400 text-black text-[10px] font-space font-bold uppercase tracking-wider">
+                              Captain
+                            </span>
+                          </div>
+                          <span className="text-neutral-400 text-xs font-outfit block mt-0.5">
+                            {formData.rollNo ? `Roll: ${formData.rollNo}` : 'Roll no as filled above'}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2 self-start sm:self-center">
+                        <span className="px-2.5 py-1 rounded-lg bg-amber-400/15 border border-amber-400/30 text-[11px] text-amber-300 font-space uppercase tracking-wider font-bold">
+                          Jersey: {formData.shirtSize || 'L'}
+                        </span>
+                        <span className="inline-flex items-center px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-[11px] text-amber-300 font-space uppercase tracking-wider font-semibold shrink-0">
+                          Registered as Leader
                         </span>
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2 self-start sm:self-center">
-                      <span className="px-2.5 py-1 rounded-lg bg-amber-400/15 border border-amber-400/30 text-[11px] text-amber-300 font-space uppercase tracking-wider font-bold">
-                        Jersey: {formData.shirtSize || 'L'}
-                      </span>
-                      <span className="inline-flex items-center px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-[11px] text-amber-300 font-space uppercase tracking-wider font-semibold shrink-0">
-                        Registered as Leader
-                      </span>
-                    </div>
-                  </div>
+                    {rosterMode === 'slots' ? (
+                      /* Dynamic Player Rows */
+                      <div className="space-y-3">
+                        {teamPlayers.map((player, idx) => {
+                          const hasConflict = rosterRollConflicts.has(idx);
+                          const roleTitle = isRelay
+                            ? idx === 0
+                              ? 'Runner 2'
+                              : idx === 1
+                              ? 'Runner 3'
+                              : 'Runner 4 (Anchor)'
+                            : player.role || `Player ${idx + 2}`;
 
-                  {rosterMode === 'slots' ? (
-                    /* Dynamic Player Rows */
-                    <div className="space-y-3">
-                      {teamPlayers.map((player, idx) => {
-                        const hasConflict = rosterRollConflicts.has(idx);
-                        const roleTitle = isRelay
-                          ? idx === 0
-                            ? 'Runner 2'
-                            : idx === 1
-                            ? 'Runner 3'
-                            : 'Runner 4 (Anchor)'
-                          : player.role || `Player ${idx + 2}`;
+                          return (
+                            <div
+                              key={idx}
+                              className={`p-3 sm:p-3.5 rounded-2xl ${
+                                hasConflict
+                                  ? 'bg-red-950/30 border-2 border-red-500/80 shadow-[0_0_15px_rgba(239,68,68,0.25)]'
+                                  : 'bg-black/40 border border-white/10'
+                              } space-y-2.5 group hover:border-amber-500/30 transition-colors`}
+                            >
+                              {/* Card Header: Slot #, Role label, and Remove button */}
+                              <div className="flex items-center justify-between">
+                                <div className="flex items-center gap-2">
+                                  <span className={`w-6 h-6 rounded-md font-mono text-[11px] font-bold flex items-center justify-center ${
+                                    hasConflict ? 'bg-red-500/20 text-red-300 border border-red-500/40' : 'bg-white/5 border border-white/10 text-neutral-400'
+                                  }`}>
+                                    #{idx + 2}
+                                  </span>
+                                  <span className={`text-xs font-space font-bold ${hasConflict ? 'text-red-300' : 'text-neutral-300'}`}>
+                                    {roleTitle}
+                                  </span>
+                                  {idx < teamReq.requiredExtra && (
+                                    <span className="text-[9px] font-space uppercase tracking-wider px-1.5 py-0.2 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                                      Mandatory
+                                    </span>
+                                  )}
+                                </div>
 
-                        return (
-                          <div
-                            key={idx}
-                            className={`p-3 sm:p-3.5 rounded-2xl ${
-                              hasConflict
-                                ? 'bg-red-950/30 border-2 border-red-500/80 shadow-[0_0_15px_rgba(239,68,68,0.25)]'
-                                : 'bg-black/40 border border-white/10'
-                            } space-y-2.5 group hover:border-amber-500/30 transition-colors`}
-                          >
-                            {/* Card Header: Slot #, Role label, and Remove button */}
-                            <div className="flex items-center justify-between">
-                              <div className="flex items-center gap-2">
-                                <span className={`w-6 h-6 rounded-md font-mono text-[11px] font-bold flex items-center justify-center ${
-                                  hasConflict ? 'bg-red-500/20 text-red-300 border border-red-500/40' : 'bg-white/5 border border-white/10 text-neutral-400'
-                                }`}>
-                                  #{idx + 2}
-                                </span>
-                                <span className={`text-xs font-space font-bold ${hasConflict ? 'text-red-300' : 'text-neutral-300'}`}>
-                                  {roleTitle}
-                                </span>
+                                {teamPlayers.length > teamReq.requiredExtra && (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleRemovePlayer(idx)}
+                                    className="p-1.5 rounded-lg text-neutral-500 hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer"
+                                    title="Remove extra player slot"
+                                  >
+                                    <Trash2 className="w-4 h-4" />
+                                  </button>
+                                )}
                               </div>
 
-                              {(!isRelay || teamPlayers.length > relayTeamSize - 1) && teamPlayers.length > 2 && (
-                                <button
-                                  type="button"
-                                  onClick={() => handleRemovePlayer(idx)}
-                                  className="p-1.5 rounded-lg text-neutral-500 hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer"
-                                  title="Remove player slot"
-                                >
-                                  <Trash2 className="w-4 h-4" />
-                                </button>
+                              {/* Inputs: Full Name, Roll No, and Jersey Size */}
+                              <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                                <div className="sm:col-span-5">
+                                  <input
+                                    type="text"
+                                    placeholder={isRelay ? `Runner ${idx + 2} Full Name` : `Player ${idx + 2} Full Name`}
+                                    value={player.name}
+                                    onChange={(e) => handlePlayerChange(idx, 'name', e.target.value)}
+                                    className="w-full px-3.5 py-2.5 rounded-xl bg-black/60 border border-white/15 text-white placeholder-neutral-500 focus:border-amber-500 focus:outline-none font-outfit text-xs transition-colors"
+                                  />
+                                </div>
+                                <div className="sm:col-span-4">
+                                  <input
+                                    type="text"
+                                    placeholder="Roll No / Staff ID"
+                                    value={player.rollNo}
+                                    onChange={(e) => handlePlayerChange(idx, 'rollNo', e.target.value)}
+                                    className={`w-full px-3.5 py-2.5 rounded-xl bg-black/60 border ${
+                                      hasConflict ? 'border-red-500/80 text-red-200' : 'border-white/15 text-white'
+                                    } placeholder-neutral-500 focus:border-amber-500 focus:outline-none font-outfit text-xs transition-colors`}
+                                  />
+                                </div>
+                                <div className="sm:col-span-3">
+                                  <select
+                                    value={player.shirtSize || 'L'}
+                                    onChange={(e) => handlePlayerChange(idx, 'shirtSize', e.target.value)}
+                                    className="w-full px-3 py-2.5 rounded-xl bg-black/70 border border-white/15 text-amber-300 focus:border-amber-500 focus:outline-none font-space font-semibold text-xs transition-colors cursor-pointer"
+                                    title="Jersey / Shirt Size"
+                                  >
+                                    <option value="S" className="bg-neutral-900 text-white">Size S (38)</option>
+                                    <option value="M" className="bg-neutral-900 text-white">Size M (40)</option>
+                                    <option value="L" className="bg-neutral-900 text-white">Size L (42)</option>
+                                    <option value="XL" className="bg-neutral-900 text-white">Size XL (44)</option>
+                                    <option value="XXL" className="bg-neutral-900 text-white">Size XXL (46)</option>
+                                  </select>
+                                </div>
+                              </div>
+
+                              {/* Duplicate Conflict Warning Notice */}
+                              {hasConflict && (
+                                <p className="text-xs text-red-400 font-space font-semibold flex items-center gap-1.5 pt-0.5">
+                                  <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                                  <span>Duplicate player roll number! This student is already entered in this squad or is the team leader.</span>
+                                </p>
                               )}
                             </div>
+                          );
+                        })}
 
-                            {/* Inputs: Full Name, Roll No, and Jersey Size */}
-                            <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">
-                              <div className="sm:col-span-5">
-                                <input
-                                  type="text"
-                                  placeholder={isRelay ? `Runner ${idx + 2} Full Name` : `Player ${idx + 2} Full Name`}
-                                  value={player.name}
-                                  onChange={(e) => handlePlayerChange(idx, 'name', e.target.value)}
-                                  className="w-full px-3.5 py-2.5 rounded-xl bg-black/60 border border-white/15 text-white placeholder-neutral-500 focus:border-amber-500 focus:outline-none font-outfit text-xs transition-colors"
-                                />
-                              </div>
-                              <div className="sm:col-span-4">
-                                <input
-                                  type="text"
-                                  placeholder="Roll No / Staff ID"
-                                  value={player.rollNo}
-                                  onChange={(e) => handlePlayerChange(idx, 'rollNo', e.target.value)}
-                                  className={`w-full px-3.5 py-2.5 rounded-xl bg-black/60 border ${
-                                    hasConflict ? 'border-red-500/80 text-red-200' : 'border-white/15 text-white'
-                                  } placeholder-neutral-500 focus:border-amber-500 focus:outline-none font-outfit text-xs transition-colors`}
-                                />
-                              </div>
-                              <div className="sm:col-span-3">
-                                <select
-                                  value={player.shirtSize || 'L'}
-                                  onChange={(e) => handlePlayerChange(idx, 'shirtSize', e.target.value)}
-                                  className="w-full px-3 py-2.5 rounded-xl bg-black/70 border border-white/15 text-amber-300 focus:border-amber-500 focus:outline-none font-space font-semibold text-xs transition-colors cursor-pointer"
-                                  title="Jersey / Shirt Size"
-                                >
-                                  <option value="S" className="bg-neutral-900 text-white">Size S (38)</option>
-                                  <option value="M" className="bg-neutral-900 text-white">Size M (40)</option>
-                                  <option value="L" className="bg-neutral-900 text-white">Size L (42)</option>
-                                  <option value="XL" className="bg-neutral-900 text-white">Size XL (44)</option>
-                                  <option value="XXL" className="bg-neutral-900 text-white">Size XXL (46)</option>
-                                </select>
-                              </div>
-                            </div>
-
-                            {/* Duplicate Conflict Warning Notice */}
-                            {hasConflict && (
-                              <p className="text-xs text-red-400 font-space font-semibold flex items-center gap-1.5 pt-0.5">
-                                <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                                <span>Duplicate player roll number! This student is already entered in this squad or is the team leader.</span>
-                              </p>
-                            )}
-                          </div>
-                        );
-                      })}
-
-                      {/* Add Player Slot Button */}
-                      {(!isRelay || teamPlayers.length < relayTeamSize - 1) && (
-                        <button
-                          type="button"
-                          onClick={handleAddPlayer}
-                          className="w-full py-3 rounded-xl border border-dashed border-amber-500/40 hover:border-amber-400 text-amber-400 hover:text-amber-300 font-space text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 bg-amber-500/5 hover:bg-amber-500/10 transition-all cursor-pointer"
-                        >
-                          <Plus className="w-4 h-4" />
-                          <span>{isRelay ? 'Add Runner Slot' : 'Add Another Player Slot'}</span>
-                        </button>
-                      )}
-                      {isRelay && teamPlayers.length >= relayTeamSize - 1 && (
-                        <p className="text-center text-[11px] font-space text-amber-400/80 uppercase tracking-wider py-1">
-                          ✓ Relay squad complete (4 total runners: Leader + 3 runners)
+                        {/* Add Player Slot Button */}
+                        {teamPlayers.length < teamReq.maxMembers - 1 ? (
+                          <button
+                            type="button"
+                            onClick={handleAddPlayer}
+                            className="w-full py-3 rounded-xl border border-dashed border-amber-500/40 hover:border-amber-400 text-amber-400 hover:text-amber-300 font-space text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 bg-amber-500/5 hover:bg-amber-500/10 transition-all cursor-pointer"
+                          >
+                            <Plus className="w-4 h-4" />
+                            <span>{isRelay ? 'Add Runner Slot' : 'Add Another Player Slot'}</span>
+                          </button>
+                        ) : (
+                          <p className="text-center text-[11px] font-space text-amber-400/80 uppercase tracking-wider py-1">
+                            ✓ Maximum squad capacity reached ({teamReq.maxMembers} total players: Leader + {teamReq.maxMembers - 1} squad members)
+                          </p>
+                        )}
+                      </div>
+                    ) : (
+                      /* Paste List Textarea */
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between">
+                          <label className="block text-xs font-space tracking-wider uppercase text-neutral-300">
+                            Paste Full Squad List (One player per line)
+                          </label>
+                          <span className={`text-[11px] font-space font-bold ${isMinMet ? 'text-emerald-400' : 'text-amber-400'}`}>
+                            {currentFilledCount} / {teamReq.minMembers} Players ({isMinMet ? 'Minimum Met ✓' : `${teamReq.minMembers - currentFilledCount} more needed`})
+                          </span>
+                        </div>
+                        <textarea
+                          rows={6}
+                          placeholder={"Rahul Sharma (Roll: 23105128002)\nAman Kumar (Roll: 23105128003)\nVivek Singh (Roll: 23105128004)..."}
+                          value={rosterText}
+                          onChange={(e) => setRosterText(e.target.value)}
+                          className="w-full px-4 py-3 rounded-xl bg-black/60 border border-white/15 text-white placeholder-neutral-500 focus:border-amber-500 focus:outline-none font-mono text-xs leading-relaxed"
+                        />
+                        <p className="text-[11px] font-outfit text-neutral-400">
+                          Tip: Paste at least {teamReq.minMembers - 1} squad member names (one per line) plus Leader #1 above to meet the {teamReq.minMembers}-member minimum.
                         </p>
-                      )}
-                    </div>
-                  ) : (
-                    /* Paste List Textarea */
-                    <div className="space-y-2">
-                      <label className="block text-xs font-space tracking-wider uppercase text-neutral-300">
-                        Paste Full Squad List (One player per line)
-                      </label>
-                      <textarea
-                        rows={6}
-                        placeholder={"Rahul Sharma (Roll: 23105128002)\nAman Kumar (Roll: 23105128003)\nVivek Singh (Roll: 23105128004)..."}
-                        value={rosterText}
-                        onChange={(e) => setRosterText(e.target.value)}
-                        className="w-full px-4 py-3 rounded-xl bg-black/60 border border-white/15 text-white placeholder-neutral-500 focus:border-amber-500 focus:outline-none font-mono text-xs leading-relaxed"
-                      />
-                      <p className="text-[11px] font-outfit text-neutral-400">
-                        Tip: You can paste the roster directly from WhatsApp, Excel, or Google Docs.
-                      </p>
-                    </div>
-                  )}
-                </div>
-              )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
 
               {/* Agreement Checkbox */}
               <div className="flex items-start gap-3 p-4 rounded-xl bg-white/[0.02] border border-white/10">
