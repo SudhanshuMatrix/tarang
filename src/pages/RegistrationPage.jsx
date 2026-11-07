@@ -62,11 +62,7 @@ export default function RegistrationPage({
     email: '',
     phone: '',
     teamName: '',
-    selectedSubEvents: (initialSport && initialSport.toLowerCase().includes('athletics'))
-      ? ['100m Sprint']
-      : (initialSport && (initialSport.toLowerCase().includes('weight') || initialSport.toLowerCase().includes('push-up')))
-      ? ['Men: Below 59.0 kg']
-      : [],
+    selectedSubEvents: [],
     agreeTerms: false,
   });
 
@@ -200,11 +196,7 @@ export default function RegistrationPage({
       const isWeightOrPushups = initialSport.toLowerCase().includes('weight') || initialSport.toLowerCase().includes('push-up');
       setFormData((prev) => ({
         ...prev,
-        selectedSubEvents: isAthletics
-          ? (prev.selectedSubEvents.length > 0 ? prev.selectedSubEvents : ['100m Sprint'])
-          : isWeightOrPushups
-          ? (prev.selectedSubEvents.length > 0 ? prev.selectedSubEvents : ['Men: Below 59.0 kg'])
-          : [],
+        selectedSubEvents: [],
       }));
     }
   }, [initialSport]);
@@ -246,13 +238,41 @@ export default function RegistrationPage({
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentSport.id, isRelay]);
 
+  // Reset category to first valid option when sport changes and current category isn't eligible
+  useEffect(() => {
+    const eligibility = (currentSport.eligibility || []).map(e => e.toLowerCase());
+    const catMap = { boys: 'Boys', girls: 'Girls', faculty: 'Faculty' };
+    const currentCatLower = (formData.category || 'boys').toLowerCase();
+    if (!eligibility.includes(currentCatLower)) {
+      // Find first eligible category in priority order
+      const firstValid = ['boys', 'girls', 'faculty'].find(c => eligibility.includes(c));
+      if (firstValid) {
+        setFormData(prev => ({ ...prev, category: catMap[firstValid] }));
+      }
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentSport.id]);
+
   const handleSubEventToggle = (sub) => {
     setFormData((prev) => {
       const title = currentSport.title.toLowerCase();
       const isSingleSelect = title.includes('weight') || title.includes('push-up');
 
       if (isSingleSelect) {
-        return { ...prev, selectedSubEvents: [sub] };
+        const alreadySelected = prev.selectedSubEvents.includes(sub);
+        const nextSubEvents = alreadySelected ? [] : [sub];
+
+        const isWomenEvent = sub.toLowerCase().startsWith("women's") || sub.toLowerCase().startsWith("women:");
+        const isMenEvent = sub.toLowerCase().startsWith("men's") || sub.toLowerCase().startsWith("men:");
+        let newCategory = prev.category;
+        if (!alreadySelected) {
+          if (isWomenEvent && prev.category === 'Boys') {
+            newCategory = 'Girls';
+          } else if (isMenEvent && prev.category === 'Girls') {
+            newCategory = 'Boys';
+          }
+        }
+        return { ...prev, selectedSubEvents: nextSubEvents, category: newCategory };
       }
 
       // Gender-lock logic for gendered sub-events (Athletics etc.)
@@ -400,7 +420,11 @@ export default function RegistrationPage({
       currentSport.title.toLowerCase().includes('weight')
     );
     if (_hasSubEventsEarly && formData.selectedSubEvents.length === 0) {
-      setSubmitError('Please select at least one sub-event or category before registering.');
+      const msg = currentSport.title.toLowerCase().includes('weight') || currentSport.title.toLowerCase().includes('push-up')
+        ? 'Please select your weight category before registering.'
+        : 'Please select at least one sub-event or category before registering.';
+      setSubmitError(msg);
+      alert(msg);
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
@@ -607,7 +631,7 @@ export default function RegistrationPage({
       email: '',
       phone: '',
       teamName: '',
-      selectedSubEvents: (initialSport && initialSport.toLowerCase().includes('athletics')) ? ['100m Sprint'] : [],
+      selectedSubEvents: [],
       agreeTerms: false,
     });
     setTeamPlayers([
@@ -998,11 +1022,7 @@ export default function RegistrationPage({
                             const isWeightOrPushups = sport.title.toLowerCase().includes('weight') || sport.title.toLowerCase().includes('push-up');
                             setFormData((prev) => ({
                               ...prev,
-                              selectedSubEvents: isAthletics
-                                ? ['100m Sprint']
-                                : isWeightOrPushups
-                                ? ['Men: Below 59.0 kg']
-                                : [],
+                              selectedSubEvents: [],
                             }));
                           }}
                           className={`px-3 py-1.5 rounded-xl border text-xs font-space whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5 shrink-0 ${
@@ -1261,6 +1281,12 @@ export default function RegistrationPage({
                         : 'Select Track & Field Events to Compete In:'}
                     </label>
                     <div className="grid grid-cols-1 min-[380px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-2.5">
+                      {formData.selectedSubEvents.length === 0 && (
+                        <div className="col-span-full text-[11px] font-outfit text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-xl px-3.5 py-2.5 mb-1 flex items-center gap-2">
+                          <span className="font-space font-bold uppercase text-[10px] bg-amber-500/20 border border-amber-500/40 text-amber-300 px-2 py-0.5 rounded shrink-0">REQUIRED</span>
+                          <span>Select your sub-category below. Registration cannot be submitted without selecting a sub-category.</span>
+                        </div>
+                      )}
                       {currentSport.subEvents.map((sub) => {
                         const isChecked = formData.selectedSubEvents.includes(sub);
                         const isMen = sub.toLowerCase().startsWith("men's") || sub.toLowerCase().startsWith("men:");
@@ -1272,13 +1298,23 @@ export default function RegistrationPage({
                         const hasRelay = currentSport.id === 'athletics' && formData.selectedSubEvents.some(s => relayEvs.includes(s));
                         const hasNonRelay = currentSport.id === 'athletics' && formData.selectedSubEvents.some(s => !relayEvs.includes(s));
 
+                        const isSingle = currentSport.title.toLowerCase().includes('weight') || currentSport.title.toLowerCase().includes('push-up');
+                        const isGirlsCat = formData.category?.toLowerCase() === 'girls';
+
                         const isLocked = (!isChecked) && (
-                          (isMen && hasWomens) ||
-                          (isWomen && hasMens) ||
-                          (currentSport.id === 'athletics' && ((isRelayItem && hasNonRelay) || (!isRelayItem && hasRelay)))
+                          isSingle
+                            ? (isMen && isGirlsCat)
+                            : (
+                              (isMen && isGirlsCat) ||
+                              (isMen && hasWomens) ||
+                              (isWomen && hasMens) ||
+                              (currentSport.id === 'athletics' && ((isRelayItem && hasNonRelay) || (!isRelayItem && hasRelay)))
+                            )
                         );
 
-                        const lockReason = (isMen && hasWomens)
+                        const lockReason = (isMen && isGirlsCat)
+                          ? "Locked for Girls category"
+                          : (isMen && hasWomens)
                           ? "Women's selected"
                           : (isWomen && hasMens)
                           ? "Men's selected"
@@ -1516,12 +1552,27 @@ export default function RegistrationPage({
                     </label>
                     <select
                       value={formData.category}
-                      onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+                      onChange={(e) => {
+                        const newCat = e.target.value;
+                        setFormData((prev) => {
+                          let updatedSubs = prev.selectedSubEvents;
+                          if (newCat === 'Girls') {
+                            updatedSubs = updatedSubs.filter(s => !(s.toLowerCase().startsWith("men's") || s.toLowerCase().startsWith("men:")));
+                          }
+                          return { ...prev, category: newCat, selectedSubEvents: updatedSubs };
+                        });
+                      }}
                       className="w-full px-4 py-3 rounded-xl bg-black/70 border border-white/15 text-white focus:border-amber-500 focus:outline-none font-outfit text-sm transition-colors cursor-pointer"
                     >
-                      <option value="Boys" className="bg-neutral-900 text-white">Boys (Student)</option>
-                      <option value="Girls" className="bg-neutral-900 text-white">Girls (Student)</option>
-                      <option value="Faculty" className="bg-neutral-900 text-white">Faculty Member</option>
+                      {currentSport.eligibility.some(e => e.toLowerCase() === 'boys') && (
+                        <option value="Boys" className="bg-neutral-900 text-white">Boys (Student)</option>
+                      )}
+                      {currentSport.eligibility.some(e => e.toLowerCase() === 'girls') && (
+                        <option value="Girls" className="bg-neutral-900 text-white">Girls (Student)</option>
+                      )}
+                      {currentSport.eligibility.some(e => e.toLowerCase() === 'faculty') && (
+                        <option value="Faculty" className="bg-neutral-900 text-white">Faculty Member</option>
+                      )}
                     </select>
                   </div>
 
