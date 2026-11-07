@@ -723,6 +723,544 @@ export default function AdminPage({ onBackToHome = () => {} }) {
     });
   };
 
+  // Helper to escape HTML characters
+  const escapeHtml = (str) => {
+    if (str === null || str === undefined) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+  };
+
+  // 5. Generate Standalone HTML-to-PDF Document for Jersey Orders & Payment Dossier
+  const generateJerseyDossierHtml = (orders) => {
+    const currentDate = new Date().toLocaleString('en-IN', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true
+    });
+
+    const pagesHtml = orders.map((order, idx) => {
+      const statusText = order.paymentStatus || 'Pending';
+      const statusClass = statusText === 'Verified' ? 'status-verified' : statusText === 'Rejected' ? 'status-rejected' : 'status-pending';
+
+      return `
+        <div class="dossier-page">
+          <div>
+            <!-- Page Header -->
+            <div class="page-header">
+              <div>
+                <h1 class="inst-title">GOVERNMENT ENGINEERING COLLEGE, VAISHALI</h1>
+                <h2 class="fest-title">TARANG 4.0 — ANNUAL SPORTS FESTIVAL</h2>
+                <p class="doc-type">OFFICIAL JERSEY ORDER &amp; PAYMENT VERIFICATION DOSSIER</p>
+              </div>
+              <div class="meta-box">
+                <div class="order-idx">PAGE ${idx + 1} OF ${orders.length}</div>
+                <div class="order-id-badge">ORDER REF: ${escapeHtml(order.orderId || 'N/A')}</div>
+                <div class="order-time">${escapeHtml(order.timestamp || order.createdAt || 'N/A')}</div>
+              </div>
+            </div>
+
+            <!-- Main Data Table: First Name, then all details, last payments screenshot -->
+            <table class="dossier-table">
+              <!-- SECTION 1: ATHLETE INFORMATION (FIRST: ATHLETE NAME) -->
+              <tr>
+                <th colspan="4" class="section-th">1. ATHLETE INFORMATION</th>
+              </tr>
+              <tr>
+                <td class="lbl">Athlete Full Name</td>
+                <td colspan="3" class="val val-name">${escapeHtml(order.name || 'N/A')}</td>
+              </tr>
+              <tr>
+                <td class="lbl">Roll / Reg Number</td>
+                <td class="val font-mono">${escapeHtml(order.rollNo || 'N/A')}</td>
+                <td class="lbl">Department / Branch</td>
+                <td class="val">${escapeHtml(order.department || 'N/A')}</td>
+              </tr>
+              <tr>
+                <td class="lbl">Academic Year</td>
+                <td class="val">${escapeHtml(order.year || 'N/A')}</td>
+                <td class="lbl">Category</td>
+                <td class="val">${escapeHtml(order.category || 'N/A')}</td>
+              </tr>
+              <tr>
+                <td class="lbl">Contact Phone</td>
+                <td class="val font-mono">${escapeHtml(order.phone || 'N/A')}</td>
+                <td class="lbl">Email Address</td>
+                <td class="val font-mono">${escapeHtml(order.email || 'N/A')}</td>
+              </tr>
+
+              <!-- SECTION 2: JERSEY SPECIFICATIONS -->
+              <tr>
+                <th colspan="4" class="section-th">2. JERSEY SPECIFICATIONS</th>
+              </tr>
+              <tr>
+                <td class="lbl">Custom Print Name</td>
+                <td class="val val-jersey-name">"${escapeHtml(order.jerseyName || 'N/A')}"</td>
+                <td class="lbl">Jersey Number</td>
+                <td class="val val-jersey-num">#${escapeHtml(String(order.jerseyNumber ?? 'N/A'))}</td>
+              </tr>
+              <tr>
+                <td class="lbl">Jersey Size</td>
+                <td class="val font-bold">${escapeHtml(order.jerseySize || 'N/A')}</td>
+                <td class="lbl">Order Reference ID</td>
+                <td class="val font-mono font-bold">${escapeHtml(order.orderId || 'N/A')}</td>
+              </tr>
+
+              <!-- SECTION 3: PAYMENT & VERIFICATION DETAILS -->
+              <tr>
+                <th colspan="4" class="section-th">3. PAYMENT &amp; VERIFICATION DETAILS</th>
+              </tr>
+              <tr>
+                <td class="lbl">Payable Amount</td>
+                <td class="val font-bold">₹${escapeHtml(String(order.amount || 399))}</td>
+                <td class="lbl">Payment Application</td>
+                <td class="val">${escapeHtml(order.paymentApp || 'PhonePe / UPI')}</td>
+              </tr>
+              <tr>
+                <td class="lbl">UPI Transaction ID / UTR</td>
+                <td colspan="3" class="val val-utr">${escapeHtml(order.transactionId || 'N/A')}</td>
+              </tr>
+              <tr>
+                <td class="lbl">Verification Status</td>
+                <td class="val">
+                  <span class="status-badge ${statusClass}">${statusText}</span>
+                </td>
+                <td class="lbl">Verification Remarks</td>
+                <td class="val text-xs">${escapeHtml(order.verificationNote || (order.paymentStatus === 'Verified' ? 'Payment Verified by Desk' : 'Pending Verification'))}</td>
+              </tr>
+
+              <!-- SECTION 4: UPI PAYMENT RECEIPT SCREENSHOT (LAST IN TABLE) -->
+              <tr>
+                <th colspan="4" class="section-th">4. UPI PAYMENT RECEIPT SCREENSHOT</th>
+              </tr>
+              <tr>
+                <td colspan="4" class="screenshot-cell">
+                  ${order.screenshotUrl ? `
+                    <div class="screenshot-box">
+                      <img src="${escapeHtml(order.screenshotUrl)}" alt="Payment Receipt for Order ${escapeHtml(order.orderId)}" class="screenshot-img" />
+                    </div>
+                  ` : `
+                    <div class="no-img-box">
+                      ⚠️ No payment receipt screenshot uploaded for this order.
+                    </div>
+                  `}
+                </td>
+              </tr>
+            </table>
+          </div>
+
+          <!-- Page Footer Signatures -->
+          <div class="page-footer">
+            <div>
+              TARANG 4.0 Sports Festival • GEC Vaishali Official Dossier • Document Page ${idx + 1} of ${orders.length}
+            </div>
+            <div style="display: flex; gap: 24px;">
+              <div class="signature-slot">Sports Secretary Desk</div>
+              <div class="signature-slot">Payment Verification Desk</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('\n');
+
+    return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TARANG 4.0 - Official Jersey Orders &amp; Payment Dossier (${orders.length} Orders)</title>
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 8mm 10mm;
+    }
+    * {
+      box-sizing: border-box;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #f1f5f9;
+      color: #0f172a;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 11px;
+      line-height: 1.35;
+    }
+    .no-print {
+      display: flex;
+    }
+    .controls-header {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.3);
+    }
+    .controls-btn {
+      background: #f59e0b;
+      color: #000000;
+      border: none;
+      font-weight: 800;
+      font-size: 12px;
+      padding: 8px 18px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      box-shadow: 0 2px 6px rgba(245, 158, 11, 0.4);
+      transition: all 0.2s ease;
+    }
+    .controls-btn:hover {
+      background: #d97706;
+    }
+    .dossier-container {
+      max-width: 210mm;
+      margin: 20px auto;
+    }
+    .dossier-page {
+      page-break-after: always;
+      break-after: page;
+      page-break-inside: avoid;
+      break-inside: avoid;
+      width: 100%;
+      height: 280mm;
+      max-height: 280mm;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      margin-bottom: 24px;
+      padding: 8mm 10mm;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    }
+    .dossier-page:last-child {
+      page-break-after: auto;
+      break-after: auto;
+      margin-bottom: 0;
+    }
+    @media print {
+      html, body {
+        background: #ffffff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .dossier-container {
+        margin: 0 !important;
+        max-width: 100% !important;
+      }
+      .dossier-page {
+        margin: 0 !important;
+        padding: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
+        width: 100% !important;
+        height: 280mm !important;
+        max-height: 280mm !important;
+      }
+    }
+
+    /* Page Header */
+    .page-header {
+      border-bottom: 2px solid #000000;
+      padding-bottom: 4px;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+    .inst-title {
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #000000;
+      margin: 0;
+    }
+    .fest-title {
+      font-size: 11px;
+      font-weight: 800;
+      color: #ea580c;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin: 1px 0 0 0;
+    }
+    .doc-type {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #4b5563;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin: 1px 0 0 0;
+    }
+    .meta-box {
+      text-align: right;
+    }
+    .order-idx {
+      font-size: 11px;
+      font-weight: 800;
+      color: #000000;
+      font-family: monospace;
+    }
+    .order-id-badge {
+      font-size: 10px;
+      font-weight: 700;
+      color: #2563eb;
+      font-family: monospace;
+    }
+    .order-time {
+      font-size: 8.5px;
+      color: #64748b;
+    }
+
+    /* Main Data Table */
+    .dossier-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 10px;
+      margin-bottom: 4px;
+    }
+    .dossier-table th, .dossier-table td {
+      border: 1px solid #1e293b;
+      padding: 3.5px 6px;
+      vertical-align: middle;
+      word-wrap: break-word;
+    }
+    .section-th {
+      background-color: #0f172a;
+      color: #ffffff;
+      font-size: 9.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      padding: 3.5px 6px;
+      text-align: left;
+    }
+    .lbl {
+      width: 23%;
+      font-weight: 700;
+      background-color: #f1f5f9;
+      color: #334155;
+      text-transform: uppercase;
+      font-size: 8.5px;
+      letter-spacing: 0.3px;
+    }
+    .val {
+      width: 27%;
+      color: #0f172a;
+    }
+    .val-name {
+      font-size: 13px;
+      font-weight: 800;
+      color: #000000;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .val-jersey-name {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #c2410c;
+    }
+    .val-jersey-num {
+      font-size: 11.5px;
+      font-weight: 800;
+      font-family: monospace;
+      color: #1d4ed8;
+    }
+    .val-utr {
+      font-family: monospace;
+      font-weight: 700;
+      font-size: 10.5px;
+      color: #047857;
+      letter-spacing: 0.5px;
+    }
+    .status-badge {
+      display: inline-block;
+      padding: 1px 5px;
+      border-radius: 3px;
+      font-size: 8.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .status-verified {
+      background: #dcfce7;
+      color: #15803d;
+      border: 1px solid #86efac;
+    }
+    .status-rejected {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1px solid #fca5a5;
+    }
+    .status-pending {
+      background: #fef3c7;
+      color: #b45309;
+      border: 1px solid #fcd34d;
+    }
+
+    /* Screenshot Table Row */
+    .screenshot-cell {
+      background: #f8fafc;
+      text-align: center;
+      vertical-align: middle;
+      padding: 6px !important;
+      height: 440px;
+    }
+    .screenshot-box {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      max-height: 440px;
+    }
+    .screenshot-img {
+      max-height: 420px;
+      max-width: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      border: 1px solid #94a3b8;
+      border-radius: 4px;
+      background: #ffffff;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.12);
+    }
+    .no-img-box {
+      padding: 30px;
+      color: #64748b;
+      font-style: italic;
+      font-size: 11px;
+    }
+
+    /* Footer Sign-off */
+    .page-footer {
+      border-top: 1px solid #94a3b8;
+      padding-top: 4px;
+      margin-top: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      font-size: 8.5px;
+      color: #475569;
+    }
+    .signature-slot {
+      text-align: center;
+      width: 150px;
+      border-top: 1px dashed #64748b;
+      padding-top: 2px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #0f172a;
+      font-size: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="controls-header no-print">
+    <div>
+      <strong style="font-size: 14px; text-transform: uppercase; letter-spacing: 0.5px;">TARANG 4.0 — Jersey Payments Verification Dossier</strong>
+      <span style="font-size: 11px; color: #94a3b8; margin-left: 12px;">Total: ${orders.length} orders • Format: HTML Tables (1 Person Per A4 Page)</span>
+    </div>
+    <div style="display: flex; gap: 10px;">
+      <button class="controls-btn" onclick="window.print()">
+        🖨️ PRINT / SAVE AS PDF (A4)
+      </button>
+      <button class="controls-btn" style="background: #334155; color: #ffffff;" onclick="window.close()">
+        ✕ CLOSE WINDOW
+      </button>
+    </div>
+  </div>
+
+  <div class="dossier-container">
+    ${pagesHtml}
+  </div>
+</body>
+</html>`;
+  };
+
+  // 6. Handle Standalone Print / Save as PDF
+  const handlePrintJerseyDossierHtml = () => {
+    if (filteredJerseyOrders.length === 0) {
+      alert('No jersey orders available to print.');
+      return;
+    }
+    const htmlContent = generateJerseyDossierHtml(filteredJerseyOrders);
+    const printWindow = window.open('', '_blank');
+    if (!printWindow) {
+      // If popup blocker blocked the window, fall back to native print
+      window.print();
+      return;
+    }
+    printWindow.document.open();
+    printWindow.document.write(htmlContent);
+    printWindow.document.close();
+    printWindow.focus();
+    setTimeout(() => {
+      try {
+        printWindow.print();
+      } catch (e) {
+        console.error('Print trigger failed:', e);
+      }
+    }, 700);
+  };
+
+  // 7. Open Standalone HTML in New Tab
+  const handleOpenJerseyDossierHtmlWindow = () => {
+    if (filteredJerseyOrders.length === 0) {
+      alert('No jersey orders available to view.');
+      return;
+    }
+    const htmlContent = generateJerseyDossierHtml(filteredJerseyOrders);
+    const win = window.open('', '_blank');
+    if (!win) {
+      alert('Please allow popups in your browser to view the HTML dossier.');
+      return;
+    }
+    win.document.open();
+    win.document.write(htmlContent);
+    win.document.close();
+    win.focus();
+  };
+
+  // 8. Download Standalone HTML File
+  const handleDownloadJerseyDossierHtml = () => {
+    if (filteredJerseyOrders.length === 0) {
+      alert('No jersey orders available to download.');
+      return;
+    }
+    const htmlContent = generateJerseyDossierHtml(filteredJerseyOrders);
+    const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', `TARANG_4.0_Jersey_Payments_Dossier_${new Date().toISOString().split('T')[0]}.html`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
   // Statistics
   const totalRegistrations = registrations.length;
   const totalAthletes = registrations.reduce((acc, r) => {
@@ -1926,118 +2464,347 @@ export default function AdminPage({ onBackToHome = () => {} }) {
 
       {/* ─────────────────────────────────────────────────────────────
           6. DOSSIER + SCREENSHOTS EXPORT / PRINT MODAL
-          Directly addresses: "export this data with the screenshot images also"
+          HTML to PDF: 1 Person Per A4 Page, Tables (First Name, Details, Screenshot)
       ───────────────────────────────────────────────────────────── */}
       {isJerseyDossierPreview && (
-        <div className="fixed inset-0 z-50 bg-[#030305] text-white overflow-y-auto p-4 sm:p-8">
+        <div className="fixed inset-0 z-50 bg-[#090d16] text-white overflow-y-auto p-3 sm:p-6">
+          {/* Print Style Injector for Clean A4 One-Page-Per-Person PDF */}
+          <style>{`
+            @page {
+              size: A4 portrait;
+              margin: 8mm 10mm;
+            }
+            @media print {
+              body * {
+                visibility: hidden !important;
+              }
+              #jersey-dossier-print-container,
+              #jersey-dossier-print-container * {
+                visibility: visible !important;
+              }
+              #jersey-dossier-print-container {
+                position: absolute !important;
+                left: 0 !important;
+                top: 0 !important;
+                width: 100% !important;
+                background: #ffffff !important;
+                color: #000000 !important;
+                padding: 0 !important;
+                margin: 0 !important;
+              }
+              .dossier-no-print {
+                display: none !important;
+              }
+              .dossier-print-page {
+                page-break-after: always !important;
+                break-after: page !important;
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
+                width: 100% !important;
+                height: 278mm !important;
+                max-height: 278mm !important;
+                padding: 6mm 8mm !important;
+                margin: 0 !important;
+                box-shadow: none !important;
+                border: none !important;
+                box-sizing: border-box !important;
+                display: flex !important;
+                flex-direction: column !important;
+                justify-content: space-between !important;
+                overflow: hidden !important;
+                background: #ffffff !important;
+                color: #000000 !important;
+              }
+              .dossier-print-page:last-child {
+                page-break-after: auto !important;
+                break-after: auto !important;
+              }
+            }
+          `}</style>
+
           <div className="max-w-5xl mx-auto space-y-6">
             
-            {/* Control Bar */}
-            <div className="flex items-center justify-between pb-4 border-b border-white/15 sticky top-0 bg-[#030305]/95 backdrop-blur-xl z-10 py-2">
+            {/* Control Bar (Hidden during Print) */}
+            <div className="dossier-no-print flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-white/15 sticky top-0 bg-[#090d16]/95 backdrop-blur-xl z-20 py-2">
               <div>
-                <h2 className="font-space font-black text-xl text-white uppercase">
-                  Official Jersey Orders &amp; Screenshot Dossier
-                </h2>
-                <p className="text-xs font-outfit text-neutral-400">
-                  {filteredJerseyOrders.length} orders matching current filter • Ready to print or save as PDF
+                <div className="flex items-center gap-2">
+                  <span className="px-2 py-0.5 rounded text-[10px] font-space font-black uppercase bg-amber-400 text-black">
+                    HTML TO PDF
+                  </span>
+                  <h2 className="font-space font-black text-lg sm:text-xl text-white uppercase tracking-wide">
+                    Official Jersey Orders &amp; Payment Dossier
+                  </h2>
+                </div>
+                <p className="text-xs font-outfit text-neutral-400 mt-0.5">
+                  {filteredJerseyOrders.length} orders matching current filter • Format: HTML Tables (1 Person Per A4 Page, All Visible)
                 </p>
               </div>
 
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2 flex-wrap">
                 <button
-                  onClick={() => window.print()}
-                  className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-orange-500 via-amber-400 to-yellow-300 text-black font-space font-black text-xs uppercase tracking-wider flex items-center gap-2 cursor-pointer shadow-lg hover:scale-[1.02] transition-all"
+                  onClick={handlePrintJerseyDossierHtml}
+                  className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-orange-500 via-amber-400 to-yellow-300 text-black font-space font-black text-xs uppercase tracking-wider flex items-center gap-2 cursor-pointer shadow-lg shadow-amber-500/25 hover:scale-[1.02] transition-all"
+                  title="Direct A4 HTML-to-PDF Print Dialog"
                 >
                   <Printer className="w-4 h-4" />
                   <span>PRINT / SAVE AS PDF</span>
                 </button>
 
                 <button
-                  onClick={() => setIsJerseyDossierPreview(false)}
-                  className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-space font-bold text-xs uppercase tracking-wider cursor-pointer transition-colors"
+                  onClick={handleOpenJerseyDossierHtmlWindow}
+                  className="px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white font-space font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 cursor-pointer transition-colors"
+                  title="Open standalone HTML dossier in new tab"
                 >
-                  Back to Dashboard
+                  <ExternalLink className="w-3.5 h-3.5" />
+                  <span>STANDALONE HTML</span>
+                </button>
+
+                <button
+                  onClick={handleDownloadJerseyDossierHtml}
+                  className="px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white font-space font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 cursor-pointer transition-colors"
+                  title="Download offline .html dossier document"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>DOWNLOAD .HTML</span>
+                </button>
+
+                <button
+                  onClick={() => setIsJerseyDossierPreview(false)}
+                  className="p-2.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-neutral-300 hover:text-white cursor-pointer transition-colors"
+                  title="Close Dossier Preview"
+                >
+                  <X className="w-4 h-4" />
                 </button>
               </div>
             </div>
 
-            {/* Dossier Content Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {filteredJerseyOrders.map((order, idx) => (
-                <div
-                  key={order.orderId}
-                  className="rounded-2xl border border-white/15 bg-black/60 p-5 space-y-4 break-inside-avoid shadow-lg"
-                >
-                  {/* Header */}
-                  <div className="flex items-center justify-between border-b border-white/10 pb-3">
+            {/* Printable Container: 1 Person Per A4 Page in HTML Tables */}
+            <div id="jersey-dossier-print-container" className="space-y-8 pb-16">
+              {filteredJerseyOrders.map((order, idx) => {
+                const statusText = order.paymentStatus || 'Pending';
+                return (
+                  <div
+                    key={order.orderId || idx}
+                    className="dossier-print-page bg-white text-black rounded-xl p-6 sm:p-8 max-w-4xl mx-auto shadow-2xl border border-neutral-300 flex flex-col justify-between"
+                    style={{ minHeight: '275mm', maxHeight: '280mm', overflow: 'hidden' }}
+                  >
                     <div>
-                      <span className="font-mono font-bold text-amber-400 text-xs block">
-                        #{idx + 1} • {order.orderId}
-                      </span>
-                      <span className="text-[10px] text-neutral-400 font-outfit">
-                        {order.timestamp || order.createdAt}
-                      </span>
+                      {/* Document Header */}
+                      <div className="border-b-2 border-black pb-2 mb-3 flex items-start justify-between">
+                        <div>
+                          <h1 className="font-sans font-black text-sm uppercase tracking-wider text-black">
+                            GOVERNMENT ENGINEERING COLLEGE, VAISHALI
+                          </h1>
+                          <h2 className="font-sans font-extrabold text-xs uppercase tracking-wide text-orange-600">
+                            TARANG 4.0 — ANNUAL SPORTS FESTIVAL
+                          </h2>
+                          <p className="text-[10px] font-bold uppercase tracking-wider text-neutral-600">
+                            OFFICIAL JERSEY ORDER &amp; PAYMENT VERIFICATION DOSSIER
+                          </p>
+                        </div>
+                        <div className="text-right">
+                          <div className="font-mono font-black text-xs text-black">
+                            PAGE {idx + 1} OF {filteredJerseyOrders.length}
+                          </div>
+                          <div className="font-mono font-bold text-[11px] text-blue-600">
+                            ORDER REF: {order.orderId || 'N/A'}
+                          </div>
+                          <div className="text-[9px] text-neutral-500 font-mono">
+                            {order.timestamp || order.createdAt || 'N/A'}
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Main HTML Data Table: First Name, then all details, last payments screenshot */}
+                      <table className="w-full border-collapse border border-neutral-800 text-[10px] table-fixed mb-2">
+                        <tbody>
+                          {/* 1. ATHLETE INFORMATION (First Name) */}
+                          <tr>
+                            <th colSpan={4} className="bg-neutral-900 text-white font-bold uppercase text-left p-1.5 text-[9.5px] tracking-wider border border-neutral-800">
+                              1. ATHLETE INFORMATION
+                            </th>
+                          </tr>
+                          <tr className="border-b border-neutral-800">
+                            <td className="w-[23%] bg-neutral-100 font-bold uppercase p-1.5 text-[9px] text-neutral-700 border border-neutral-800">
+                              Athlete Full Name
+                            </td>
+                            <td colSpan={3} className="p-1.5 font-black text-sm uppercase text-black border border-neutral-800 tracking-wide">
+                              {order.name || 'N/A'}
+                            </td>
+                          </tr>
+                          <tr className="border-b border-neutral-800">
+                            <td className="w-[23%] bg-neutral-100 font-bold uppercase p-1.5 text-[9px] text-neutral-700 border border-neutral-800">
+                              Roll / Reg Number
+                            </td>
+                            <td className="w-[27%] p-1.5 font-mono text-[10px] font-bold text-neutral-900 border border-neutral-800">
+                              {order.rollNo || 'N/A'}
+                            </td>
+                            <td className="w-[23%] bg-neutral-100 font-bold uppercase p-1.5 text-[9px] text-neutral-700 border border-neutral-800">
+                              Department / Branch
+                            </td>
+                            <td className="w-[27%] p-1.5 text-[10px] text-neutral-900 border border-neutral-800">
+                              {order.department || 'N/A'}
+                            </td>
+                          </tr>
+                          <tr className="border-b border-neutral-800">
+                            <td className="w-[23%] bg-neutral-100 font-bold uppercase p-1.5 text-[9px] text-neutral-700 border border-neutral-800">
+                              Academic Year
+                            </td>
+                            <td className="w-[27%] p-1.5 text-[10px] text-neutral-900 border border-neutral-800">
+                              {order.year || 'N/A'}
+                            </td>
+                            <td className="w-[23%] bg-neutral-100 font-bold uppercase p-1.5 text-[9px] text-neutral-700 border border-neutral-800">
+                              Category
+                            </td>
+                            <td className="w-[27%] p-1.5 text-[10px] text-neutral-900 border border-neutral-800">
+                              {order.category || 'N/A'}
+                            </td>
+                          </tr>
+                          <tr className="border-b border-neutral-800">
+                            <td className="w-[23%] bg-neutral-100 font-bold uppercase p-1.5 text-[9px] text-neutral-700 border border-neutral-800">
+                              Contact Phone
+                            </td>
+                            <td className="w-[27%] p-1.5 font-mono text-[10px] text-neutral-900 border border-neutral-800">
+                              {order.phone || 'N/A'}
+                            </td>
+                            <td className="w-[23%] bg-neutral-100 font-bold uppercase p-1.5 text-[9px] text-neutral-700 border border-neutral-800">
+                              Email Address
+                            </td>
+                            <td className="w-[27%] p-1.5 font-mono text-[10px] text-neutral-900 border border-neutral-800 truncate" title={order.email}>
+                              {order.email || 'N/A'}
+                            </td>
+                          </tr>
+
+                          {/* 2. JERSEY SPECIFICATIONS */}
+                          <tr>
+                            <th colSpan={4} className="bg-neutral-900 text-white font-bold uppercase text-left p-1.5 text-[9.5px] tracking-wider border border-neutral-800">
+                              2. JERSEY SPECIFICATIONS
+                            </th>
+                          </tr>
+                          <tr className="border-b border-neutral-800">
+                            <td className="w-[23%] bg-neutral-100 font-bold uppercase p-1.5 text-[9px] text-neutral-700 border border-neutral-800">
+                              Custom Print Name
+                            </td>
+                            <td className="w-[27%] p-1.5 font-black text-xs text-orange-600 border border-neutral-800">
+                              "{order.jerseyName || 'N/A'}"
+                            </td>
+                            <td className="w-[23%] bg-neutral-100 font-bold uppercase p-1.5 text-[9px] text-neutral-700 border border-neutral-800">
+                              Jersey Number
+                            </td>
+                            <td className="w-[27%] p-1.5 font-mono font-black text-xs text-blue-700 border border-neutral-800">
+                              #{order.jerseyNumber ?? 'N/A'}
+                            </td>
+                          </tr>
+                          <tr className="border-b border-neutral-800">
+                            <td className="w-[23%] bg-neutral-100 font-bold uppercase p-1.5 text-[9px] text-neutral-700 border border-neutral-800">
+                              Jersey Size
+                            </td>
+                            <td className="w-[27%] p-1.5 font-bold text-[10px] text-neutral-900 border border-neutral-800">
+                              {order.jerseySize || 'N/A'}
+                            </td>
+                            <td className="w-[23%] bg-neutral-100 font-bold uppercase p-1.5 text-[9px] text-neutral-700 border border-neutral-800">
+                              Order Reference ID
+                            </td>
+                            <td className="w-[27%] p-1.5 font-mono font-bold text-[10px] text-neutral-900 border border-neutral-800">
+                              {order.orderId || 'N/A'}
+                            </td>
+                          </tr>
+
+                          {/* 3. PAYMENT & VERIFICATION DETAILS */}
+                          <tr>
+                            <th colSpan={4} className="bg-neutral-900 text-white font-bold uppercase text-left p-1.5 text-[9.5px] tracking-wider border border-neutral-800">
+                              3. PAYMENT &amp; VERIFICATION DETAILS
+                            </th>
+                          </tr>
+                          <tr className="border-b border-neutral-800">
+                            <td className="w-[23%] bg-neutral-100 font-bold uppercase p-1.5 text-[9px] text-neutral-700 border border-neutral-800">
+                              Payable Amount
+                            </td>
+                            <td className="w-[27%] p-1.5 font-black text-[11px] text-emerald-700 border border-neutral-800">
+                              ₹{order.amount || 399}
+                            </td>
+                            <td className="w-[23%] bg-neutral-100 font-bold uppercase p-1.5 text-[9px] text-neutral-700 border border-neutral-800">
+                              Payment Application
+                            </td>
+                            <td className="w-[27%] p-1.5 text-[10px] text-neutral-900 border border-neutral-800">
+                              {order.paymentApp || 'PhonePe / UPI'}
+                            </td>
+                          </tr>
+                          <tr className="border-b border-neutral-800">
+                            <td className="w-[23%] bg-neutral-100 font-bold uppercase p-1.5 text-[9px] text-neutral-700 border border-neutral-800">
+                              UPI Txn ID / UTR
+                            </td>
+                            <td colSpan={3} className="p-1.5 font-mono font-bold text-[10.5px] text-emerald-800 border border-neutral-800 break-all">
+                              {order.transactionId || 'N/A'}
+                            </td>
+                          </tr>
+                          <tr className="border-b border-neutral-800">
+                            <td className="w-[23%] bg-neutral-100 font-bold uppercase p-1.5 text-[9px] text-neutral-700 border border-neutral-800">
+                              Verification Status
+                            </td>
+                            <td className="w-[27%] p-1.5 border border-neutral-800">
+                              <span className={`inline-block px-2 py-0.5 rounded text-[8.5px] font-bold uppercase border ${
+                                statusText === 'Verified'
+                                  ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
+                                  : statusText === 'Rejected'
+                                  ? 'bg-red-100 text-red-800 border-red-300'
+                                  : 'bg-amber-100 text-amber-800 border-amber-300'
+                              }`}>
+                                {statusText}
+                              </span>
+                            </td>
+                            <td className="w-[23%] bg-neutral-100 font-bold uppercase p-1.5 text-[9px] text-neutral-700 border border-neutral-800">
+                              Verification Remarks
+                            </td>
+                            <td className="w-[27%] p-1.5 text-[9.5px] text-neutral-800 border border-neutral-800">
+                              {order.verificationNote || (statusText === 'Verified' ? 'Payment Verified by Desk' : 'Pending Verification')}
+                            </td>
+                          </tr>
+
+                          {/* 4. PAYMENT RECEIPT SCREENSHOT (LAST IN TABLE) */}
+                          <tr>
+                            <th colSpan={4} className="bg-neutral-900 text-white font-bold uppercase text-left p-1.5 text-[9.5px] tracking-wider border border-neutral-800">
+                              4. UPI PAYMENT RECEIPT SCREENSHOT
+                            </th>
+                          </tr>
+                          <tr>
+                            <td colSpan={4} className="p-2 text-center bg-neutral-50 border border-neutral-800" style={{ height: '420px', verticalAlign: 'middle' }}>
+                              {order.screenshotUrl ? (
+                                <div className="flex items-center justify-center h-full max-h-[420px] overflow-hidden">
+                                  <img
+                                    src={order.screenshotUrl}
+                                    alt={`Payment screenshot for order ${order.orderId}`}
+                                    className="max-h-[410px] max-w-full object-contain mx-auto rounded border border-neutral-300 shadow-sm"
+                                  />
+                                </div>
+                              ) : (
+                                <div className="p-8 text-neutral-400 italic text-xs">
+                                  ⚠️ No payment screenshot uploaded for this order.
+                                </div>
+                              )}
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
                     </div>
 
-                    <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-space font-bold uppercase border ${
-                      order.paymentStatus === 'Verified'
-                        ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300'
-                        : order.paymentStatus === 'Rejected'
-                        ? 'bg-red-500/20 border-red-500/40 text-red-300'
-                        : 'bg-amber-500/20 border-amber-500/40 text-amber-300'
-                    }`}>
-                      {order.paymentStatus || 'Pending'}
-                    </span>
+                    {/* Footer */}
+                    <div className="border-t border-neutral-400 pt-2 flex items-end justify-between text-[8.5px] text-neutral-600">
+                      <div>
+                        TARANG 4.0 Sports Festival • Government Engineering College, Vaishali • Page {idx + 1} of {filteredJerseyOrders.length}
+                      </div>
+                      <div className="flex gap-6">
+                        <div className="text-center w-36 border-t border-dashed border-neutral-600 pt-1 font-bold uppercase text-black text-[8px]">
+                          Sports Secretary Desk
+                        </div>
+                        <div className="text-center w-36 border-t border-dashed border-neutral-600 pt-1 font-bold uppercase text-black text-[8px]">
+                          Payment Verification Desk
+                        </div>
+                      </div>
+                    </div>
                   </div>
-
-                  {/* Details grid */}
-                  <div className="grid grid-cols-2 gap-2 text-xs font-outfit">
-                    <div>
-                      <span className="text-neutral-500 text-[10px] font-space uppercase block">Athlete</span>
-                      <span className="font-bold text-white block">{order.name}</span>
-                      <span className="text-neutral-400 font-mono text-[11px]">Roll: {order.rollNo}</span>
-                    </div>
-
-                    <div>
-                      <span className="text-neutral-500 text-[10px] font-space uppercase block">Jersey Print</span>
-                      <span className="font-space font-black text-amber-300 block">"{order.jerseyName}"</span>
-                      <span className="text-neutral-300 font-mono text-[11px]">#{order.jerseyNumber} • Size {order.jerseySize}</span>
-                    </div>
-
-                    <div>
-                      <span className="text-neutral-500 text-[10px] font-space uppercase block">Dept &amp; Year</span>
-                      <span className="text-neutral-300 block">{order.department}</span>
-                      <span className="text-neutral-400 text-[11px]">{order.year} • {order.category}</span>
-                    </div>
-
-                    <div>
-                      <span className="text-neutral-500 text-[10px] font-space uppercase block">Payment &amp; UTR</span>
-                      <span className="font-space font-bold text-emerald-400 block">₹{order.amount || 399} ({order.paymentApp || 'PhonePe'})</span>
-                      <span className="text-neutral-300 font-mono text-[10px] block break-all">{order.transactionId}</span>
-                    </div>
-                  </div>
-
-                  {/* Screenshot Image Embedded */}
-                  {order.screenshotUrl ? (
-                    <div className="rounded-xl overflow-hidden border border-white/10 bg-black/80 p-2 flex items-center justify-center">
-                      <img
-                        src={order.screenshotUrl}
-                        alt={`Payment screenshot for order ${order.orderId}`}
-                        className="max-h-72 w-full object-contain rounded-lg"
-                      />
-                    </div>
-                  ) : (
-                    <div className="p-4 rounded-xl bg-white/[0.02] border border-white/10 text-center text-xs text-neutral-500">
-                      No screenshot provided.
-                    </div>
-                  )}
-
-                  <div className="text-[10px] font-mono text-neutral-400 flex items-center justify-between pt-1 border-t border-white/5">
-                    <span>Phone: {order.phone}</span>
-                    <span>Desk: GECV Sports Council</span>
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
 
           </div>
@@ -2047,7 +2814,7 @@ export default function AdminPage({ onBackToHome = () => {} }) {
       {/* ─────────────────────────────────────────────────────────────
           7. OFFICIAL PRINTABLE MASTER PDF ROSTER (For Registrations)
       ───────────────────────────────────────────────────────────── */}
-      <div id="print-roster-document" className="hidden print:block p-8 bg-white text-black text-xs font-sans leading-relaxed">
+      <div id="print-roster-document" className={`p-8 bg-white text-black text-xs font-sans leading-relaxed ${isJerseyDossierPreview ? 'hidden' : 'hidden print:block'}`}>
         <div className="border-b-2 border-black pb-4 mb-6 text-center space-y-1">
           <h1 className="text-xl font-bold uppercase tracking-widest text-black">
             GOVERNMENT ENGINEERING COLLEGE, VAISHALI
