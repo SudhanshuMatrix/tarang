@@ -35,7 +35,10 @@ import {
   Layers,
   ZoomIn,
   Copy,
-  Clock
+  Clock,
+  ArrowUpDown,
+  ArrowUp,
+  ArrowDown
 } from 'lucide-react';
 
 export default function AdminPage({ onBackToHome = () => {} }) {
@@ -59,6 +62,8 @@ export default function AdminPage({ onBackToHome = () => {} }) {
   const [selectedCategory, setSelectedCategory] = useState('ALL');
   const [selectedDepartment, setSelectedDepartment] = useState('ALL');
   const [selectedReg, setSelectedReg] = useState(null);
+  const [regSortField, setRegSortField] = useState('default'); // 'default' | 'branch' | 'year' | 'name'
+  const [regSortOrder, setRegSortOrder] = useState('asc'); // 'asc' | 'desc'
 
   // ── Official Jersey Orders States ──
   const [jerseyOrders, setJerseyOrders] = useState([]);
@@ -68,6 +73,8 @@ export default function AdminPage({ onBackToHome = () => {} }) {
   const [jerseyCategoryFilter, setJerseyCategoryFilter] = useState('ALL');
   const [jerseyDepartmentFilter, setJerseyDepartmentFilter] = useState('ALL');
   const [jerseySizeFilter, setJerseySizeFilter] = useState('ALL');
+  const [jerseySortField, setJerseySortField] = useState('default'); // 'default' | 'branch' | 'year' | 'name'
+  const [jerseySortOrder, setJerseySortOrder] = useState('asc'); // 'asc' | 'desc'
   const [selectedJerseyOrder, setSelectedJerseyOrder] = useState(null);
   const [zoomScreenshotUrl, setZoomScreenshotUrl] = useState(null);
   const [isJerseyDossierPreview, setIsJerseyDossierPreview] = useState(false);
@@ -351,43 +358,103 @@ export default function AdminPage({ onBackToHome = () => {} }) {
     setTimeout(() => setCopiedTxnId(''), 2500);
   };
 
-  // ── Filter Logic: Registrations ──
-  const filteredRegistrations = registrations.filter((reg) => {
-    const matchesSearch =
-      !searchQuery ||
-      (reg.name && reg.name.toLowerCase().includes(searchQuery.toLowerCase())) ||
-      (reg.rollNo && reg.rollNo.toLowerCase().includes(searchQuery.toLowerCase())) ||
-      (reg.regId && reg.regId.toLowerCase().includes(searchQuery.toLowerCase())) ||
-      (reg.teamName && reg.teamName.toLowerCase().includes(searchQuery.toLowerCase())) ||
-      (reg.email && reg.email.toLowerCase().includes(searchQuery.toLowerCase())) ||
-      (reg.phone && reg.phone.includes(searchQuery));
+  // ── Helper: Academic Year Rank for natural sorting ──
+  const getYearRank = (yearStr) => {
+    if (!yearStr) return 99;
+    const s = String(yearStr).toLowerCase().trim();
+    if (s.includes('1st') || s === '1' || s.startsWith('1')) return 1;
+    if (s.includes('2nd') || s === '2' || s.startsWith('2')) return 2;
+    if (s.includes('3rd') || s === '3' || s.startsWith('3')) return 3;
+    if (s.includes('4th') || s === '4' || s.startsWith('4')) return 4;
+    if (s.includes('fac') || s.includes('staff')) return 5;
+    return 10;
+  };
 
-    const matchesSport =
-      selectedSport === 'ALL' ||
-      (reg.sportTitle && reg.sportTitle.toLowerCase() === selectedSport.toLowerCase());
+  // ── Helper: Generic Sorter by Branch (Department), Year, or Name ──
+  const sortItems = (items, sortField, sortOrder) => {
+    if (!sortField || sortField === 'default') {
+      return items;
+    }
 
-    const matchesCategory =
-      selectedCategory === 'ALL' ||
-      (reg.category && reg.category.toLowerCase().includes(selectedCategory.toLowerCase()));
+    return [...items].sort((a, b) => {
+      let comparison = 0;
 
-    const matchesDepartment =
-      selectedDepartment === 'ALL' ||
-      (reg.department &&
-        (reg.department.toLowerCase().includes(selectedDepartment.toLowerCase()) ||
-         (selectedDepartment === 'CSE' && (reg.department.includes('CSE') || reg.department.toLowerCase().includes('computer science'))) ||
-         (selectedDepartment === 'CSE IoT' && (reg.department.includes('IoT') || reg.department.toLowerCase().includes('iot'))) ||
-         (selectedDepartment === 'ECE' && (reg.department.includes('ECE') || reg.department.toLowerCase().includes('electronics'))) ||
-         (selectedDepartment === 'ECE ACT' && (reg.department.includes('ACT') || reg.department.toLowerCase().includes('act'))) ||
-         (selectedDepartment === 'EE' && (reg.department.includes('EE') || reg.department.toLowerCase().includes('electrical'))) ||
-         (selectedDepartment === 'MNC' && (reg.department.includes('MNC') || reg.department.toLowerCase().includes('mathematics'))) ||
-         (selectedDepartment === 'FTM' && (reg.department.includes('FTM') || reg.department.toLowerCase().includes('food'))) ||
-         (selectedDepartment === 'Civil' && reg.department.toLowerCase().includes('civil')) ||
-         (selectedDepartment === 'Mechanical' && reg.department.toLowerCase().includes('mechanical')) ||
-         (selectedDepartment === 'Faculty' && reg.department.toLowerCase().includes('faculty'))
-        ));
+      if (sortField === 'branch') {
+        const branchA = (a.department || '').trim();
+        const branchB = (b.department || '').trim();
+        comparison = branchA.localeCompare(branchB, undefined, { numeric: true, sensitivity: 'base' });
+        // Secondary tie-breaker by year, then name
+        if (comparison === 0) {
+          comparison = getYearRank(a.year) - getYearRank(b.year);
+        }
+        if (comparison === 0) {
+          comparison = (a.name || '').localeCompare(b.name || '');
+        }
+      } else if (sortField === 'year') {
+        const rankA = getYearRank(a.year);
+        const rankB = getYearRank(b.year);
+        comparison = rankA - rankB;
+        if (comparison === 0) {
+          comparison = (a.year || '').localeCompare(b.year || '');
+        }
+        // Secondary tie-breaker by branch, then name
+        if (comparison === 0) {
+          comparison = (a.department || '').localeCompare(b.department || '');
+        }
+        if (comparison === 0) {
+          comparison = (a.name || '').localeCompare(b.name || '');
+        }
+      } else if (sortField === 'name') {
+        const nameA = (a.name || '').trim();
+        const nameB = (b.name || '').trim();
+        comparison = nameA.localeCompare(nameB, undefined, { sensitivity: 'base' });
+      }
 
-    return matchesSearch && matchesSport && matchesCategory && matchesDepartment;
-  });
+      return sortOrder === 'desc' ? -comparison : comparison;
+    });
+  };
+
+  // ── Filter & Sort Logic: Registrations ──
+  const filteredRegistrations = sortItems(
+    registrations.filter((reg) => {
+      const matchesSearch =
+        !searchQuery ||
+        (reg.name && reg.name.toLowerCase().includes(searchQuery.toLowerCase())) ||
+        (reg.rollNo && reg.rollNo.toLowerCase().includes(searchQuery.toLowerCase())) ||
+        (reg.regId && reg.regId.toLowerCase().includes(searchQuery.toLowerCase())) ||
+        (reg.teamName && reg.teamName.toLowerCase().includes(searchQuery.toLowerCase())) ||
+        (reg.email && reg.email.toLowerCase().includes(searchQuery.toLowerCase())) ||
+        (reg.phone && reg.phone.includes(searchQuery));
+
+      const matchesSport =
+        selectedSport === 'ALL' ||
+        (reg.sportTitle && reg.sportTitle.toLowerCase() === selectedSport.toLowerCase());
+
+      const matchesCategory =
+        selectedCategory === 'ALL' ||
+        (reg.category && reg.category.toLowerCase().includes(selectedCategory.toLowerCase()));
+
+      const matchesDepartment =
+        selectedDepartment === 'ALL' ||
+        (reg.department &&
+          (reg.department.toLowerCase().includes(selectedDepartment.toLowerCase()) ||
+           (selectedDepartment === 'CSE' && (reg.department.includes('CSE') || reg.department.toLowerCase().includes('computer science'))) ||
+           (selectedDepartment === 'CSE IoT' && (reg.department.includes('IoT') || reg.department.toLowerCase().includes('iot'))) ||
+           (selectedDepartment === 'ECE' && (reg.department.includes('ECE') || reg.department.toLowerCase().includes('electronics'))) ||
+           (selectedDepartment === 'ECE ACT' && (reg.department.includes('ACT') || reg.department.toLowerCase().includes('act'))) ||
+           (selectedDepartment === 'EE' && (reg.department.includes('EE') || reg.department.toLowerCase().includes('electrical'))) ||
+           (selectedDepartment === 'MNC' && (reg.department.includes('MNC') || reg.department.toLowerCase().includes('mathematics'))) ||
+           (selectedDepartment === 'FTM' && (reg.department.includes('FTM') || reg.department.toLowerCase().includes('food'))) ||
+           (selectedDepartment === 'Civil' && reg.department.toLowerCase().includes('civil')) ||
+           (selectedDepartment === 'Mechanical' && reg.department.toLowerCase().includes('mechanical')) ||
+           (selectedDepartment === 'Faculty' && reg.department.toLowerCase().includes('faculty'))
+          ));
+
+      return matchesSearch && matchesSport && matchesCategory && matchesDepartment;
+    }),
+    regSortField,
+    regSortOrder
+  );
 
   // Separate subsets for reporting
   const teamRegistrationsList = filteredRegistrations.filter(
@@ -400,37 +467,41 @@ export default function AdminPage({ onBackToHome = () => {} }) {
     (reg) => !reg.isTeamGame && reg.category?.toLowerCase() !== 'faculty' && reg.year?.toLowerCase() !== 'faculty' && !reg.department?.toLowerCase().includes('faculty')
   );
 
-  // ── Filter Logic: Jersey Orders ──
-  const filteredJerseyOrders = jerseyOrders.filter((order) => {
-    const q = jerseySearchQuery.toLowerCase();
-    const matchesSearch =
-      !jerseySearchQuery ||
-      (order.name && order.name.toLowerCase().includes(q)) ||
-      (order.rollNo && order.rollNo.toLowerCase().includes(q)) ||
-      (order.orderId && order.orderId.toLowerCase().includes(q)) ||
-      (order.transactionId && order.transactionId.toLowerCase().includes(q)) ||
-      (order.jerseyName && order.jerseyName.toLowerCase().includes(q)) ||
-      (order.phone && order.phone.includes(q)) ||
-      (order.email && order.email.toLowerCase().includes(q));
+  // ── Filter & Sort Logic: Jersey Orders ──
+  const filteredJerseyOrders = sortItems(
+    jerseyOrders.filter((order) => {
+      const q = jerseySearchQuery.toLowerCase();
+      const matchesSearch =
+        !jerseySearchQuery ||
+        (order.name && order.name.toLowerCase().includes(q)) ||
+        (order.rollNo && order.rollNo.toLowerCase().includes(q)) ||
+        (order.orderId && order.orderId.toLowerCase().includes(q)) ||
+        (order.transactionId && order.transactionId.toLowerCase().includes(q)) ||
+        (order.jerseyName && order.jerseyName.toLowerCase().includes(q)) ||
+        (order.phone && order.phone.includes(q)) ||
+        (order.email && order.email.toLowerCase().includes(q));
 
-    const matchesStatus =
-      jerseyStatusFilter === 'ALL' ||
-      (order.paymentStatus && order.paymentStatus.toLowerCase() === jerseyStatusFilter.toLowerCase());
+      const matchesStatus =
+        jerseyStatusFilter === 'ALL' ||
+        (order.paymentStatus && order.paymentStatus.toLowerCase() === jerseyStatusFilter.toLowerCase());
 
-    const matchesCategory =
-      jerseyCategoryFilter === 'ALL' ||
-      (order.category && order.category.toLowerCase().includes(jerseyCategoryFilter.toLowerCase()));
+      const matchesCategory =
+        jerseyCategoryFilter === 'ALL' ||
+        (order.category && order.category.toLowerCase().includes(jerseyCategoryFilter.toLowerCase()));
 
-    const matchesDept =
-      jerseyDepartmentFilter === 'ALL' ||
-      (order.department && order.department.toLowerCase().includes(jerseyDepartmentFilter.toLowerCase()));
+      const matchesDept =
+        jerseyDepartmentFilter === 'ALL' ||
+        (order.department && order.department.toLowerCase().includes(jerseyDepartmentFilter.toLowerCase()));
 
-    const matchesSize =
-      jerseySizeFilter === 'ALL' ||
-      (order.jerseySize && order.jerseySize.toUpperCase() === jerseySizeFilter.toUpperCase());
+      const matchesSize =
+        jerseySizeFilter === 'ALL' ||
+        (order.jerseySize && order.jerseySize.toUpperCase() === jerseySizeFilter.toUpperCase());
 
-    return matchesSearch && matchesStatus && matchesCategory && matchesDept && matchesSize;
-  });
+      return matchesSearch && matchesStatus && matchesCategory && matchesDept && matchesSize;
+    }),
+    jerseySortField,
+    jerseySortOrder
+  );
 
   // ─────────────────────────────────────────────────────────────
   // EXPORT FUNCTIONS
@@ -1594,8 +1665,8 @@ export default function AdminPage({ onBackToHome = () => {} }) {
 
             {/* FILTER & SEARCH TOOLBAR */}
             <div className="p-4 sm:p-5 rounded-2xl bg-black/50 border border-white/10 space-y-3 sm:space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-3.5">
-                <div className="relative sm:col-span-2 md:col-span-1">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 sm:gap-3.5">
+                <div className="relative sm:col-span-2 lg:col-span-1">
                   <Search className="w-4 h-4 text-neutral-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
@@ -1642,35 +1713,116 @@ export default function AdminPage({ onBackToHome = () => {} }) {
                   >
                     {departments.map(d => (
                       <option key={d} value={d} className="bg-neutral-900 text-white">
-                        {d === 'ALL' ? 'All Departments' : d}
+                        {d === 'ALL' ? 'All Departments (Filter)' : d}
                       </option>
                     ))}
                   </select>
                 </div>
+
+                <div>
+                  <select
+                    value={`${regSortField}-${regSortOrder}`}
+                    onChange={(e) => {
+                      const [field, order] = e.target.value.split('-');
+                      setRegSortField(field);
+                      setRegSortOrder(order);
+                    }}
+                    className="w-full px-3 py-2.5 rounded-xl bg-black/60 border border-amber-500/40 text-amber-300 text-xs font-space font-semibold focus:border-amber-400 focus:outline-none cursor-pointer"
+                    title="Sort Registrations by Branch, Year, or Name"
+                  >
+                    <option value="default-asc" className="bg-neutral-900 text-white">Sort: Default (Entry Time)</option>
+                    <option value="branch-asc" className="bg-neutral-900 text-white">Sort by Branch (A → Z)</option>
+                    <option value="branch-desc" className="bg-neutral-900 text-white">Sort by Branch (Z → A)</option>
+                    <option value="year-asc" className="bg-neutral-900 text-white">Sort by Year (1st → 4th Year)</option>
+                    <option value="year-desc" className="bg-neutral-900 text-white">Sort by Year (4th → 1st Year)</option>
+                    <option value="name-asc" className="bg-neutral-900 text-white">Sort by Name (A → Z)</option>
+                    <option value="name-desc" className="bg-neutral-900 text-white">Sort by Name (Z → A)</option>
+                  </select>
+                </div>
               </div>
 
-              {/* Quick Filter Badges for Men, Women, Faculty */}
-              <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs font-outfit text-neutral-400 border-t border-white/5 pt-2">
-                <div className="flex items-center gap-1.5 flex-wrap">
-                  <span className="font-space text-[10px] uppercase text-neutral-500 mr-1">Quick Filter:</span>
-                  {[
-                    { label: 'All', val: 'ALL' },
-                    { label: 'Men (Boys)', val: 'Boys' },
-                    { label: 'Women (Girls)', val: 'Girls' },
-                    { label: 'Faculty / Staff', val: 'Faculty' },
-                  ].map(b => (
+              {/* Quick Filter & Quick Sort Badges */}
+              <div className="flex flex-wrap items-center justify-between gap-2.5 pt-1 text-xs font-outfit text-neutral-400 border-t border-white/5 pt-2">
+                <div className="flex items-center gap-3 flex-wrap">
+                  {/* Category Pills */}
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <span className="font-space text-[10px] uppercase text-neutral-500 mr-1">Filter:</span>
+                    {[
+                      { label: 'All', val: 'ALL' },
+                      { label: 'Men (Boys)', val: 'Boys' },
+                      { label: 'Women (Girls)', val: 'Girls' },
+                      { label: 'Faculty / Staff', val: 'Faculty' },
+                    ].map(b => (
+                      <button
+                        key={b.val}
+                        onClick={() => setSelectedCategory(b.val)}
+                        className={`px-2.5 py-1 rounded-lg text-[10px] font-space font-bold uppercase transition-all cursor-pointer ${
+                          selectedCategory === b.val
+                            ? 'bg-amber-400 text-black shadow-sm'
+                            : 'bg-white/5 text-neutral-300 hover:bg-white/10'
+                        }`}
+                      >
+                        {b.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  {/* Quick Sort Pills */}
+                  <div className="flex items-center gap-1.5 flex-wrap pl-2 border-l border-white/10">
+                    <span className="font-space text-[10px] uppercase text-neutral-500 mr-1 flex items-center gap-1">
+                      <ArrowUpDown className="w-3 h-3 text-amber-400" /> Sort:
+                    </span>
                     <button
-                      key={b.val}
-                      onClick={() => setSelectedCategory(b.val)}
-                      className={`px-2.5 py-1 rounded-lg text-[10px] font-space font-bold uppercase transition-all cursor-pointer ${
-                        selectedCategory === b.val
+                      onClick={() => {
+                        if (regSortField === 'branch') {
+                          setRegSortOrder(prev => prev === 'asc' ? 'desc' : 'asc');
+                        } else {
+                          setRegSortField('branch');
+                          setRegSortOrder('asc');
+                        }
+                      }}
+                      className={`px-2.5 py-1 rounded-lg text-[10px] font-space font-bold uppercase flex items-center gap-1 transition-all cursor-pointer ${
+                        regSortField === 'branch'
                           ? 'bg-amber-400 text-black shadow-sm'
                           : 'bg-white/5 text-neutral-300 hover:bg-white/10'
                       }`}
+                      title="Sort by Branch (Click to toggle A-Z / Z-A)"
                     >
-                      {b.label}
+                      <span>By Branch</span>
+                      {regSortField === 'branch' && (regSortOrder === 'asc' ? <ArrowUp className="w-3 h-3" /> : <ArrowDown className="w-3 h-3" />)}
                     </button>
-                  ))}
+                    <button
+                      onClick={() => {
+                        if (regSortField === 'year') {
+                          setRegSortOrder(prev => prev === 'asc' ? 'desc' : 'asc');
+                        } else {
+                          setRegSortField('year');
+                          setRegSortOrder('asc');
+                        }
+                      }}
+                      className={`px-2.5 py-1 rounded-lg text-[10px] font-space font-bold uppercase flex items-center gap-1 transition-all cursor-pointer ${
+                        regSortField === 'year'
+                          ? 'bg-amber-400 text-black shadow-sm'
+                          : 'bg-white/5 text-neutral-300 hover:bg-white/10'
+                      }`}
+                      title="Sort by Academic Year (Click to toggle 1st-4th / 4th-1st)"
+                    >
+                      <span>By Year</span>
+                      {regSortField === 'year' && (regSortOrder === 'asc' ? <ArrowUp className="w-3 h-3" /> : <ArrowDown className="w-3 h-3" />)}
+                    </button>
+                    {regSortField !== 'default' && (
+                      <button
+                        onClick={() => {
+                          setRegSortField('default');
+                          setRegSortOrder('asc');
+                        }}
+                        className="text-neutral-400 hover:text-amber-300 text-[10px] font-mono underline ml-1 cursor-pointer"
+                        title="Reset to default registration order"
+                      >
+                        Reset Sort
+                      </button>
+                    )}
+                  </div>
                 </div>
 
                 <span>
@@ -1701,8 +1853,72 @@ export default function AdminPage({ onBackToHome = () => {} }) {
                       <tr className="border-b border-white/10 bg-white/[0.02] text-[11px] font-space font-bold uppercase tracking-wider text-neutral-400">
                         <th className="py-4 px-4 sm:px-6">Registration ID</th>
                         <th className="py-4 px-4">Discipline &amp; Category</th>
-                        <th className="py-4 px-4">Participant / Team Leader</th>
-                        <th className="py-4 px-4">Department &amp; Year</th>
+                        <th className="py-4 px-4">
+                          <button
+                            onClick={() => {
+                              if (regSortField === 'name') {
+                                setRegSortOrder(prev => prev === 'asc' ? 'desc' : 'asc');
+                              } else {
+                                setRegSortField('name');
+                                setRegSortOrder('asc');
+                              }
+                            }}
+                            className="flex items-center gap-1.5 hover:text-amber-400 transition-colors cursor-pointer"
+                            title="Sort by Athlete Name"
+                          >
+                            <span>Participant / Team Leader</span>
+                            {regSortField === 'name' ? (
+                              regSortOrder === 'asc' ? <ArrowUp className="w-3.5 h-3.5 text-amber-400" /> : <ArrowDown className="w-3.5 h-3.5 text-amber-400" />
+                            ) : (
+                              <ArrowUpDown className="w-3 h-3 text-neutral-500 opacity-60" />
+                            )}
+                          </button>
+                        </th>
+                        <th className="py-4 px-4">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span>Department &amp; Year</span>
+                            <div className="flex items-center gap-1">
+                              <button
+                                onClick={() => {
+                                  if (regSortField === 'branch') {
+                                    setRegSortOrder(prev => prev === 'asc' ? 'desc' : 'asc');
+                                  } else {
+                                    setRegSortField('branch');
+                                    setRegSortOrder('asc');
+                                  }
+                                }}
+                                className={`px-1.5 py-0.5 rounded text-[9px] font-space uppercase transition-all cursor-pointer flex items-center gap-0.5 ${
+                                  regSortField === 'branch'
+                                    ? 'bg-amber-400 text-black font-black shadow-sm'
+                                    : 'bg-white/10 text-neutral-300 hover:bg-white/20'
+                                }`}
+                                title="Sort by Branch / Department"
+                              >
+                                <span>Branch</span>
+                                {regSortField === 'branch' && (regSortOrder === 'asc' ? <ArrowUp className="w-2.5 h-2.5" /> : <ArrowDown className="w-2.5 h-2.5" />)}
+                              </button>
+                              <button
+                                onClick={() => {
+                                  if (regSortField === 'year') {
+                                    setRegSortOrder(prev => prev === 'asc' ? 'desc' : 'asc');
+                                  } else {
+                                    setRegSortField('year');
+                                    setRegSortOrder('asc');
+                                  }
+                                }}
+                                className={`px-1.5 py-0.5 rounded text-[9px] font-space uppercase transition-all cursor-pointer flex items-center gap-0.5 ${
+                                  regSortField === 'year'
+                                    ? 'bg-amber-400 text-black font-black shadow-sm'
+                                    : 'bg-white/10 text-neutral-300 hover:bg-white/20'
+                                }`}
+                                title="Sort by Academic Year"
+                              >
+                                <span>Year</span>
+                                {regSortField === 'year' && (regSortOrder === 'asc' ? <ArrowUp className="w-2.5 h-2.5" /> : <ArrowDown className="w-2.5 h-2.5" />)}
+                              </button>
+                            </div>
+                          </div>
+                        </th>
                         <th className="py-4 px-4">Team / Squad Details</th>
                         <th className="py-4 px-4">Contact</th>
                         <th className="py-4 px-4 sm:px-6 text-right">Actions</th>
@@ -1879,7 +2095,7 @@ export default function AdminPage({ onBackToHome = () => {} }) {
 
             {/* JERSEY FILTER TOOLBAR */}
             <div className="p-4 sm:p-5 rounded-2xl bg-black/50 border border-white/10 space-y-3 sm:space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-2.5 sm:gap-3.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3.5">
                 <div className="relative sm:col-span-2 md:col-span-1">
                   <Search className="w-4 h-4 text-neutral-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
@@ -1925,7 +2141,7 @@ export default function AdminPage({ onBackToHome = () => {} }) {
                   >
                     {departments.map(d => (
                       <option key={d} value={d} className="bg-neutral-900 text-white">
-                        {d === 'ALL' ? 'All Departments' : d}
+                        {d === 'ALL' ? 'All Departments (Filter)' : d}
                       </option>
                     ))}
                   </select>
@@ -1944,16 +2160,96 @@ export default function AdminPage({ onBackToHome = () => {} }) {
                     ))}
                   </select>
                 </div>
+
+                <div>
+                  <select
+                    value={`${jerseySortField}-${jerseySortOrder}`}
+                    onChange={(e) => {
+                      const [field, order] = e.target.value.split('-');
+                      setJerseySortField(field);
+                      setJerseySortOrder(order);
+                    }}
+                    className="w-full px-3 py-2.5 rounded-xl bg-black/60 border border-amber-500/40 text-amber-300 text-xs font-space font-semibold focus:border-amber-400 focus:outline-none cursor-pointer"
+                    title="Sort Jersey Orders by Branch, Year, or Name"
+                  >
+                    <option value="default-asc" className="bg-neutral-900 text-white">Sort: Default (Order Time)</option>
+                    <option value="branch-asc" className="bg-neutral-900 text-white">Sort by Branch (A → Z)</option>
+                    <option value="branch-desc" className="bg-neutral-900 text-white">Sort by Branch (Z → A)</option>
+                    <option value="year-asc" className="bg-neutral-900 text-white">Sort by Year (1st → 4th Year)</option>
+                    <option value="year-desc" className="bg-neutral-900 text-white">Sort by Year (4th → 1st Year)</option>
+                    <option value="name-asc" className="bg-neutral-900 text-white">Sort by Name (A → Z)</option>
+                    <option value="name-desc" className="bg-neutral-900 text-white">Sort by Name (Z → A)</option>
+                  </select>
+                </div>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs font-outfit text-neutral-400 border-t border-white/5 pt-2">
-                <span>
-                  Showing <strong className="text-white">{filteredJerseyOrders.length}</strong> of{' '}
-                  <strong className="text-white">{totalJerseyOrders}</strong> jersey orders •{' '}
-                  <strong className="text-emerald-400">{filteredJerseyOrders.filter(o => o.paymentStatus === 'Verified').length}</strong> verified
-                </span>
+              <div className="flex flex-wrap items-center justify-between gap-2.5 pt-1 text-xs font-outfit text-neutral-400 border-t border-white/5 pt-2">
+                <div className="flex items-center gap-3 flex-wrap">
+                  <span>
+                    Showing <strong className="text-white">{filteredJerseyOrders.length}</strong> of{' '}
+                    <strong className="text-white">{totalJerseyOrders}</strong> orders •{' '}
+                    <strong className="text-emerald-400">{filteredJerseyOrders.filter(o => o.paymentStatus === 'Verified').length}</strong> verified
+                  </span>
 
-                {(jerseySearchQuery || jerseyStatusFilter !== 'ALL' || jerseyCategoryFilter !== 'ALL' || jerseyDepartmentFilter !== 'ALL' || jerseySizeFilter !== 'ALL') && (
+                  {/* Quick Sort Pills */}
+                  <div className="flex items-center gap-1.5 flex-wrap pl-2 border-l border-white/10">
+                    <span className="font-space text-[10px] uppercase text-neutral-500 mr-1 flex items-center gap-1">
+                      <ArrowUpDown className="w-3 h-3 text-amber-400" /> Sort:
+                    </span>
+                    <button
+                      onClick={() => {
+                        if (jerseySortField === 'branch') {
+                          setJerseySortOrder(prev => prev === 'asc' ? 'desc' : 'asc');
+                        } else {
+                          setJerseySortField('branch');
+                          setJerseySortOrder('asc');
+                        }
+                      }}
+                      className={`px-2.5 py-1 rounded-lg text-[10px] font-space font-bold uppercase flex items-center gap-1 transition-all cursor-pointer ${
+                        jerseySortField === 'branch'
+                          ? 'bg-amber-400 text-black shadow-sm'
+                          : 'bg-white/5 text-neutral-300 hover:bg-white/10'
+                      }`}
+                      title="Sort by Branch (Click to toggle A-Z / Z-A)"
+                    >
+                      <span>By Branch</span>
+                      {jerseySortField === 'branch' && (jerseySortOrder === 'asc' ? <ArrowUp className="w-3 h-3" /> : <ArrowDown className="w-3 h-3" />)}
+                    </button>
+                    <button
+                      onClick={() => {
+                        if (jerseySortField === 'year') {
+                          setJerseySortOrder(prev => prev === 'asc' ? 'desc' : 'asc');
+                        } else {
+                          setJerseySortField('year');
+                          setJerseySortOrder('asc');
+                        }
+                      }}
+                      className={`px-2.5 py-1 rounded-lg text-[10px] font-space font-bold uppercase flex items-center gap-1 transition-all cursor-pointer ${
+                        jerseySortField === 'year'
+                          ? 'bg-amber-400 text-black shadow-sm'
+                          : 'bg-white/5 text-neutral-300 hover:bg-white/10'
+                      }`}
+                      title="Sort by Academic Year (Click to toggle 1st-4th / 4th-1st)"
+                    >
+                      <span>By Year</span>
+                      {jerseySortField === 'year' && (jerseySortOrder === 'asc' ? <ArrowUp className="w-3 h-3" /> : <ArrowDown className="w-3 h-3" />)}
+                    </button>
+                    {jerseySortField !== 'default' && (
+                      <button
+                        onClick={() => {
+                          setJerseySortField('default');
+                          setJerseySortOrder('asc');
+                        }}
+                        className="text-neutral-400 hover:text-amber-300 text-[10px] font-mono underline ml-1 cursor-pointer"
+                        title="Reset to default order sequence"
+                      >
+                        Reset Sort
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                {(jerseySearchQuery || jerseyStatusFilter !== 'ALL' || jerseyCategoryFilter !== 'ALL' || jerseyDepartmentFilter !== 'ALL' || jerseySizeFilter !== 'ALL' || jerseySortField !== 'default') && (
                   <button
                     onClick={() => {
                       setJerseySearchQuery('');
@@ -1961,10 +2257,12 @@ export default function AdminPage({ onBackToHome = () => {} }) {
                       setJerseyCategoryFilter('ALL');
                       setJerseyDepartmentFilter('ALL');
                       setJerseySizeFilter('ALL');
+                      setJerseySortField('default');
+                      setJerseySortOrder('asc');
                     }}
                     className="text-amber-400 hover:underline font-space text-[11px] uppercase tracking-wider cursor-pointer"
                   >
-                    Clear Filters
+                    Clear All Filters
                   </button>
                 )}
               </div>
@@ -1988,7 +2286,51 @@ export default function AdminPage({ onBackToHome = () => {} }) {
                     <thead>
                       <tr className="border-b border-white/10 bg-white/[0.02] text-[11px] font-space font-bold uppercase tracking-wider text-neutral-400">
                         <th className="py-4 px-4 sm:px-6">Order ID &amp; Time</th>
-                        <th className="py-4 px-4">Athlete Details</th>
+                        <th className="py-4 px-4">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span>Athlete Details</span>
+                            <div className="flex items-center gap-1">
+                              <button
+                                onClick={() => {
+                                  if (jerseySortField === 'branch') {
+                                    setJerseySortOrder(prev => prev === 'asc' ? 'desc' : 'asc');
+                                  } else {
+                                    setJerseySortField('branch');
+                                    setJerseySortOrder('asc');
+                                  }
+                                }}
+                                className={`px-1.5 py-0.5 rounded text-[9px] font-space uppercase transition-all cursor-pointer flex items-center gap-0.5 ${
+                                  jerseySortField === 'branch'
+                                    ? 'bg-amber-400 text-black font-black shadow-sm'
+                                    : 'bg-white/10 text-neutral-300 hover:bg-white/20'
+                                }`}
+                                title="Sort by Branch / Department"
+                              >
+                                <span>Branch</span>
+                                {jerseySortField === 'branch' && (jerseySortOrder === 'asc' ? <ArrowUp className="w-2.5 h-2.5" /> : <ArrowDown className="w-2.5 h-2.5" />)}
+                              </button>
+                              <button
+                                onClick={() => {
+                                  if (jerseySortField === 'year') {
+                                    setJerseySortOrder(prev => prev === 'asc' ? 'desc' : 'asc');
+                                  } else {
+                                    setJerseySortField('year');
+                                    setJerseySortOrder('asc');
+                                  }
+                                }}
+                                className={`px-1.5 py-0.5 rounded text-[9px] font-space uppercase transition-all cursor-pointer flex items-center gap-0.5 ${
+                                  jerseySortField === 'year'
+                                    ? 'bg-amber-400 text-black font-black shadow-sm'
+                                    : 'bg-white/10 text-neutral-300 hover:bg-white/20'
+                                }`}
+                                title="Sort by Academic Year"
+                              >
+                                <span>Year</span>
+                                {jerseySortField === 'year' && (jerseySortOrder === 'asc' ? <ArrowUp className="w-2.5 h-2.5" /> : <ArrowDown className="w-2.5 h-2.5" />)}
+                              </button>
+                            </div>
+                          </div>
+                        </th>
                         <th className="py-4 px-4">Jersey Customization</th>
                         <th className="py-4 px-4">Payment &amp; UTR</th>
                         <th className="py-4 px-4 text-center">Screenshot</th>
