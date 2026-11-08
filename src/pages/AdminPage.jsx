@@ -608,7 +608,9 @@ export default function AdminPage({ onBackToHome = () => {} }) {
             rollNo: p.rollNo || (idx === 0 ? r.rollNo : 'N/A'),
             role: p.isLeader || idx === 0 ? 'Team Leader / Captain' : (p.role || 'Player'),
             teamName: r.teamName || 'Squad',
-            discipline: sport,
+            discipline: (r.selectedSubEvents && r.selectedSubEvents.length > 0)
+              ? `${sport} (${r.selectedSubEvents.join(', ')})`
+              : sport,
             category: category,
             department: p.department || dept,
             year: p.year || yr,
@@ -626,7 +628,9 @@ export default function AdminPage({ onBackToHome = () => {} }) {
           rollNo: r.rollNo || (isFaculty ? 'Faculty Member' : ''),
           role: isFaculty ? 'Faculty Competitor' : 'Individual Competitor',
           teamName: 'N/A (Individual)',
-          discipline: sport,
+          discipline: (r.selectedSubEvents && r.selectedSubEvents.length > 0)
+            ? `${sport} (${r.selectedSubEvents.join(', ')})`
+            : sport,
           category: category,
           department: dept,
           year: yr,
@@ -1936,7 +1940,7 @@ export default function AdminPage({ onBackToHome = () => {} }) {
                             </span>
                           </td>
 
-                          <td className="py-4 px-4 whitespace-nowrap">
+                          <td className="py-4 px-4">
                             <span className="font-space font-bold text-white text-sm block">
                               {reg.sportTitle}
                             </span>
@@ -1948,6 +1952,19 @@ export default function AdminPage({ onBackToHome = () => {} }) {
                                 {reg.isTeamGame ? 'Team' : 'Individual'}
                               </span>
                             </div>
+                            {Boolean(reg.selectedSubEvents && reg.selectedSubEvents.length > 0) && (
+                              <div className="flex flex-wrap gap-1 mt-1.5 max-w-[260px]">
+                                {reg.selectedSubEvents.map((sub, sIdx) => (
+                                  <span
+                                    key={sIdx}
+                                    className="px-2 py-0.5 rounded-md bg-amber-400/15 border border-amber-400/30 text-amber-300 text-[10px] font-space font-bold truncate max-w-[240px]"
+                                    title={sub}
+                                  >
+                                    {sub}
+                                  </span>
+                                ))}
+                              </div>
+                            )}
                           </td>
 
                           <td className="py-4 px-4 whitespace-nowrap">
@@ -1988,9 +2005,21 @@ export default function AdminPage({ onBackToHome = () => {} }) {
                                 </button>
                               </div>
                             ) : (
-                              <span className="text-neutral-400 text-xs italic">
-                                Individual Athlete
-                              </span>
+                              <div className="space-y-1">
+                                <span className="text-neutral-400 text-xs italic block">
+                                  Individual Athlete
+                                </span>
+                                {Boolean(reg.selectedSubEvents && reg.selectedSubEvents.length > 0) && (
+                                  <div className="flex flex-wrap items-center gap-1 pt-0.5">
+                                    <span className="text-[10px] font-space font-bold uppercase text-amber-400/80">
+                                      {reg.sportTitle?.toLowerCase().includes('weight') ? 'Weight:' : 'Sub:'}
+                                    </span>
+                                    <span className="text-amber-200 text-[11px] font-space font-semibold">
+                                      {reg.selectedSubEvents.join(', ')}
+                                    </span>
+                                  </div>
+                                )}
+                              </div>
                             )}
                           </td>
 
@@ -2540,7 +2569,19 @@ export default function AdminPage({ onBackToHome = () => {} }) {
                 <h3 className="font-space font-black text-2xl text-white uppercase mt-1">
                   {selectedReg.sportTitle}
                 </h3>
-                <span className="text-xs text-neutral-400 font-mono">
+                {Boolean(selectedReg.selectedSubEvents && selectedReg.selectedSubEvents.length > 0) && (
+                  <div className="flex flex-wrap gap-1.5 mt-2">
+                    {selectedReg.selectedSubEvents.map((sub, sIdx) => (
+                      <span
+                        key={sIdx}
+                        className="px-2.5 py-0.5 rounded-lg bg-amber-400/20 border border-amber-400/40 text-amber-300 font-space font-bold text-xs"
+                      >
+                        {sub}
+                      </span>
+                    ))}
+                  </div>
+                )}
+                <span className="text-xs text-neutral-400 font-mono block mt-1">
                   Ref ID: {selectedReg.regId} • Logged: {selectedReg.timestamp}
                 </span>
               </div>
@@ -2577,6 +2618,37 @@ export default function AdminPage({ onBackToHome = () => {} }) {
                 <span className="text-neutral-400 text-[11px] truncate block">{selectedReg.venue}</span>
               </div>
             </div>
+
+            {/* Sub-Events / Weight Category Details Card */}
+            {Boolean(selectedReg.selectedSubEvents && selectedReg.selectedSubEvents.length > 0) && (
+              <div className="p-4 rounded-2xl bg-gradient-to-r from-amber-500/15 via-yellow-500/10 to-amber-500/5 border border-amber-500/35 space-y-2.5 shadow-lg shadow-amber-500/5">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <Trophy className="w-4 h-4 text-amber-400" />
+                    <span className="text-amber-300 text-xs font-space font-bold uppercase tracking-wider">
+                      {selectedReg.sportTitle?.toLowerCase().includes('weight')
+                        ? 'Registered Weightlifting Category'
+                        : 'Registered Sub Events / Disciplines'}
+                    </span>
+                  </div>
+                  <span className="text-[10px] font-mono font-bold text-amber-300 bg-black/40 px-2.5 py-0.5 rounded-full border border-amber-500/30">
+                    {selectedReg.selectedSubEvents.length} {selectedReg.selectedSubEvents.length === 1 ? 'Event Selected' : 'Events Selected'}
+                  </span>
+                </div>
+
+                <div className="flex flex-wrap gap-2 pt-1">
+                  {selectedReg.selectedSubEvents.map((sub, sIdx) => (
+                    <span
+                      key={sIdx}
+                      className="px-3 py-1.5 rounded-xl bg-black/60 border border-amber-400/40 text-amber-200 font-space font-bold text-xs tracking-wide shadow-sm flex items-center gap-2"
+                    >
+                      <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+                      <span>{sub}</span>
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
 
             {selectedReg.isTeamGame && (
               <div className="space-y-3">
@@ -3199,7 +3271,14 @@ export default function AdminPage({ onBackToHome = () => {} }) {
                 <tr key={reg.regId} className="border-b border-neutral-800">
                   <td className="border border-neutral-800 p-1 text-center font-bold">{idx + 1}</td>
                   <td className="border border-neutral-800 p-1 font-mono text-[9px]">{reg.regId}</td>
-                  <td className="border border-neutral-800 p-1 font-semibold">{reg.sportTitle}</td>
+                  <td className="border border-neutral-800 p-1 font-semibold">
+                    <div>{reg.sportTitle}</div>
+                    {Boolean(reg.selectedSubEvents && reg.selectedSubEvents.length > 0) && (
+                      <div className="text-[8.5px] font-normal text-neutral-700 font-mono mt-0.5">
+                        Sub: {reg.selectedSubEvents.join(', ')}
+                      </div>
+                    )}
+                  </td>
                   <td className="border border-neutral-800 p-1 text-center">{reg.isTeamGame ? 'Team' : 'Individual'}</td>
                   <td className="border border-neutral-800 p-1">{reg.category}</td>
                   <td className="border border-neutral-800 p-1 font-bold">{reg.isTeamGame ? reg.teamName : reg.name}</td>
