@@ -20,7 +20,8 @@ import {
   ExternalLink,
   CheckCircle,
   Lock,
-  AlertCircle
+  AlertCircle,
+  X
 } from 'lucide-react';
 import defaultEvents from '../data/events.json';
 
@@ -66,6 +67,17 @@ export default function EventsSection({
   const [selectedCategory, setSelectedCategory] = useState('ALL');
   const [selectedEligibility, setSelectedEligibility] = useState('ALL');
   const [registeredSports, setRegisteredSports] = useState([]);
+  const [showClosedModal, setShowClosedModal] = useState(false);
+
+  useEffect(() => {
+    if (showClosedModal) {
+      const handleKeyDown = (e) => {
+        if (e.key === 'Escape') setShowClosedModal(false);
+      };
+      window.addEventListener('keydown', handleKeyDown);
+      return () => window.removeEventListener('keydown', handleKeyDown);
+    }
+  }, [showClosedModal]);
 
   // Fetch registered events if participant is logged in
   useEffect(() => {
@@ -289,14 +301,14 @@ export default function EventsSection({
 
         {/* ── Events Cards Grid ── */}
         {!isRegistrationOpen && (
-          <div className="p-3.5 sm:p-4 rounded-2xl bg-red-500/10 border border-red-500/35 flex items-center justify-between gap-3 text-red-300">
+          <div className="mb-8 sm:mb-10 p-4 sm:p-5 rounded-2xl bg-red-500/10 border border-red-500/35 flex items-center justify-between gap-3 text-red-300 shadow-lg shadow-red-500/5">
             <div className="flex items-center gap-2.5">
               <Lock className="w-4 h-4 text-red-400 shrink-0" />
-              <p className="font-space text-xs uppercase tracking-wide">
+              <p className="font-space text-xs uppercase tracking-wide leading-relaxed">
                 Online Registrations are currently paused by the Sports Council. Existing registered athletes can still view their official passes.
               </p>
             </div>
-            <span className="hidden sm:inline-flex px-2 py-0.5 rounded-full text-[10px] font-space font-bold uppercase tracking-wider bg-red-500/20 text-red-300 border border-red-500/30 whitespace-nowrap">
+            <span className="hidden sm:inline-flex px-2.5 py-1 rounded-full text-[10px] font-space font-bold uppercase tracking-wider bg-red-500/20 text-red-300 border border-red-500/30 whitespace-nowrap">
               Paused
             </span>
           </div>
@@ -435,7 +447,7 @@ export default function EventsSection({
                   ) : (
                     <button
                       type="button"
-                      onClick={() => alert('Online registrations for sports disciplines are currently paused by the Sports Council.')}
+                      onClick={() => setShowClosedModal(true)}
                       className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-xl bg-neutral-900 border border-red-500/40 text-neutral-400 font-space font-semibold text-[11px] sm:text-xs uppercase tracking-wider transition-colors cursor-pointer ml-auto hover:bg-neutral-800"
                       title="Registrations Closed"
                     >
@@ -472,6 +484,62 @@ export default function EventsSection({
         )}
 
       </div>
+
+      {/* Minimal Event Registrations Paused Popup Modal */}
+      {showClosedModal && (
+        <div
+          className="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200"
+          onClick={() => setShowClosedModal(false)}
+        >
+          <div
+            className="relative w-full max-w-md rounded-2xl bg-[#0c0d16] border border-amber-500/35 p-6 shadow-[0_0_50px_rgba(255,140,0,0.25)] text-left space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Top Accent Gradient Line */}
+            <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-orange-500 via-amber-400 to-yellow-400 rounded-t-2xl" />
+
+            <div className="flex items-start justify-between gap-3 pt-1">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/35 flex items-center justify-center text-amber-400 shrink-0">
+                  <Trophy className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="font-space font-bold text-base text-white uppercase tracking-wide">
+                    Registrations Paused
+                  </h3>
+                  <span className="text-[11px] font-space text-amber-400 uppercase tracking-wider">
+                    TARANG 4.0 Tournament
+                  </span>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setShowClosedModal(false)}
+                className="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+                aria-label="Close"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs sm:text-sm font-outfit text-neutral-300 leading-relaxed">
+              Online tournament registrations for championship disciplines are currently paused by the Sports Council.
+              Athletes who have already registered can continue to view and download their official passes anytime.
+            </div>
+
+            <div className="pt-2">
+              <button
+                type="button"
+                onClick={() => setShowClosedModal(false)}
+                className="w-full py-3 rounded-xl bg-gradient-to-r from-orange-500 via-amber-400 to-yellow-300 hover:from-orange-400 hover:to-amber-300 text-black font-space font-black text-xs uppercase tracking-wider shadow-lg shadow-amber-500/20 active:scale-95 transition-all cursor-pointer"
+              >
+                Understood
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }
