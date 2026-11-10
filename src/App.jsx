@@ -226,11 +226,10 @@ function App() {
   };
 
   // Maintenance Mode Guard: If active, public visitors see MaintenanceScreen.
-  // Admin panel remains accessible at /admin or by clicking the coordinator desk link.
+  // Admin panel remains accessible directly at /admin.
   if (settings.maintenanceMode && currentPage !== 'admin') {
     return (
       <MaintenanceScreen
-        onGoToAdmin={() => handleNavigate('admin')}
         onRefresh={refreshSettings}
       />
     );

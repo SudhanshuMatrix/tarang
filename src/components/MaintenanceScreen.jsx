@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { Wrench, ShieldAlert, RefreshCw, Lock, Sparkles, ArrowRight, ShieldCheck } from 'lucide-react';
+import { Wrench, RefreshCw, Sparkles, ShieldCheck } from 'lucide-react';
 
-export default function MaintenanceScreen({ onGoToAdmin = () => {}, onRefresh = () => {} }) {
+export default function MaintenanceScreen({ onRefresh = () => {} }) {
   const [checking, setChecking] = useState(false);
 
   const handleRefreshClick = async () => {
@@ -81,23 +81,14 @@ export default function MaintenanceScreen({ onGoToAdmin = () => {}, onRefresh = 
         </div>
 
         {/* Action Controls */}
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+        <div className="flex items-center justify-center pt-2">
           <button
             onClick={handleRefreshClick}
             disabled={checking}
-            className="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-gradient-to-r from-orange-500 via-amber-400 to-yellow-300 hover:from-orange-400 hover:to-amber-300 text-black font-space font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-[0_0_25px_rgba(255,140,0,0.35)] cursor-pointer active:scale-95 transition-all disabled:opacity-50"
+            className="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-gradient-to-r from-orange-500 via-amber-400 to-yellow-300 hover:from-orange-400 hover:to-amber-300 text-black font-space font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-[0_0_25px_rgba(255,140,0,0.35)] cursor-pointer active:scale-95 transition-all disabled:opacity-50"
           >
             <RefreshCw className={`w-4 h-4 ${checking ? 'animate-spin' : ''}`} />
             <span>{checking ? 'Checking Status...' : 'Check Live Status'}</span>
-          </button>
-
-          <button
-            onClick={onGoToAdmin}
-            className="w-full sm:w-auto px-5 py-3.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 hover:border-amber-500/40 text-neutral-300 hover:text-white font-space font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer transition-all"
-          >
-            <Lock className="w-3.5 h-3.5 text-amber-400" />
-            <span>Coordinator / Admin Desk</span>
-            <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>
       </main>
