@@ -299,25 +299,18 @@ export default function EventsSection({
           </div>
         </div>
 
-        {/* ── Events Cards Grid ── */}
+        {/* ── Paused Registrations Notice ── */}
         {!isRegistrationOpen && (
-          <div className="mb-6 sm:mb-8 p-3 sm:p-4 rounded-xl sm:rounded-2xl bg-gradient-to-r from-red-950/35 via-red-900/15 to-black/60 border border-red-500/30 flex items-center justify-between gap-3 text-red-200 shadow-md">
-            <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-              <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-red-500/15 border border-red-500/30 flex items-center justify-center text-red-400 shrink-0">
-                <Lock className="w-3.5 h-3.5" />
-              </div>
-              <div className="min-w-0">
-                <h4 className="font-space font-bold text-xs uppercase tracking-wider text-red-300">
-                  Registrations Paused
-                </h4>
-                <p className="font-outfit text-[11px] sm:text-xs text-neutral-300 leading-snug">
-                  Online entries are temporarily closed. Registered athletes can still view their official passes.
-                </p>
-              </div>
+          <div className="mb-6 sm:mb-8 mx-auto max-w-2xl px-3.5 py-2.5 sm:px-5 sm:py-3 rounded-2xl bg-gradient-to-r from-red-950/40 via-red-900/20 to-red-950/40 border border-red-500/30 flex items-center justify-center gap-2 sm:gap-2.5 text-center shadow-lg shadow-red-950/20">
+            <div className="w-6 h-6 rounded-full bg-red-500/20 border border-red-500/35 flex items-center justify-center text-red-400 shrink-0">
+              <Lock className="w-3 h-3" />
             </div>
-            <span className="shrink-0 px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-space font-bold uppercase tracking-wider bg-red-500/20 text-red-300 border border-red-500/30">
-              Paused
-            </span>
+            <p className="font-space text-xs tracking-wide leading-tight">
+              <span className="font-bold text-red-300 uppercase mr-1.5">Registrations Paused</span>
+              <span className="font-outfit text-neutral-300 text-[11.5px] sm:text-xs">
+                — Registered athletes can still view passes
+              </span>
+            </p>
           </div>
         )}
 
