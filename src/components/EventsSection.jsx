@@ -301,14 +301,16 @@ export default function EventsSection({
 
         {/* ── Paused Registrations Notice ── */}
         {!isRegistrationOpen && (
-          <div className="mb-6 sm:mb-8 mx-auto max-w-2xl px-3.5 py-2.5 sm:px-5 sm:py-3 rounded-2xl bg-gradient-to-r from-red-950/40 via-red-900/20 to-red-950/40 border border-red-500/30 flex items-center justify-center gap-2 sm:gap-2.5 text-center shadow-lg shadow-red-950/20">
-            <div className="w-6 h-6 rounded-full bg-red-500/20 border border-red-500/35 flex items-center justify-center text-red-400 shrink-0">
+          <div className="mb-6 sm:mb-8 mx-auto max-w-2xl px-4 py-2.5 sm:px-5 sm:py-3 rounded-full sm:rounded-2xl bg-gradient-to-r from-red-950/40 via-red-900/20 to-red-950/40 border border-red-500/35 flex items-center justify-center gap-2 sm:gap-2.5 text-center shadow-lg shadow-red-950/20">
+            <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-red-500/20 border border-red-500/35 flex items-center justify-center text-red-400 shrink-0">
               <Lock className="w-3 h-3" />
             </div>
-            <p className="font-space text-xs tracking-wide leading-tight">
-              <span className="font-bold text-red-300 uppercase mr-1.5">Registrations Paused</span>
-              <span className="font-outfit text-neutral-300 text-[11.5px] sm:text-xs">
-                — Registered athletes can still view passes
+            <p className="font-space text-xs tracking-wide leading-none whitespace-nowrap sm:whitespace-normal">
+              <span className="font-bold text-red-300 uppercase">
+                Registration Closed
+              </span>
+              <span className="hidden sm:inline font-outfit text-neutral-300 text-xs ml-2">
+                — Registered athletes can still view official passes
               </span>
             </p>
           </div>
