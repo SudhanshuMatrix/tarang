@@ -19,8 +19,10 @@ import {
   ChevronRight,
   Loader2,
   ImageIcon,
-  ShieldCheck
+  ShieldCheck,
+  Lock
 } from 'lucide-react';
+import { useSiteSettings } from '../utils/useSiteSettings';
 
 const JERSEY_SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL'];
 const DEPARTMENTS = [
@@ -68,6 +70,7 @@ function ProgressBar({ step }) {
 }
 
 export default function JerseyOrderPage({ onBack = () => {} }) {
+  const { settings } = useSiteSettings();
   const [step, setStep] = useState(0);
   const [form, setForm] = useState({
     name: '',
@@ -133,6 +136,10 @@ export default function JerseyOrderPage({ onBack = () => {} }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!settings.jerseyPurchase) {
+      setSubmitError('Official jersey purchases are currently closed by the tournament organizers.');
+      return;
+    }
     const errs = validate();
     if (Object.keys(errs).length > 0) {
       setErrors(errs);
@@ -242,6 +249,20 @@ export default function JerseyOrderPage({ onBack = () => {} }) {
           <div className="w-full max-w-sm">
             <ProgressBar step={step} />
 
+            {!settings.jerseyPurchase && (
+              <div className="p-4 rounded-2xl bg-red-500/15 border border-red-500/40 flex items-start gap-3 mb-5">
+                <AlertCircle className="w-5 h-5 text-red-400 shrink-0 mt-0.5" />
+                <div>
+                  <h3 className="font-space font-bold text-xs uppercase tracking-wider text-red-300">
+                    Jersey Orders Currently Closed
+                  </h3>
+                  <p className="font-outfit text-xs text-neutral-300 mt-1">
+                    Official tournament jersey purchases are temporarily paused by the Sports Council.
+                  </p>
+                </div>
+              </div>
+            )}
+
             {/* QR Card */}
             <div className="relative rounded-3xl overflow-hidden border border-amber-500/40 bg-[#0c0d16] shadow-[0_0_60px_rgba(255,140,0,0.2)] mb-6">
               <div className="h-1 w-full bg-gradient-to-r from-orange-600 via-amber-400 to-yellow-400" />
@@ -300,14 +321,35 @@ export default function JerseyOrderPage({ onBack = () => {} }) {
             </div>
 
             {/* CTA */}
-            <button
-              onClick={() => { setStep(1); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-              className="w-full py-4 rounded-xl bg-gradient-to-r from-orange-500 via-amber-400 to-yellow-300 hover:from-orange-400 hover:to-amber-300 text-black font-space font-black text-sm uppercase tracking-wider shadow-[0_0_30px_rgba(255,140,0,0.4)] hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer flex items-center justify-center gap-2"
-            >
-              <Flame className="w-4 h-4 text-black shrink-0" />
-              <span>I've Paid — Fill Details</span>
-              <ChevronRight className="w-4 h-4 text-black shrink-0" />
-            </button>
+            {settings.jerseyPurchase ? (
+              <button
+                onClick={() => { setStep(1); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                className="w-full py-4 rounded-xl bg-gradient-to-r from-orange-500 via-amber-400 to-yellow-300 hover:from-orange-400 hover:to-amber-300 text-black font-space font-black text-sm uppercase tracking-wider shadow-[0_0_30px_rgba(255,140,0,0.4)] hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer flex items-center justify-center gap-2"
+              >
+                <Flame className="w-4 h-4 text-black shrink-0" />
+                <span>I've Paid — Fill Details</span>
+                <ChevronRight className="w-4 h-4 text-black shrink-0" />
+              </button>
+            ) : (
+              <div className="space-y-3">
+                <button
+                  type="button"
+                  disabled
+                  className="w-full py-4 rounded-xl bg-neutral-900 border border-red-500/40 text-red-400 font-space font-bold text-sm uppercase tracking-wider flex items-center justify-center gap-2 cursor-not-allowed opacity-80"
+                >
+                  <Lock className="w-4 h-4" />
+                  <span>Jersey Orders Closed</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={onBack}
+                  className="w-full py-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-neutral-300 font-space font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-all cursor-pointer"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span>Back to Home</span>
+                </button>
+              </div>
+            )}
             <p className="text-center text-[10px] font-outfit text-neutral-500 mt-3">
               Payment screenshot + Transaction ID will be verified by the Sports Desk.
             </p>
@@ -665,24 +707,35 @@ export default function JerseyOrderPage({ onBack = () => {} }) {
             )}
 
             {/* Submit Button */}
-            <button
-              type="submit"
-              disabled={submitting}
-              className="w-full py-4 rounded-xl bg-gradient-to-r from-orange-500 via-amber-400 to-yellow-300 hover:from-orange-400 hover:to-amber-300 text-black font-space font-black text-sm uppercase tracking-wider shadow-[0_0_30px_rgba(255,140,0,0.4)] hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed disabled:scale-100"
-            >
-              {submitting ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin shrink-0" />
-                  <span>Submitting Order...</span>
-                </>
-              ) : (
-                <>
-                  <CheckCircle className="w-4 h-4 shrink-0" />
-                  <span>Submit Jersey Order</span>
-                  <ChevronRight className="w-4 h-4 shrink-0" />
-                </>
-              )}
-            </button>
+            {settings.jerseyPurchase ? (
+              <button
+                type="submit"
+                disabled={submitting}
+                className="w-full py-4 rounded-xl bg-gradient-to-r from-orange-500 via-amber-400 to-yellow-300 hover:from-orange-400 hover:to-amber-300 text-black font-space font-black text-sm uppercase tracking-wider shadow-[0_0_30px_rgba(255,140,0,0.4)] hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed disabled:scale-100"
+              >
+                {submitting ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+                    <span>Submitting Order...</span>
+                  </>
+                ) : (
+                  <>
+                    <CheckCircle className="w-4 h-4 shrink-0" />
+                    <span>Submit Jersey Order</span>
+                    <ChevronRight className="w-4 h-4 shrink-0" />
+                  </>
+                )}
+              </button>
+            ) : (
+              <button
+                type="button"
+                disabled
+                className="w-full py-4 rounded-xl bg-neutral-900 border border-red-500/40 text-red-400 font-space font-bold text-sm uppercase tracking-wider flex items-center justify-center gap-2 cursor-not-allowed opacity-80"
+              >
+                <Lock className="w-4 h-4" />
+                <span>Jersey Purchases Paused by Admin</span>
+              </button>
+            )}
 
             <p className="text-center text-[10px] font-outfit text-neutral-500 pb-6">
               Your order will be verified by the Sports Desk. Collect jersey at GECV Sports Council Desk after confirmation.

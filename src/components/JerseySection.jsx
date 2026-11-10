@@ -4,10 +4,22 @@ import {
   ArrowRight,
   Flame,
   Check,
+  Lock,
 } from 'lucide-react';
 
-export default function JerseySection({ onRegister = () => { }, onOrderJersey = null }) {
+export default function JerseySection({
+  onRegister = () => { },
+  onOrderJersey = null,
+  isJerseyPurchaseOpen = true
+}) {
   const handleOrder = onOrderJersey || onRegister;
+  const handleOrderClick = () => {
+    if (!isJerseyPurchaseOpen) {
+      alert('Official jersey orders and purchases are currently paused by the Sports Council.');
+      return;
+    }
+    handleOrder();
+  };
   const points = [
     { title: 'Mandatory Rule', desc: 'Must be purchased & worn to participate in any of the 12 events.' },
     { title: 'Customized Print', desc: 'Your personalized Name and Squad Number #26 printed on back.' },
@@ -44,11 +56,11 @@ export default function JerseySection({ onRegister = () => { }, onOrderJersey = 
 
           {/* Card 1: Official Jersey Visual */}
           <div
-            onClick={handleOrder}
+            onClick={handleOrderClick}
             className="relative group flex flex-col cursor-pointer"
             role="button"
             tabIndex={0}
-            title="Click to Order & Customize Official Jersey"
+            title={isJerseyPurchaseOpen ? "Click to Order & Customize Official Jersey" : "Jersey purchases currently paused"}
           >
             {/* Glowing Backdrop */}
             <div className="absolute -inset-1 rounded-2xl sm:rounded-3xl bg-gradient-to-r from-orange-500/20 via-amber-500/25 to-yellow-500/15 blur-lg opacity-70 group-hover:opacity-100 transition duration-500 pointer-events-none" />
@@ -139,15 +151,31 @@ export default function JerseySection({ onRegister = () => { }, onOrderJersey = 
 
               {/* Action Button at Bottom */}
               <div className="pt-5 sm:pt-7 space-y-2 border-t border-white/10 mt-5 sm:mt-6">
-                <button
-                  type="button"
-                  onClick={handleOrder}
-                  className="w-full py-3.5 sm:py-4 px-3 rounded-xl bg-gradient-to-r from-orange-500 via-amber-400 to-yellow-300 hover:from-orange-400 hover:to-amber-300 text-black font-space font-black text-xs sm:text-sm uppercase tracking-wider shadow-[0_0_25px_rgba(255,140,0,0.4)] hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer flex items-center justify-center gap-2"
-                >
-                  <Flame className="w-4 h-4 text-black shrink-0" />
-                  <span>BUY JERSEY • ₹399</span>
-                  <ArrowRight className="w-4 h-4 text-black shrink-0" />
-                </button>
+                {isJerseyPurchaseOpen ? (
+                  <button
+                    type="button"
+                    onClick={handleOrderClick}
+                    className="w-full py-3.5 sm:py-4 px-3 rounded-xl bg-gradient-to-r from-orange-500 via-amber-400 to-yellow-300 hover:from-orange-400 hover:to-amber-300 text-black font-space font-black text-xs sm:text-sm uppercase tracking-wider shadow-[0_0_25px_rgba(255,140,0,0.4)] hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer flex items-center justify-center gap-2"
+                  >
+                    <Flame className="w-4 h-4 text-black shrink-0" />
+                    <span>BUY JERSEY • ₹399</span>
+                    <ArrowRight className="w-4 h-4 text-black shrink-0" />
+                  </button>
+                ) : (
+                  <div className="space-y-1.5">
+                    <button
+                      type="button"
+                      onClick={handleOrderClick}
+                      className="w-full py-3.5 sm:py-4 px-3 rounded-xl bg-neutral-900 border border-red-500/40 text-neutral-300 font-space font-bold text-xs sm:text-sm uppercase tracking-wider flex items-center justify-center gap-2 hover:bg-neutral-800/80 transition-all cursor-pointer"
+                    >
+                      <Lock className="w-4 h-4 text-red-400 shrink-0" />
+                      <span className="text-red-300">PURCHASES TEMPORARILY PAUSED</span>
+                    </button>
+                    <p className="text-[10.5px] text-center text-red-400/90 font-space uppercase">
+                      Online jersey orders closed by Sports Council
+                    </p>
+                  </div>
+                )}
 
                 <p className="text-[10px] sm:text-[11px] font-space text-neutral-400 uppercase tracking-wider text-center">
                   Distribution at GECV Sports Council Desk

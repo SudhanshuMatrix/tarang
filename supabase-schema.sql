@@ -79,6 +79,20 @@ ALTER TABLE registrations ADD COLUMN IF NOT EXISTS "transactionId" TEXT DEFAULT 
 ALTER TABLE registrations ADD COLUMN IF NOT EXISTS "paymentScreenshot" TEXT DEFAULT '';
 ALTER TABLE registrations ADD COLUMN IF NOT EXISTS "paymentStatus" TEXT DEFAULT 'Unpaid';
 
+-- 2.6. Create site_settings table (for platform toggles: maintenance mode, jersey purchase, event registration)
+CREATE TABLE IF NOT EXISTS site_settings (
+  id TEXT PRIMARY KEY DEFAULT 'global',
+  "maintenanceMode" BOOLEAN DEFAULT FALSE,
+  "jerseyPurchase" BOOLEAN DEFAULT TRUE,
+  "eventRegistration" BOOLEAN DEFAULT TRUE,
+  "updatedAt" TIMESTAMPTZ DEFAULT NOW(),
+  "updatedBy" TEXT DEFAULT 'admin'
+);
+
+INSERT INTO site_settings (id, "maintenanceMode", "jerseyPurchase", "eventRegistration")
+VALUES ('global', FALSE, TRUE, TRUE)
+ON CONFLICT (id) DO NOTHING;
+
 -- 3. Create indexes for high-speed searches and filters
 CREATE INDEX IF NOT EXISTS idx_registrations_sport ON registrations("sportTitle");
 CREATE INDEX IF NOT EXISTS idx_registrations_category ON registrations("category");
@@ -101,11 +115,13 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_unique_sport_rollno
 ALTER TABLE registrations ENABLE ROW LEVEL SECURITY;
 ALTER TABLE participants ENABLE ROW LEVEL SECURITY;
 ALTER TABLE jersey_orders ENABLE ROW LEVEL SECURITY;
+ALTER TABLE site_settings ENABLE ROW LEVEL SECURITY;
 
 -- Drop existing policies if re-running
 DROP POLICY IF EXISTS "Public full access to registrations" ON registrations;
 DROP POLICY IF EXISTS "Public full access to participants" ON participants;
 DROP POLICY IF EXISTS "Public full access to jersey_orders" ON jersey_orders;
+DROP POLICY IF EXISTS "Public full access to site_settings" ON site_settings;
 
 -- Create open policies so anon key can perform festival registrations and logins
 CREATE POLICY "Public full access to registrations" 
@@ -120,6 +136,11 @@ CREATE POLICY "Public full access to participants"
 
 CREATE POLICY "Public full access to jersey_orders" 
   ON jersey_orders FOR ALL 
+  USING (true) 
+  WITH CHECK (true);
+
+CREATE POLICY "Public full access to site_settings" 
+  ON site_settings FOR ALL 
   USING (true) 
   WITH CHECK (true);
 

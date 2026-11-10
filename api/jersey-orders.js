@@ -8,7 +8,7 @@
  */
 
 import { handleCors, sendJson, parseBody } from './_utils.js';
-import { getJerseyOrders, addJerseyOrder } from './_supabase.js';
+import { getJerseyOrders, addJerseyOrder, getSiteSettings } from './_supabase.js';
 
 export default async function handler(req, res) {
   if (handleCors(req, res)) return;
@@ -37,6 +37,20 @@ export default async function handler(req, res) {
   // ── POST: submit new order ──
   if (req.method === 'POST') {
     try {
+      const settings = await getSiteSettings();
+      if (settings.maintenanceMode) {
+        return sendJson(res, 503, {
+          success: false,
+          error: 'Portal is currently undergoing scheduled maintenance. Jersey orders are temporarily paused.'
+        });
+      }
+      if (!settings.jerseyPurchase) {
+        return sendJson(res, 403, {
+          success: false,
+          error: 'Official jersey orders and purchases are currently closed by the organizers.'
+        });
+      }
+
       const payload = await parseBody(req);
 
       if (!payload.name || !payload.rollNo || !payload.transactionId) {

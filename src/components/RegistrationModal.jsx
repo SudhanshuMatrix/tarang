@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { X, Trophy, Flame, CheckCircle, ArrowRight, ShieldCheck, MapPin, Calendar } from 'lucide-react';
+import { X, Trophy, Flame, CheckCircle, ArrowRight, ShieldCheck, MapPin, Calendar, Lock, AlertCircle } from 'lucide-react';
+import { useSiteSettings } from '../utils/useSiteSettings';
 
 export default function RegistrationModal({
   isOpen,
@@ -8,6 +9,7 @@ export default function RegistrationModal({
   initialTab = 'REGISTER',
   initialSport = 'Cricket',
 }) {
+  const { settings } = useSiteSettings();
   const [activeTab, setActiveTab] = useState(
     initialTab === 'COMPETE' ? 'SPORTS' : initialTab === 'CONNECT' ? 'CONTACT' : 'REGISTER'
   );
@@ -64,6 +66,10 @@ export default function RegistrationModal({
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    if (!settings.eventRegistration) {
+      alert('Event registrations are currently paused by the Sports Council.');
+      return;
+    }
     setSubmitted(true);
   };
 
@@ -227,13 +233,29 @@ export default function RegistrationModal({
                   </div>
 
                   <div className="pt-2">
-                    <button
-                      type="submit"
-                      className="w-full py-3.5 rounded-xl font-space font-bold text-sm tracking-widest uppercase text-black bg-amber-400 hover:bg-amber-300 transition-colors flex items-center justify-center gap-2 cursor-pointer"
-                    >
-                      <span>CONFIRM PARTICIPATION</span>
-                      <ArrowRight className="w-4 h-4" />
-                    </button>
+                    {settings.eventRegistration ? (
+                      <button
+                        type="submit"
+                        className="w-full py-3.5 rounded-xl font-space font-bold text-sm tracking-widest uppercase text-black bg-amber-400 hover:bg-amber-300 transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                      >
+                        <span>CONFIRM PARTICIPATION</span>
+                        <ArrowRight className="w-4 h-4" />
+                      </button>
+                    ) : (
+                      <div className="space-y-2">
+                        <button
+                          type="button"
+                          disabled
+                          className="w-full py-3.5 rounded-xl font-space font-bold text-sm tracking-widest uppercase text-red-400 bg-neutral-900 border border-red-500/40 flex items-center justify-center gap-2 cursor-not-allowed opacity-80"
+                        >
+                          <Lock className="w-4 h-4" />
+                          <span>REGISTRATIONS PAUSED</span>
+                        </button>
+                        <p className="text-[11px] text-center text-red-400 font-outfit">
+                          Online registrations are currently paused by the Sports Council.
+                        </p>
+                      </div>
+                    )}
                   </div>
                 </form>
               )}

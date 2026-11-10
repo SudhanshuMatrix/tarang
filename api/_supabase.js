@@ -15,6 +15,15 @@ const DATA_DIR = path.join(__dirname, '..', 'server', 'data');
 const DATA_FILE = path.join(DATA_DIR, 'registrations.json');
 const PARTICIPANTS_FILE = path.join(DATA_DIR, 'participants.json');
 const JERSEY_ORDERS_FILE = path.join(DATA_DIR, 'jersey_orders.json');
+const SETTINGS_FILE = path.join(DATA_DIR, 'settings.json');
+
+const DEFAULT_SETTINGS = {
+  maintenanceMode: false,
+  jerseyPurchase: true,
+  eventRegistration: true,
+  updatedAt: new Date().toISOString(),
+  updatedBy: 'admin'
+};
 
 const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
 const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY;
@@ -142,6 +151,98 @@ function saveLocalJerseyOrders(data) {
     console.error('Error saving local jersey orders:', err);
     return false;
   }
+}
+
+function getLocalSettings() {
+  try {
+    if (!fs.existsSync(SETTINGS_FILE)) {
+      return { ...DEFAULT_SETTINGS };
+    }
+    const data = JSON.parse(fs.readFileSync(SETTINGS_FILE, 'utf8'));
+    return {
+      maintenanceMode: Boolean(data.maintenanceMode),
+      jerseyPurchase: data.jerseyPurchase !== false,
+      eventRegistration: data.eventRegistration !== false,
+      updatedAt: data.updatedAt || new Date().toISOString(),
+      updatedBy: data.updatedBy || 'admin'
+    };
+  } catch (err) {
+    console.error('Error reading local settings:', err);
+    return { ...DEFAULT_SETTINGS };
+  }
+}
+
+function saveLocalSettings(data) {
+  try {
+    if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+    const tmp = `${SETTINGS_FILE}.tmp`;
+    fs.writeFileSync(tmp, JSON.stringify(data, null, 2), 'utf8');
+    fs.renameSync(tmp, SETTINGS_FILE);
+    return true;
+  } catch (err) {
+    console.error('Error saving local settings:', err);
+    return false;
+  }
+}
+
+export async function getSiteSettings() {
+  if (isSupabaseConfigured) {
+    try {
+      const { data, error } = await supabase
+        .from('site_settings')
+        .select('*')
+        .eq('id', 'global')
+        .maybeSingle();
+
+      if (!error && data) {
+        return {
+          maintenanceMode: Boolean(data.maintenanceMode),
+          jerseyPurchase: data.jerseyPurchase !== false,
+          eventRegistration: data.eventRegistration !== false,
+          updatedAt: data.updatedAt || new Date().toISOString(),
+          updatedBy: data.updatedBy || 'admin'
+        };
+      }
+    } catch (err) {
+      console.warn('Supabase getSiteSettings failed, using local fallback:', err.message);
+    }
+  }
+  return getLocalSettings();
+}
+
+export async function updateSiteSettings(patch) {
+  const current = await getSiteSettings();
+  const updated = {
+    ...current,
+    ...patch,
+    updatedAt: new Date().toISOString()
+  };
+
+  // Always save locally
+  saveLocalSettings(updated);
+
+  if (isSupabaseConfigured) {
+    try {
+      const { error } = await supabase
+        .from('site_settings')
+        .upsert({
+          id: 'global',
+          maintenanceMode: updated.maintenanceMode,
+          jerseyPurchase: updated.jerseyPurchase,
+          eventRegistration: updated.eventRegistration,
+          updatedAt: updated.updatedAt,
+          updatedBy: updated.updatedBy || 'admin'
+        });
+
+      if (error) {
+        console.warn('Supabase updateSiteSettings upsert warning:', error.message);
+      }
+    } catch (err) {
+      console.warn('Supabase updateSiteSettings failed:', err.message);
+    }
+  }
+
+  return updated;
 }
 
 // ================= Duplicate Check Helper =================

@@ -25,7 +25,9 @@ import {
   updateJerseyOrderStatus,
   deleteJerseyOrder,
   isSupabaseConfigured,
-  checkDatabaseHealth
+  checkDatabaseHealth,
+  getSiteSettings,
+  updateSiteSettings
 } from '../api/_supabase.js';
 import { handleCors, sendJson, parseBody } from '../api/_utils.js';
 
@@ -97,6 +99,36 @@ const server = http.createServer(async (req, res) => {
       storage: isSupabaseConfigured ? 'Supabase PostgreSQL Cloud' : 'Local JSON Storage',
       time: new Date().toISOString()
     });
+  }
+
+  // ── 1.5 API: Platform Settings & Feature Toggles ──
+  if (pathname === '/api/settings' && req.method === 'GET') {
+    try {
+      const settings = await getSiteSettings();
+      return sendJson(res, 200, { success: true, settings });
+    } catch (err) {
+      return sendJson(res, 500, { success: false, error: err.message });
+    }
+  }
+
+  if (pathname === '/api/settings' && (req.method === 'POST' || req.method === 'PATCH')) {
+    try {
+      const body = await parseBody(req);
+      const patch = {};
+      if (typeof body.maintenanceMode === 'boolean') patch.maintenanceMode = body.maintenanceMode;
+      if (typeof body.jerseyPurchase === 'boolean') patch.jerseyPurchase = body.jerseyPurchase;
+      if (typeof body.eventRegistration === 'boolean') patch.eventRegistration = body.eventRegistration;
+      if (body.updatedBy) patch.updatedBy = String(body.updatedBy);
+
+      const updated = await updateSiteSettings(patch);
+      return sendJson(res, 200, {
+        success: true,
+        message: 'Settings updated successfully',
+        settings: updated
+      });
+    } catch (err) {
+      return sendJson(res, 500, { success: false, error: err.message });
+    }
   }
 
   // ── 2. API: Admin Login ──
@@ -197,6 +229,20 @@ const server = http.createServer(async (req, res) => {
   // ── 3. API: Register Athlete / Team ──
   if (pathname === '/api/register' && req.method === 'POST') {
     try {
+      const settings = await getSiteSettings();
+      if (settings.maintenanceMode) {
+        return sendJson(res, 503, {
+          success: false,
+          error: 'Portal is currently undergoing scheduled maintenance. Registrations are temporarily paused.'
+        });
+      }
+      if (!settings.eventRegistration) {
+        return sendJson(res, 403, {
+          success: false,
+          error: 'Tournament event registrations are currently closed by the organizers.'
+        });
+      }
+
       const payload = await parseBody(req);
       if (!payload.name || !payload.sportTitle) {
         return sendJson(res, 400, {
@@ -276,6 +322,20 @@ const server = http.createServer(async (req, res) => {
 
   if (pathname === '/api/jersey-orders' && req.method === 'POST') {
     try {
+      const settings = await getSiteSettings();
+      if (settings.maintenanceMode) {
+        return sendJson(res, 503, {
+          success: false,
+          error: 'Portal is currently undergoing scheduled maintenance. Jersey orders are temporarily paused.'
+        });
+      }
+      if (!settings.jerseyPurchase) {
+        return sendJson(res, 403, {
+          success: false,
+          error: 'Official jersey orders and purchases are currently closed by the organizers.'
+        });
+      }
+
       const payload = await parseBody(req);
       if (!payload.name || !payload.rollNo || !payload.transactionId) {
         return sendJson(res, 400, { success: false, error: 'Name, Roll Number, and Transaction ID are required.' });

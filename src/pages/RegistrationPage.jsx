@@ -21,6 +21,7 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import defaultEvents from '../data/events.json';
+import { useSiteSettings } from '../utils/useSiteSettings';
 
 // Helper for minimum and maximum team sizes
 export const getTeamRequirements = (sport, isRelay = false) => {
@@ -161,6 +162,7 @@ export default function RegistrationPage({
   onRequireLogin = () => {},
   onNavigateToMyEvents = () => {},
 }) {
+  const { settings } = useSiteSettings();
   const [eventsList, setEventsList] = useState(defaultEvents);
   const [selectedSportName, setSelectedSportName] = useState(initialSport || 'Cricket');
   const [submitted, setSubmitted] = useState(false);
@@ -525,6 +527,11 @@ export default function RegistrationPage({
     e.preventDefault();
     setDuplicateError('');
     setSubmitError('');
+
+    if (!settings.eventRegistration) {
+      setSubmitError('Online registrations are currently paused or closed by the tournament organizers.');
+      return;
+    }
 
     if (!participantUser) {
       alert('Participant login required. Only logged-in participants can register for events.');
@@ -1541,6 +1548,23 @@ export default function RegistrationPage({
             {/* 3. Official Registration Form */}
             <form onSubmit={handleSubmit} className="space-y-8 w-full">
 
+              {/* Event Registrations Closed Banner */}
+              {!settings.eventRegistration && (
+                <div className="p-4 sm:p-5 rounded-2xl bg-red-500/15 border border-red-500/40 flex items-start gap-3 shadow-lg shadow-red-500/10">
+                  <div className="w-9 h-9 rounded-xl bg-red-500/20 border border-red-500/40 flex items-center justify-center text-red-400 shrink-0 mt-0.5">
+                    <Lock className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h3 className="font-space font-bold text-sm text-red-300 uppercase tracking-wide">
+                      Registrations Currently Closed
+                    </h3>
+                    <p className="font-outfit text-xs text-neutral-300 mt-1 leading-relaxed">
+                      Online tournament registrations for sports disciplines are currently paused or closed by the Sports Council.
+                    </p>
+                  </div>
+                </div>
+              )}
+
               {/* Duplicate Registration Error Banner */}
               {duplicateError && (
                 <div className="p-4 rounded-2xl bg-red-500/10 border border-red-500/40 flex items-start gap-3">
@@ -2104,6 +2128,15 @@ export default function RegistrationPage({
                       to view or print your tournament credential.
                     </p>
                   </div>
+                ) : !settings.eventRegistration ? (
+                  <button
+                    type="button"
+                    disabled
+                    className="w-full py-4 px-4 rounded-xl font-space font-bold text-xs sm:text-sm tracking-wider uppercase text-red-400 bg-neutral-900 border border-red-500/40 flex items-center justify-center gap-2.5 cursor-not-allowed leading-tight text-center opacity-85"
+                  >
+                    <Lock className="w-4 h-4 text-red-400 shrink-0" />
+                    <span>REGISTRATIONS CLOSED BY SPORTS COUNCIL</span>
+                  </button>
                 ) : (
                   <button
                     type="submit"

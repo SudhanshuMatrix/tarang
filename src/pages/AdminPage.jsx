@@ -38,8 +38,13 @@ import {
   Clock,
   ArrowUpDown,
   ArrowUp,
-  ArrowDown
+  ArrowDown,
+  Wrench,
+  Sliders,
+  Power,
+  Loader2
 } from 'lucide-react';
+import { useSiteSettings } from '../utils/useSiteSettings';
 
 export default function AdminPage({ onBackToHome = () => {} }) {
   // Authentication state
@@ -85,6 +90,36 @@ export default function AdminPage({ onBackToHome = () => {} }) {
 
   // DB connection status
   const [dbStatus, setDbStatus] = useState(null);
+
+  // ── Site Feature Toggles (Maintenance, Jersey Purchase, Event Registration) ──
+  const {
+    settings,
+    loading: settingsLoading,
+    updateSetting,
+    refreshSettings
+  } = useSiteSettings();
+  const [togglingKey, setTogglingKey] = useState(null);
+  const [toggleToast, setToggleToast] = useState(null);
+
+  const handleToggle = async (key, label) => {
+    try {
+      setTogglingKey(key);
+      const nextVal = !settings[key];
+      await updateSetting(key, nextVal);
+      setToggleToast({
+        message: `${label} turned ${nextVal ? 'ON' : 'OFF'}`,
+        subtext: key === 'maintenanceMode'
+          ? (nextVal ? 'Public site is now offline' : 'Public site is now live')
+          : (nextVal ? 'Submissions are now open' : 'Submissions are now paused'),
+        type: nextVal ? 'success' : 'warn'
+      });
+      setTimeout(() => {
+        setToggleToast(null);
+      }, 3500);
+    } finally {
+      setTogglingKey(null);
+    }
+  };
 
   const sports = [
     'ALL',
@@ -210,6 +245,7 @@ export default function AdminPage({ onBackToHome = () => {} }) {
     fetchRegistrations();
     fetchJerseyOrders();
     fetchDbStatus();
+    refreshSettings();
   };
 
   useEffect(() => {
@@ -1568,6 +1604,279 @@ export default function AdminPage({ onBackToHome = () => {} }) {
 
       {/* ── MAIN DASHBOARD CONTAINER ── */}
       <main className="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-6 print:hidden">
+
+        {/* ── LIVE FEATURE TOGGLES & PLATFORM CONTROLS ── */}
+        <section className="relative rounded-2xl sm:rounded-3xl bg-[#0b0d14] border border-amber-500/25 p-4 sm:p-6 shadow-[0_0_35px_rgba(255,140,0,0.08)] overflow-hidden">
+          {/* Subtle ambient accent line */}
+          <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-orange-500 via-amber-400 to-yellow-400" />
+
+          {/* Section Header */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 border-b border-white/10">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/35 flex items-center justify-center text-amber-400 shrink-0 shadow-inner">
+                <Sliders className="w-4 h-4" />
+              </div>
+              <div>
+                <div className="flex items-center gap-2">
+                  <h2 className="font-space font-black text-sm sm:text-base uppercase tracking-tight text-white">
+                    LIVE SYSTEM CONTROLS &amp; FEATURE TOGGLES
+                  </h2>
+                  <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-space font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                    Instant Sync
+                  </span>
+                </div>
+                <p className="font-outfit text-xs text-neutral-400">
+                  Turn platform features on or off in real-time across public pages and backend endpoints.
+                </p>
+              </div>
+            </div>
+
+            {settings.updatedAt && (
+              <div className="text-[11px] font-space text-neutral-400 self-start sm:self-center">
+                Last updated:{' '}
+                <span className="text-amber-300 font-mono">
+                  {new Date(settings.updatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
+                </span>
+              </div>
+            )}
+          </div>
+
+          {/* 3 Interactive Toggle Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-5">
+
+            {/* Toggle 1: Maintenance Mode */}
+            <div className={`relative flex flex-col justify-between p-4 sm:p-5 rounded-2xl border transition-all duration-300 ${
+              settings.maintenanceMode
+                ? 'bg-red-950/20 border-red-500/40 shadow-[0_0_20px_rgba(239,68,68,0.15)]'
+                : 'bg-black/50 border-white/10 hover:border-white/20'
+            }`}>
+              <div className="space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
+                    settings.maintenanceMode
+                      ? 'bg-red-500/20 border border-red-500/40 text-red-400'
+                      : 'bg-amber-500/15 border border-amber-500/30 text-amber-400'
+                  }`}>
+                    <Wrench className="w-4 h-4" />
+                  </div>
+                  <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-space font-bold uppercase tracking-wider border ${
+                    settings.maintenanceMode
+                      ? 'bg-red-500/20 text-red-300 border-red-500/40 animate-pulse'
+                      : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                  }`}>
+                    <span className={`w-1.5 h-1.5 rounded-full ${settings.maintenanceMode ? 'bg-red-400' : 'bg-emerald-400'}`} />
+                    {settings.maintenanceMode ? 'Site Offline' : 'Site Live'}
+                  </span>
+                </div>
+
+                <div>
+                  <h3 className="font-space font-bold text-sm text-white uppercase tracking-wide">
+                    Maintenance Mode
+                  </h3>
+                  <p className="font-outfit text-xs text-neutral-400 mt-1 leading-relaxed">
+                    Take public portal offline with a maintenance screen. Admin panel remains accessible.
+                  </p>
+                </div>
+              </div>
+
+              {/* Toggle Button */}
+              <div className="pt-4 mt-3 border-t border-white/5 flex items-center justify-between">
+                <span className="font-space text-[11px] uppercase tracking-wider text-neutral-400">
+                  Status: <strong className={settings.maintenanceMode ? 'text-red-400' : 'text-emerald-400'}>
+                    {settings.maintenanceMode ? 'Active (ON)' : 'Disabled (OFF)'}
+                  </strong>
+                </span>
+
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={settings.maintenanceMode}
+                  disabled={togglingKey === 'maintenanceMode'}
+                  onClick={() => handleToggle('maintenanceMode', 'Maintenance Mode')}
+                  className={`relative inline-flex items-center h-7 w-14 shrink-0 cursor-pointer rounded-full transition-colors duration-300 ease-in-out focus:outline-none border ${
+                    settings.maintenanceMode
+                      ? 'bg-red-600 border-red-400 shadow-[0_0_12px_rgba(239,68,68,0.5)]'
+                      : 'bg-neutral-800 border-neutral-700 hover:border-neutral-500'
+                  }`}
+                  title={settings.maintenanceMode ? 'Turn OFF Maintenance Mode' : 'Turn ON Maintenance Mode'}
+                >
+                  <span
+                    className={`pointer-events-none inline-flex items-center justify-center h-5 w-5 transform rounded-full bg-white shadow-md transition duration-300 ease-in-out ${
+                      settings.maintenanceMode ? 'translate-x-7 text-red-600' : 'translate-x-1 text-neutral-400'
+                    }`}
+                  >
+                    {togglingKey === 'maintenanceMode' ? (
+                      <Loader2 className="w-3 h-3 animate-spin text-black" />
+                    ) : (
+                      <Power className="w-2.5 h-2.5" />
+                    )}
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            {/* Toggle 2: Jersey Purchases */}
+            <div className={`relative flex flex-col justify-between p-4 sm:p-5 rounded-2xl border transition-all duration-300 ${
+              settings.jerseyPurchase
+                ? 'bg-emerald-950/15 border-emerald-500/35 shadow-[0_0_20px_rgba(16,185,129,0.1)]'
+                : 'bg-red-950/20 border-red-500/40 shadow-[0_0_20px_rgba(239,68,68,0.15)]'
+            }`}>
+              <div className="space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
+                    settings.jerseyPurchase
+                      ? 'bg-emerald-500/20 border border-emerald-500/40 text-emerald-400'
+                      : 'bg-red-500/20 border border-red-500/40 text-red-400'
+                  }`}>
+                    <Shirt className="w-4 h-4" />
+                  </div>
+                  <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-space font-bold uppercase tracking-wider border ${
+                    settings.jerseyPurchase
+                      ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                      : 'bg-red-500/20 text-red-300 border-red-500/40'
+                  }`}>
+                    <span className={`w-1.5 h-1.5 rounded-full ${settings.jerseyPurchase ? 'bg-emerald-400' : 'bg-red-400'}`} />
+                    {settings.jerseyPurchase ? 'Accepting Orders' : 'Orders Paused'}
+                  </span>
+                </div>
+
+                <div>
+                  <h3 className="font-space font-bold text-sm text-white uppercase tracking-wide">
+                    Jersey Purchase
+                  </h3>
+                  <p className="font-outfit text-xs text-neutral-400 mt-1 leading-relaxed">
+                    Allow students to order, customize, and submit ₹399 payment proofs for official tournament jerseys.
+                  </p>
+                </div>
+              </div>
+
+              {/* Toggle Button */}
+              <div className="pt-4 mt-3 border-t border-white/5 flex items-center justify-between">
+                <span className="font-space text-[11px] uppercase tracking-wider text-neutral-400">
+                  Status: <strong className={settings.jerseyPurchase ? 'text-emerald-400' : 'text-red-400'}>
+                    {settings.jerseyPurchase ? 'Enabled (ON)' : 'Disabled (OFF)'}
+                  </strong>
+                </span>
+
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={settings.jerseyPurchase}
+                  disabled={togglingKey === 'jerseyPurchase'}
+                  onClick={() => handleToggle('jerseyPurchase', 'Jersey Purchases')}
+                  className={`relative inline-flex items-center h-7 w-14 shrink-0 cursor-pointer rounded-full transition-colors duration-300 ease-in-out focus:outline-none border ${
+                    settings.jerseyPurchase
+                      ? 'bg-emerald-500 border-emerald-400 shadow-[0_0_12px_rgba(16,185,129,0.5)]'
+                      : 'bg-neutral-800 border-neutral-700 hover:border-neutral-500'
+                  }`}
+                  title={settings.jerseyPurchase ? 'Pause Jersey Purchases' : 'Open Jersey Purchases'}
+                >
+                  <span
+                    className={`pointer-events-none inline-flex items-center justify-center h-5 w-5 transform rounded-full bg-white shadow-md transition duration-300 ease-in-out ${
+                      settings.jerseyPurchase ? 'translate-x-7 text-emerald-600' : 'translate-x-1 text-neutral-400'
+                    }`}
+                  >
+                    {togglingKey === 'jerseyPurchase' ? (
+                      <Loader2 className="w-3 h-3 animate-spin text-black" />
+                    ) : (
+                      <Power className="w-2.5 h-2.5" />
+                    )}
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            {/* Toggle 3: Event Registration */}
+            <div className={`relative flex flex-col justify-between p-4 sm:p-5 rounded-2xl border transition-all duration-300 ${
+              settings.eventRegistration
+                ? 'bg-emerald-950/15 border-emerald-500/35 shadow-[0_0_20px_rgba(16,185,129,0.1)]'
+                : 'bg-red-950/20 border-red-500/40 shadow-[0_0_20px_rgba(239,68,68,0.15)]'
+            }`}>
+              <div className="space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
+                    settings.eventRegistration
+                      ? 'bg-emerald-500/20 border border-emerald-500/40 text-emerald-400'
+                      : 'bg-red-500/20 border border-red-500/40 text-red-400'
+                  }`}>
+                    <Trophy className="w-4 h-4" />
+                  </div>
+                  <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-space font-bold uppercase tracking-wider border ${
+                    settings.eventRegistration
+                      ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                      : 'bg-red-500/20 text-red-300 border-red-500/40'
+                  }`}>
+                    <span className={`w-1.5 h-1.5 rounded-full ${settings.eventRegistration ? 'bg-emerald-400' : 'bg-red-400'}`} />
+                    {settings.eventRegistration ? 'Open / Accepting' : 'Closed / Paused'}
+                  </span>
+                </div>
+
+                <div>
+                  <h3 className="font-space font-bold text-sm text-white uppercase tracking-wide">
+                    Event Registration
+                  </h3>
+                  <p className="font-outfit text-xs text-neutral-400 mt-1 leading-relaxed">
+                    Allow athlete entries and team rosters to be submitted across all 12 festival tournament sports.
+                  </p>
+                </div>
+              </div>
+
+              {/* Toggle Button */}
+              <div className="pt-4 mt-3 border-t border-white/5 flex items-center justify-between">
+                <span className="font-space text-[11px] uppercase tracking-wider text-neutral-400">
+                  Status: <strong className={settings.eventRegistration ? 'text-emerald-400' : 'text-red-400'}>
+                    {settings.eventRegistration ? 'Enabled (ON)' : 'Disabled (OFF)'}
+                  </strong>
+                </span>
+
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={settings.eventRegistration}
+                  disabled={togglingKey === 'eventRegistration'}
+                  onClick={() => handleToggle('eventRegistration', 'Event Registration')}
+                  className={`relative inline-flex items-center h-7 w-14 shrink-0 cursor-pointer rounded-full transition-colors duration-300 ease-in-out focus:outline-none border ${
+                    settings.eventRegistration
+                      ? 'bg-emerald-500 border-emerald-400 shadow-[0_0_12px_rgba(16,185,129,0.5)]'
+                      : 'bg-neutral-800 border-neutral-700 hover:border-neutral-500'
+                  }`}
+                  title={settings.eventRegistration ? 'Close Event Registrations' : 'Open Event Registrations'}
+                >
+                  <span
+                    className={`pointer-events-none inline-flex items-center justify-center h-5 w-5 transform rounded-full bg-white shadow-md transition duration-300 ease-in-out ${
+                      settings.eventRegistration ? 'translate-x-7 text-emerald-600' : 'translate-x-1 text-neutral-400'
+                    }`}
+                  >
+                    {togglingKey === 'eventRegistration' ? (
+                      <Loader2 className="w-3 h-3 animate-spin text-black" />
+                    ) : (
+                      <Power className="w-2.5 h-2.5" />
+                    )}
+                  </span>
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        {/* Floating Toast Notification for Toggles */}
+        {toggleToast && (
+          <div className="fixed bottom-6 right-6 z-50 animate-in slide-in-from-bottom-3 duration-200 pointer-events-auto">
+            <div className={`flex items-center gap-3 px-4 py-3 rounded-2xl border shadow-2xl backdrop-blur-xl ${
+              toggleToast.type === 'success'
+                ? 'bg-[#0a1a12]/95 border-emerald-500/50 text-white'
+                : 'bg-[#1a0e0a]/95 border-amber-500/50 text-white'
+            }`}>
+              <CheckCircle2 className={`w-5 h-5 shrink-0 ${toggleToast.type === 'success' ? 'text-emerald-400' : 'text-amber-400'}`} />
+              <div>
+                <p className="font-space font-bold text-xs uppercase tracking-wider">{toggleToast.message}</p>
+                {toggleToast.subtext && <p className="font-outfit text-[11px] text-neutral-300 mt-0.5">{toggleToast.subtext}</p>}
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* ── TAB SELECTOR ── */}
         <div className="flex items-center gap-2 border-b border-white/10 pb-3 flex-wrap">

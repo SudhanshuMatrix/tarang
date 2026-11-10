@@ -17,7 +17,9 @@ import JerseyOrderPage from './pages/JerseyOrderPage';
 import Footer from './components/Footer';
 import RegistrationModal from './components/RegistrationModal';
 import FootballLoader from './components/FootballLoader';
+import MaintenanceScreen from './components/MaintenanceScreen';
 import { portalAudio } from './utils/portalAudio';
+import { useSiteSettings } from './utils/useSiteSettings';
 
 function getRouteFromLocation() {
   const path = window.location.pathname.toLowerCase();
@@ -31,6 +33,7 @@ function getRouteFromLocation() {
 }
 
 function App() {
+  const { settings, refreshSettings } = useSiteSettings();
   const [currentPage, setCurrentPage] = useState(getRouteFromLocation);
   const [modalOpen, setModalOpen] = useState(false);
   const [modalTab, setModalTab] = useState('REGISTER');
@@ -222,6 +225,17 @@ function App() {
     }
   };
 
+  // Maintenance Mode Guard: If active, public visitors see MaintenanceScreen.
+  // Admin panel remains accessible at /admin or by clicking the coordinator desk link.
+  if (settings.maintenanceMode && currentPage !== 'admin') {
+    return (
+      <MaintenanceScreen
+        onGoToAdmin={() => handleNavigate('admin')}
+        onRefresh={refreshSettings}
+      />
+    );
+  }
+
   return (
     <div className="w-full min-h-screen bg-[#030305] text-white selection:bg-amber-500 selection:text-black print:min-h-0 print:bg-white print:bg-none">
       {/* 0. Football Bouncing Page Loader: ONLY on HOME page, NOT for register or other sections/pages */}
@@ -322,6 +336,7 @@ function App() {
               <JerseySection
                 onRegister={() => handleNavigate('jersey')}
                 onOrderJersey={() => handleNavigate('jersey')}
+                isJerseyPurchaseOpen={settings.jerseyPurchase}
               />
 
               {/* Visual Reel & Carousel Slider */}
@@ -334,6 +349,7 @@ function App() {
               <EventsSection
                 onSelectEventForRegister={handleRegisterForSport}
                 participantUser={participantUser}
+                isRegistrationOpen={settings.eventRegistration}
               />
 
               {/* Chief Patron & Principal */}

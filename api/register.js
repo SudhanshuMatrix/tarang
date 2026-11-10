@@ -1,5 +1,5 @@
 import { handleCors, sendJson, parseBody } from './_utils.js';
-import { addRegistration } from './_supabase.js';
+import { addRegistration, getSiteSettings } from './_supabase.js';
 
 export default async function handler(req, res) {
   if (handleCors(req, res)) return;
@@ -9,6 +9,20 @@ export default async function handler(req, res) {
   }
 
   try {
+    const settings = await getSiteSettings();
+    if (settings.maintenanceMode) {
+      return sendJson(res, 503, {
+        success: false,
+        error: 'Portal is currently undergoing scheduled maintenance. Registrations are temporarily paused.'
+      });
+    }
+    if (!settings.eventRegistration) {
+      return sendJson(res, 403, {
+        success: false,
+        error: 'Tournament event registrations are currently closed by the organizers.'
+      });
+    }
+
     const payload = await parseBody(req);
     if (!payload.name || !payload.sportTitle) {
       return sendJson(res, 400, {
