@@ -301,14 +301,21 @@ export default function EventsSection({
 
         {/* ── Events Cards Grid ── */}
         {!isRegistrationOpen && (
-          <div className="mb-8 sm:mb-10 p-4 sm:p-5 rounded-2xl bg-red-500/10 border border-red-500/35 flex items-center justify-between gap-3 text-red-300 shadow-lg shadow-red-500/5">
-            <div className="flex items-center gap-2.5">
-              <Lock className="w-4 h-4 text-red-400 shrink-0" />
-              <p className="font-space text-xs uppercase tracking-wide leading-relaxed">
-                Online Registrations are currently paused by the Sports Council. Existing registered athletes can still view their official passes.
-              </p>
+          <div className="mb-6 sm:mb-8 p-3 sm:p-4 rounded-xl sm:rounded-2xl bg-gradient-to-r from-red-950/35 via-red-900/15 to-black/60 border border-red-500/30 flex items-center justify-between gap-3 text-red-200 shadow-md">
+            <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+              <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-red-500/15 border border-red-500/30 flex items-center justify-center text-red-400 shrink-0">
+                <Lock className="w-3.5 h-3.5" />
+              </div>
+              <div className="min-w-0">
+                <h4 className="font-space font-bold text-xs uppercase tracking-wider text-red-300">
+                  Registrations Paused
+                </h4>
+                <p className="font-outfit text-[11px] sm:text-xs text-neutral-300 leading-snug">
+                  Online entries are temporarily closed. Registered athletes can still view their official passes.
+                </p>
+              </div>
             </div>
-            <span className="hidden sm:inline-flex px-2.5 py-1 rounded-full text-[10px] font-space font-bold uppercase tracking-wider bg-red-500/20 text-red-300 border border-red-500/30 whitespace-nowrap">
+            <span className="shrink-0 px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-space font-bold uppercase tracking-wider bg-red-500/20 text-red-300 border border-red-500/30">
               Paused
             </span>
           </div>
