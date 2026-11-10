@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import {
   AlertCircle,
   ArrowRight,
@@ -27,11 +28,16 @@ export default function JerseySection({
 
   useEffect(() => {
     if (showPausedModal) {
+      const prevOverflow = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
       const handleKeyDown = (e) => {
         if (e.key === 'Escape') setShowPausedModal(false);
       };
       window.addEventListener('keydown', handleKeyDown);
-      return () => window.removeEventListener('keydown', handleKeyDown);
+      return () => {
+        document.body.style.overflow = prevOverflow;
+        window.removeEventListener('keydown', handleKeyDown);
+      };
     }
   }, [showPausedModal]);
   const points = [
@@ -203,14 +209,14 @@ export default function JerseySection({
 
       </div>
 
-      {/* Minimal Jersey Orders Paused Popup Modal */}
-      {showPausedModal && (
+      {/* Minimal Jersey Orders Paused Popup Modal (Mounted to document.body via Portal) */}
+      {showPausedModal && typeof document !== 'undefined' && createPortal(
         <div
-          className="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200"
+          className="fixed inset-0 z-[999999] flex items-center justify-center p-4 bg-black/90 backdrop-blur-md animate-in fade-in duration-200"
           onClick={() => setShowPausedModal(false)}
         >
           <div
-            className="relative w-full max-w-md rounded-2xl bg-[#0c0d16] border border-amber-500/35 p-6 shadow-[0_0_50px_rgba(255,140,0,0.25)] text-left space-y-4"
+            className="relative w-full max-w-md rounded-2xl bg-[#0c0d16] border border-amber-500/40 p-6 shadow-[0_20px_60px_rgba(0,0,0,0.95),0_0_40px_rgba(255,140,0,0.3)] text-left space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Top Accent Gradient Line */}
@@ -241,7 +247,7 @@ export default function JerseySection({
               </button>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs sm:text-sm font-outfit text-neutral-300 leading-relaxed">
+            <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs sm:text-sm font-outfit text-neutral-200 leading-relaxed">
               Online jersey bookings and customizations are currently paused by the Sports Council.
               For inquiries regarding offline desk allocations or pending orders, please visit the <strong className="text-amber-300 font-semibold">GECV Sports Council Desk</strong>.
             </div>
@@ -256,7 +262,8 @@ export default function JerseySection({
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </section>
   );

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Trophy,
   Flame,
@@ -71,11 +72,16 @@ export default function EventsSection({
 
   useEffect(() => {
     if (showClosedModal) {
+      const prevOverflow = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
       const handleKeyDown = (e) => {
         if (e.key === 'Escape') setShowClosedModal(false);
       };
       window.addEventListener('keydown', handleKeyDown);
-      return () => window.removeEventListener('keydown', handleKeyDown);
+      return () => {
+        document.body.style.overflow = prevOverflow;
+        window.removeEventListener('keydown', handleKeyDown);
+      };
     }
   }, [showClosedModal]);
 
@@ -487,14 +493,14 @@ export default function EventsSection({
 
       </div>
 
-      {/* Minimal Event Registrations Paused Popup Modal */}
-      {showClosedModal && (
+      {/* Minimal Event Registrations Paused Popup Modal (Mounted to document.body via Portal) */}
+      {showClosedModal && typeof document !== 'undefined' && createPortal(
         <div
-          className="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200"
+          className="fixed inset-0 z-[999999] flex items-center justify-center p-4 bg-black/90 backdrop-blur-md animate-in fade-in duration-200"
           onClick={() => setShowClosedModal(false)}
         >
           <div
-            className="relative w-full max-w-md rounded-2xl bg-[#0c0d16] border border-amber-500/35 p-6 shadow-[0_0_50px_rgba(255,140,0,0.25)] text-left space-y-4"
+            className="relative w-full max-w-md rounded-2xl bg-[#0c0d16] border border-amber-500/40 p-6 shadow-[0_20px_60px_rgba(0,0,0,0.95),0_0_40px_rgba(255,140,0,0.3)] text-left space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Top Accent Gradient Line */}
@@ -525,7 +531,7 @@ export default function EventsSection({
               </button>
             </div>
 
-            <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs sm:text-sm font-outfit text-neutral-300 leading-relaxed">
+            <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs sm:text-sm font-outfit text-neutral-200 leading-relaxed">
               Online tournament registrations for championship disciplines are currently paused by the Sports Council.
               Athletes who have already registered can continue to view and download their official passes anytime.
             </div>
@@ -540,7 +546,8 @@ export default function EventsSection({
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </section>
   );
