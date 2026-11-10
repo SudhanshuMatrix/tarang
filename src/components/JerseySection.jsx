@@ -1,10 +1,12 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   AlertCircle,
   ArrowRight,
   Flame,
   Check,
   Lock,
+  Shirt,
+  X,
 } from 'lucide-react';
 
 export default function JerseySection({
@@ -12,14 +14,26 @@ export default function JerseySection({
   onOrderJersey = null,
   isJerseyPurchaseOpen = true
 }) {
+  const [showPausedModal, setShowPausedModal] = useState(false);
   const handleOrder = onOrderJersey || onRegister;
+
   const handleOrderClick = () => {
     if (!isJerseyPurchaseOpen) {
-      alert('Official jersey orders and purchases are currently paused by the Sports Council.');
+      setShowPausedModal(true);
       return;
     }
     handleOrder();
   };
+
+  useEffect(() => {
+    if (showPausedModal) {
+      const handleKeyDown = (e) => {
+        if (e.key === 'Escape') setShowPausedModal(false);
+      };
+      window.addEventListener('keydown', handleKeyDown);
+      return () => window.removeEventListener('keydown', handleKeyDown);
+    }
+  }, [showPausedModal]);
   const points = [
     { title: 'Mandatory Rule', desc: 'Must be purchased & worn to participate in any of the 12 events.' },
     { title: 'Customized Print', desc: 'Your personalized Name and Squad Number #26 printed on back.' },
@@ -188,6 +202,62 @@ export default function JerseySection({
         </div>
 
       </div>
+
+      {/* Minimal Jersey Orders Paused Popup Modal */}
+      {showPausedModal && (
+        <div
+          className="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200"
+          onClick={() => setShowPausedModal(false)}
+        >
+          <div
+            className="relative w-full max-w-md rounded-2xl bg-[#0c0d16] border border-amber-500/35 p-6 shadow-[0_0_50px_rgba(255,140,0,0.25)] text-left space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Top Accent Gradient Line */}
+            <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-orange-500 via-amber-400 to-yellow-400 rounded-t-2xl" />
+
+            <div className="flex items-start justify-between gap-3 pt-1">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/35 flex items-center justify-center text-amber-400 shrink-0">
+                  <Shirt className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="font-space font-bold text-base text-white uppercase tracking-wide">
+                    Jersey Bookings Paused
+                  </h3>
+                  <span className="text-[11px] font-space text-amber-400 uppercase tracking-wider">
+                    TARANG 4.0 Official Kit
+                  </span>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setShowPausedModal(false)}
+                className="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+                aria-label="Close"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs sm:text-sm font-outfit text-neutral-300 leading-relaxed">
+              Online jersey bookings and customizations are currently paused by the Sports Council.
+              For inquiries regarding offline desk allocations or pending orders, please visit the <strong className="text-amber-300 font-semibold">GECV Sports Council Desk</strong>.
+            </div>
+
+            <div className="pt-2">
+              <button
+                type="button"
+                onClick={() => setShowPausedModal(false)}
+                className="w-full py-3 rounded-xl bg-gradient-to-r from-orange-500 via-amber-400 to-yellow-300 hover:from-orange-400 hover:to-amber-300 text-black font-space font-black text-xs uppercase tracking-wider shadow-lg shadow-amber-500/20 active:scale-95 transition-all cursor-pointer"
+              >
+                Understood
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }
