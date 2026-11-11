@@ -87,6 +87,59 @@ export function formatJerseyTime(rawTimestamp, rawCreatedAt, timezone = 'Asia/Ko
 }
 
 /**
+ * Returns YYYY-MM-DD string in target timezone for exact matching with HTML5 <input type="date">
+ */
+export function getDateKey(rawTimestamp, rawCreatedAt, timezone = 'Asia/Kolkata') {
+  const d = parseAnyDate(rawTimestamp, rawCreatedAt);
+  if (!d) return '';
+  try {
+    const opts = { year: 'numeric', month: '2-digit', day: '2-digit' };
+    if (timezone && timezone !== 'local') opts.timeZone = timezone;
+    // 'en-CA' gives standard ISO YYYY-MM-DD
+    return new Intl.DateTimeFormat('en-CA', opts).format(d);
+  } catch (e) {
+    try {
+      return d.toISOString().split('T')[0];
+    } catch (err) {
+      return '';
+    }
+  }
+}
+
+/**
+ * Formats YYYY-MM-DD string into a human-readable display label (e.g. "28 Oct 2026")
+ */
+export function formatDateFilterLabel(dateKey) {
+  if (!dateKey) return '';
+  try {
+    const [year, month, day] = dateKey.split('-').map(Number);
+    if (!year || !month || !day) return dateKey;
+    const d = new Date(year, month - 1, day);
+    return new Intl.DateTimeFormat('en-IN', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric'
+    }).format(d);
+  } catch (e) {
+    return dateKey;
+  }
+}
+
+/**
+ * Returns today's YYYY-MM-DD string in target timezone
+ */
+export function getTodayKey(timezone = 'Asia/Kolkata') {
+  const now = new Date();
+  try {
+    const opts = { year: 'numeric', month: '2-digit', day: '2-digit' };
+    if (timezone && timezone !== 'local') opts.timeZone = timezone;
+    return new Intl.DateTimeFormat('en-CA', opts).format(now);
+  } catch (e) {
+    return now.toISOString().split('T')[0];
+  }
+}
+
+/**
  * Returns the current date formatted in IST with (IST) label
  */
 export function getNowInIST() {

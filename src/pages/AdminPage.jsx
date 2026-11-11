@@ -46,7 +46,7 @@ import {
   Globe
 } from 'lucide-react';
 import { useSiteSettings } from '../utils/useSiteSettings';
-import { formatJerseyTime, TIMEZONE_OPTIONS } from '../utils/timeFormat';
+import { formatJerseyTime, TIMEZONE_OPTIONS, getDateKey, formatDateFilterLabel, getTodayKey } from '../utils/timeFormat';
 
 export default function AdminPage({ onBackToHome = () => {} }) {
   // Authentication state
@@ -68,6 +68,7 @@ export default function AdminPage({ onBackToHome = () => {} }) {
   const [selectedSport, setSelectedSport] = useState('ALL');
   const [selectedCategory, setSelectedCategory] = useState('ALL');
   const [selectedDepartment, setSelectedDepartment] = useState('ALL');
+  const [regDateFilter, setRegDateFilter] = useState('');
   const [selectedReg, setSelectedReg] = useState(null);
   const [regSortField, setRegSortField] = useState('default'); // 'default' | 'branch' | 'year' | 'name'
   const [regSortOrder, setRegSortOrder] = useState('asc'); // 'asc' | 'desc'
@@ -80,6 +81,7 @@ export default function AdminPage({ onBackToHome = () => {} }) {
   const [jerseyCategoryFilter, setJerseyCategoryFilter] = useState('ALL');
   const [jerseyDepartmentFilter, setJerseyDepartmentFilter] = useState('ALL');
   const [jerseySizeFilter, setJerseySizeFilter] = useState('ALL');
+  const [jerseyDateFilter, setJerseyDateFilter] = useState('');
   const [jerseySortField, setJerseySortField] = useState('default'); // 'default' | 'branch' | 'year' | 'name'
   const [jerseySortOrder, setJerseySortOrder] = useState('asc'); // 'asc' | 'desc'
   const [selectedJerseyOrder, setSelectedJerseyOrder] = useState(null);
@@ -502,7 +504,11 @@ export default function AdminPage({ onBackToHome = () => {} }) {
            (selectedDepartment === 'Faculty' && reg.department.toLowerCase().includes('faculty'))
           ));
 
-      return matchesSearch && matchesSport && matchesCategory && matchesDepartment;
+      const matchesDate =
+        !regDateFilter ||
+        getDateKey(reg.timestamp, null, 'Asia/Kolkata') === regDateFilter;
+
+      return matchesSearch && matchesSport && matchesCategory && matchesDepartment && matchesDate;
     }),
     regSortField,
     regSortOrder
@@ -549,7 +555,11 @@ export default function AdminPage({ onBackToHome = () => {} }) {
         jerseySizeFilter === 'ALL' ||
         (order.jerseySize && order.jerseySize.toUpperCase() === jerseySizeFilter.toUpperCase());
 
-      return matchesSearch && matchesStatus && matchesCategory && matchesDept && matchesSize;
+      const matchesDate =
+        !jerseyDateFilter ||
+        getDateKey(order.timestamp, order.createdAt, jerseyTimezone) === jerseyDateFilter;
+
+      return matchesSearch && matchesStatus && matchesCategory && matchesDept && matchesSize && matchesDate;
     }),
     jerseySortField,
     jerseySortOrder
@@ -1995,8 +2005,8 @@ export default function AdminPage({ onBackToHome = () => {} }) {
 
             {/* FILTER & SEARCH TOOLBAR */}
             <div className="p-4 sm:p-5 rounded-2xl bg-black/50 border border-white/10 space-y-3 sm:space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 sm:gap-3.5">
-                <div className="relative sm:col-span-2 lg:col-span-1">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3.5">
+                <div className="relative sm:col-span-2 md:col-span-1 lg:col-span-1">
                   <Search className="w-4 h-4 text-neutral-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
@@ -2047,6 +2057,30 @@ export default function AdminPage({ onBackToHome = () => {} }) {
                       </option>
                     ))}
                   </select>
+                </div>
+
+                {/* Date-wise Filter */}
+                <div className="relative">
+                  <div className="flex items-center w-full px-3 py-2 rounded-xl bg-black/60 border border-white/15 focus-within:border-amber-400 transition-colors">
+                    <Calendar className="w-3.5 h-3.5 text-neutral-400 mr-2 shrink-0" />
+                    <input
+                      type="date"
+                      value={regDateFilter}
+                      onChange={(e) => setRegDateFilter(e.target.value)}
+                      className="w-full bg-transparent text-white text-xs font-space focus:outline-none cursor-pointer [color-scheme:dark]"
+                      title="Filter registrations by registration date"
+                    />
+                    {regDateFilter && (
+                      <button
+                        type="button"
+                        onClick={() => setRegDateFilter('')}
+                        className="text-neutral-400 hover:text-white transition-colors cursor-pointer pl-1 shrink-0"
+                        title="Clear date filter"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
                 </div>
 
                 <div>
@@ -2155,12 +2189,46 @@ export default function AdminPage({ onBackToHome = () => {} }) {
                   </div>
                 </div>
 
-                <span>
-                  Showing <strong className="text-white">{filteredRegistrations.length}</strong> passes •{' '}
-                  <strong className="text-amber-300">
-                    {filteredRegistrations.reduce((acc, r) => acc + (r.isTeamGame && Array.isArray(r.compiledRoster) && r.compiledRoster.length > 0 ? r.compiledRoster.length : 1), 0)}
-                  </strong> players
-                </span>
+                <div className="flex items-center gap-3 flex-wrap">
+                  <span>
+                    Showing <strong className="text-white">{filteredRegistrations.length}</strong> passes •{' '}
+                    <strong className="text-amber-300">
+                      {filteredRegistrations.reduce((acc, r) => acc + (r.isTeamGame && Array.isArray(r.compiledRoster) && r.compiledRoster.length > 0 ? r.compiledRoster.length : 1), 0)}
+                    </strong> players
+                  </span>
+
+                  {regDateFilter && (
+                    <span className="px-2.5 py-0.5 rounded-lg bg-amber-400/20 border border-amber-400/40 text-amber-300 font-mono text-[10.5px] font-bold flex items-center gap-1.5 shadow-sm">
+                      <Calendar className="w-3 h-3 text-amber-400" />
+                      <span>{formatDateFilterLabel(regDateFilter)}</span>
+                      <button
+                        type="button"
+                        onClick={() => setRegDateFilter('')}
+                        className="hover:text-white cursor-pointer ml-0.5 text-xs leading-none"
+                        title="Remove date filter"
+                      >
+                        ✕
+                      </button>
+                    </span>
+                  )}
+                </div>
+
+                {(searchQuery || selectedSport !== 'ALL' || selectedCategory !== 'ALL' || selectedDepartment !== 'ALL' || regDateFilter || regSortField !== 'default') && (
+                  <button
+                    onClick={() => {
+                      setSearchQuery('');
+                      setSelectedSport('ALL');
+                      setSelectedCategory('ALL');
+                      setSelectedDepartment('ALL');
+                      setRegDateFilter('');
+                      setRegSortField('default');
+                      setRegSortOrder('asc');
+                    }}
+                    className="text-amber-400 hover:underline font-space text-[11px] uppercase tracking-wider cursor-pointer"
+                  >
+                    Clear All Filters
+                  </button>
+                )}
               </div>
             </div>
 
@@ -2450,7 +2518,7 @@ export default function AdminPage({ onBackToHome = () => {} }) {
 
             {/* JERSEY FILTER TOOLBAR */}
             <div className="p-4 sm:p-5 rounded-2xl bg-black/50 border border-white/10 space-y-3 sm:space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-7 gap-2.5 sm:gap-3.5">
                 <div className="relative sm:col-span-2 md:col-span-1">
                   <Search className="w-4 h-4 text-neutral-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
@@ -2516,6 +2584,30 @@ export default function AdminPage({ onBackToHome = () => {} }) {
                   </select>
                 </div>
 
+                {/* Date-wise Filter */}
+                <div className="relative">
+                  <div className="flex items-center w-full px-3 py-2 rounded-xl bg-black/60 border border-white/15 focus-within:border-amber-400 transition-colors">
+                    <Calendar className="w-3.5 h-3.5 text-neutral-400 mr-2 shrink-0" />
+                    <input
+                      type="date"
+                      value={jerseyDateFilter}
+                      onChange={(e) => setJerseyDateFilter(e.target.value)}
+                      className="w-full bg-transparent text-white text-xs font-space focus:outline-none cursor-pointer [color-scheme:dark]"
+                      title="Filter jersey orders by order date"
+                    />
+                    {jerseyDateFilter && (
+                      <button
+                        type="button"
+                        onClick={() => setJerseyDateFilter('')}
+                        className="text-neutral-400 hover:text-white transition-colors cursor-pointer pl-1 shrink-0"
+                        title="Clear date filter"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
+                </div>
+
                 <div>
                   <select
                     value={`${jerseySortField}-${jerseySortOrder}`}
@@ -2545,6 +2637,21 @@ export default function AdminPage({ onBackToHome = () => {} }) {
                     <strong className="text-white">{totalJerseyOrders}</strong> orders •{' '}
                     <strong className="text-emerald-400">{filteredJerseyOrders.filter(o => o.paymentStatus === 'Verified').length}</strong> verified
                   </span>
+
+                  {jerseyDateFilter && (
+                    <span className="px-2.5 py-0.5 rounded-lg bg-amber-400/20 border border-amber-400/40 text-amber-300 font-mono text-[10.5px] font-bold flex items-center gap-1.5 shadow-sm">
+                      <Calendar className="w-3 h-3 text-amber-400" />
+                      <span>{formatDateFilterLabel(jerseyDateFilter)}</span>
+                      <button
+                        type="button"
+                        onClick={() => setJerseyDateFilter('')}
+                        className="hover:text-white cursor-pointer ml-0.5 text-xs leading-none"
+                        title="Remove date filter"
+                      >
+                        ✕
+                      </button>
+                    </span>
+                  )}
 
                   {/* Quick Sort Pills */}
                   <div className="flex items-center gap-1.5 flex-wrap pl-2 border-l border-white/10">
@@ -2624,7 +2731,7 @@ export default function AdminPage({ onBackToHome = () => {} }) {
                   </div>
                 </div>
 
-                {(jerseySearchQuery || jerseyStatusFilter !== 'ALL' || jerseyCategoryFilter !== 'ALL' || jerseyDepartmentFilter !== 'ALL' || jerseySizeFilter !== 'ALL' || jerseySortField !== 'default') && (
+                {(jerseySearchQuery || jerseyStatusFilter !== 'ALL' || jerseyCategoryFilter !== 'ALL' || jerseyDepartmentFilter !== 'ALL' || jerseySizeFilter !== 'ALL' || jerseyDateFilter || jerseySortField !== 'default') && (
                   <button
                     onClick={() => {
                       setJerseySearchQuery('');
@@ -2632,6 +2739,7 @@ export default function AdminPage({ onBackToHome = () => {} }) {
                       setJerseyCategoryFilter('ALL');
                       setJerseyDepartmentFilter('ALL');
                       setJerseySizeFilter('ALL');
+                      setJerseyDateFilter('');
                       setJerseySortField('default');
                       setJerseySortOrder('asc');
                     }}
