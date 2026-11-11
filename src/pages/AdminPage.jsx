@@ -42,9 +42,11 @@ import {
   Wrench,
   Sliders,
   Power,
-  Loader2
+  Loader2,
+  Globe
 } from 'lucide-react';
 import { useSiteSettings } from '../utils/useSiteSettings';
+import { formatJerseyTime, TIMEZONE_OPTIONS } from '../utils/timeFormat';
 
 export default function AdminPage({ onBackToHome = () => {} }) {
   // Authentication state
@@ -84,6 +86,20 @@ export default function AdminPage({ onBackToHome = () => {} }) {
   const [zoomScreenshotUrl, setZoomScreenshotUrl] = useState(null);
   const [isJerseyDossierPreview, setIsJerseyDossierPreview] = useState(false);
   const [copiedTxnId, setCopiedTxnId] = useState('');
+  const [jerseyTimezone, setJerseyTimezone] = useState(() => {
+    try {
+      return localStorage.getItem('tarang_jersey_tz') || 'Asia/Kolkata';
+    } catch (e) {
+      return 'Asia/Kolkata';
+    }
+  });
+
+  const handleJerseyTimezoneChange = (newTz) => {
+    setJerseyTimezone(newTz);
+    try {
+      localStorage.setItem('tarang_jersey_tz', newTz);
+    } catch (e) {}
+  };
 
   // Print Mode state
   const [isPrintPreview, setIsPrintPreview] = useState(false);
@@ -748,10 +764,11 @@ export default function AdminPage({ onBackToHome = () => {} }) {
       return;
     }
 
+    const activeTzShort = TIMEZONE_OPTIONS.find(t => t.value === jerseyTimezone)?.short || 'IST';
     const headers = [
       'Sl. No',
       'Order ID',
-      'Order Date & Time',
+      `Order Date & Time (${activeTzShort})`,
       'Full Name',
       'Roll Number / Staff ID',
       'Department / Branch',
@@ -780,7 +797,7 @@ export default function AdminPage({ onBackToHome = () => {} }) {
     const rows = filteredJerseyOrders.map((o, idx) => [
       idx + 1,
       escapeField(o.orderId),
-      escapeField(o.timestamp || o.createdAt),
+      escapeField(formatJerseyTime(o.timestamp, o.createdAt, jerseyTimezone)),
       escapeField(o.name),
       escapeField(o.rollNo),
       escapeField(o.department),
@@ -873,7 +890,7 @@ export default function AdminPage({ onBackToHome = () => {} }) {
               <div class="meta-box">
                 <div class="order-idx">PAGE ${idx + 1} OF ${orders.length}</div>
                 <div class="order-id-badge">ORDER REF: ${escapeHtml(order.orderId || 'N/A')}</div>
-                <div class="order-time">${escapeHtml(order.timestamp || order.createdAt || 'N/A')}</div>
+                <div class="order-time">${escapeHtml(formatJerseyTime(order.timestamp, order.createdAt, jerseyTimezone))}</div>
               </div>
             </div>
 
@@ -2585,6 +2602,26 @@ export default function AdminPage({ onBackToHome = () => {} }) {
                       </button>
                     )}
                   </div>
+
+                  {/* Timezone Switcher */}
+                  <div className="flex items-center gap-1.5 pl-2 border-l border-white/10">
+                    <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 hover:border-amber-400/40 transition-colors">
+                      <Globe className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                      <span className="font-space text-[10px] uppercase text-neutral-400 hidden sm:inline">TZ:</span>
+                      <select
+                        value={jerseyTimezone}
+                        onChange={(e) => handleJerseyTimezoneChange(e.target.value)}
+                        className="bg-transparent text-amber-300 text-[11px] font-space font-bold focus:outline-none cursor-pointer"
+                        title="Display timezone for jersey orders (Default: IST Indian Time)"
+                      >
+                        {TIMEZONE_OPTIONS.map(tz => (
+                          <option key={tz.value} value={tz.value} className="bg-[#0c0d16] text-white">
+                            {tz.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
                 </div>
 
                 {(jerseySearchQuery || jerseyStatusFilter !== 'ALL' || jerseyCategoryFilter !== 'ALL' || jerseyDepartmentFilter !== 'ALL' || jerseySizeFilter !== 'ALL' || jerseySortField !== 'default') && (
@@ -2623,7 +2660,14 @@ export default function AdminPage({ onBackToHome = () => {} }) {
                   <table className="w-full text-left border-collapse min-w-[920px]">
                     <thead>
                       <tr className="border-b border-white/10 bg-white/[0.02] text-[11px] font-space font-bold uppercase tracking-wider text-neutral-400">
-                        <th className="py-4 px-4 sm:px-6">Order ID &amp; Time</th>
+                        <th className="py-4 px-4 sm:px-6">
+                          <div className="flex items-center gap-1.5">
+                            <span>Order ID &amp; Time</span>
+                            <span className="px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 font-mono text-[9px] font-bold">
+                              {TIMEZONE_OPTIONS.find(t => t.value === jerseyTimezone)?.short || 'IST'}
+                            </span>
+                          </div>
+                        </th>
                         <th className="py-4 px-4">
                           <div className="flex items-center gap-2 flex-wrap">
                             <span>Athlete Details</span>
@@ -2689,8 +2733,8 @@ export default function AdminPage({ onBackToHome = () => {} }) {
                               <span className="font-mono font-bold text-amber-400 text-xs block">
                                 {order.orderId}
                               </span>
-                              <span className="text-[10px] text-neutral-500 font-outfit block mt-0.5">
-                                {order.timestamp || order.createdAt}
+                              <span className="text-[10px] text-neutral-400 font-outfit block mt-0.5">
+                                {formatJerseyTime(order.timestamp, order.createdAt, jerseyTimezone)}
                               </span>
                             </td>
 
@@ -3050,7 +3094,7 @@ export default function AdminPage({ onBackToHome = () => {} }) {
                   Order {selectedJerseyOrder.orderId}
                 </h3>
                 <span className="text-xs text-neutral-400 font-mono">
-                  Submitted: {selectedJerseyOrder.timestamp || selectedJerseyOrder.createdAt}
+                  Submitted: {formatJerseyTime(selectedJerseyOrder.timestamp, selectedJerseyOrder.createdAt, jerseyTimezone)}
                 </span>
               </div>
               <button
@@ -3333,7 +3377,7 @@ export default function AdminPage({ onBackToHome = () => {} }) {
                             ORDER REF: {order.orderId || 'N/A'}
                           </div>
                           <div className="text-[9px] text-neutral-500 font-mono">
-                            {order.timestamp || order.createdAt || 'N/A'}
+                            {formatJerseyTime(order.timestamp, order.createdAt, jerseyTimezone)}
                           </div>
                         </div>
                       </div>

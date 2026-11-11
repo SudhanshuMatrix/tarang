@@ -23,6 +23,7 @@ import {
   Lock
 } from 'lucide-react';
 import { useSiteSettings } from '../utils/useSiteSettings';
+import { getNowInIST, formatJerseyTime } from '../utils/timeFormat';
 
 const JERSEY_SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL'];
 const DEPARTMENTS = [
@@ -191,6 +192,8 @@ export default function JerseyOrderPage({ onBack = () => {} }) {
         paymentApp: form.paymentApp,
         screenshotUrl,
         amount: 399,
+        timestamp: getNowInIST(),
+        createdAt: new Date().toISOString(),
       };
 
       const res = await fetch('/api/jersey-orders', {
@@ -378,6 +381,12 @@ export default function JerseyOrderPage({ onBack = () => {} }) {
                 <div className="flex justify-between">
                   <span className="text-neutral-400">Order ID</span>
                   <span className="font-space font-bold text-amber-300">{submitted.orderId}</span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-neutral-400">Order Placed</span>
+                  <span className="text-neutral-300 font-mono text-[11px]">
+                    {formatJerseyTime(submitted.timestamp, submitted.createdAt, 'Asia/Kolkata')}
+                  </span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-neutral-400">Name</span>

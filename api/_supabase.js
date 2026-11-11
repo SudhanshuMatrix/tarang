@@ -756,10 +756,22 @@ export async function addJerseyOrder(payload) {
 
   const txnId = (payload.transactionId || '').trim();
 
+  const now = new Date();
+  const istDefaultTimestamp = now.toLocaleString('en-IN', {
+    timeZone: 'Asia/Kolkata',
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: true
+  }) + ' (IST)';
+
   const newOrder = {
     orderId: payload.orderId || `JRSY-${Math.floor(100000 + Math.random() * 900000)}`,
-    timestamp: payload.timestamp || new Date().toLocaleString(),
-    createdAt: new Date().toISOString(),
+    timestamp: payload.timestamp || istDefaultTimestamp,
+    createdAt: payload.createdAt || now.toISOString(),
     name: payload.name.trim(),
     rollNo: (payload.rollNo || '').trim(),
     department: payload.department || 'General',
