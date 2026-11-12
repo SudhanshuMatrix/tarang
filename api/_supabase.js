@@ -251,6 +251,10 @@ export function checkDuplicateRegistration(newRecord, existingRegistrations) {
   const em = (newRecord.email || '').trim().toLowerCase();
   const sport = (newRecord.sportTitle || '').trim().toLowerCase();
   const isTeam = Boolean(newRecord.isTeamGame);
+  const isAthletics = sport.includes('athletic');
+  const newSubs = Array.isArray(newRecord.selectedSubEvents)
+    ? newRecord.selectedSubEvents.map(s => String(s).trim().toLowerCase()).filter(Boolean)
+    : [];
 
   // 1. Check intra-roster duplicates (within the newly submitted squad)
   const roster = Array.isArray(newRecord.compiledRoster) ? newRecord.compiledRoster : [];
@@ -288,24 +292,49 @@ export function checkDuplicateRegistration(newRecord, existingRegistrations) {
     const existingRoll = (existing.rollNo || '').trim().toLowerCase();
     const existingEmail = (existing.email || '').trim().toLowerCase();
     const existingRoster = Array.isArray(existing.compiledRoster) ? existing.compiledRoster : [];
+    const existingSubs = Array.isArray(existing.selectedSubEvents)
+      ? existing.selectedSubEvents.map(s => String(s).trim().toLowerCase()).filter(Boolean)
+      : [];
 
-    // Check if the primary applicant is already registered for this sport
+    // Calculate sub-event overlap for Athletics
+    const overlapping = isAthletics ? newSubs.filter(ns => existingSubs.includes(ns)) : [];
+    const hasAthleticsOverlap = isAthletics && (overlapping.length > 0 || (newSubs.length === 0 && existingSubs.length === 0));
+
+    // Check if the primary applicant is already registered
     const isPrimaryRollMatch = roll && existingRoll && roll === existingRoll;
     const isPrimaryEmailMatch = em && existingEmail && em === existingEmail;
     const rosterMatchForPrimary = roll && existingRoster.find(
       p => p && p.rollNo && String(p.rollNo).trim().toLowerCase() === roll
     );
 
-    if (isPrimaryRollMatch || isPrimaryEmailMatch || rosterMatchForPrimary) {
-      const teamContext = existing.isTeamGame ? ` in team "${existing.teamName || 'Existing Squad'}"` : '';
-      const passInfo = existing.regId ? ` (Pass ID: ${existing.regId})` : '';
-      const err = new Error(
-        `You are already registered for ${newRecord.sportTitle}${teamContext}${passInfo}. Each participant can register only once per event.`
-      );
-      err.code = 'DUPLICATE_REGISTRATION';
-      err.status = 409;
-      err.existingPass = existing;
-      throw err;
+    const isPrimaryMatch = isPrimaryRollMatch || isPrimaryEmailMatch || rosterMatchForPrimary;
+
+    if (isPrimaryMatch) {
+      if (isAthletics) {
+        // Athletics: allows multiple distinct sub-events (indi and relay). Blocks ONLY if same sub-event is already entered.
+        if (hasAthleticsOverlap) {
+          const overlapNames = overlapping.length > 0 ? ` for ${overlapping.join(', ')}` : '';
+          const teamContext = existing.isTeamGame ? ` in team "${existing.teamName || 'Existing Squad'}"` : '';
+          const passInfo = existing.regId ? ` (Pass ID: ${existing.regId})` : '';
+          const err = new Error(
+            `You are already registered${overlapNames}${teamContext}${passInfo}. You can register for other Athletics sub-events, but cannot re-register for the same sub-event.`
+          );
+          err.code = 'DUPLICATE_REGISTRATION';
+          err.status = 409;
+          err.existingPass = existing;
+          throw err;
+        }
+      } else {
+        const teamContext = existing.isTeamGame ? ` in team "${existing.teamName || 'Existing Squad'}"` : '';
+        const passInfo = existing.regId ? ` (Pass ID: ${existing.regId})` : '';
+        const err = new Error(
+          `You are already registered for ${newRecord.sportTitle}${teamContext}${passInfo}. Each participant can register only once per event.`
+        );
+        err.code = 'DUPLICATE_REGISTRATION';
+        err.status = 409;
+        err.existingPass = existing;
+        throw err;
+      }
     }
 
     // If new submission is a team with squad members, check if any squad member is already registered
@@ -321,13 +350,29 @@ export function checkDuplicateRegistration(newRecord, existingRegistrations) {
           const playerName = matchedPlayer ? matchedPlayer.name : 'Squad player';
           const teamContext = existing.isTeamGame ? ` in team "${existing.teamName || 'Existing Squad'}"` : '';
           const passInfo = existing.regId ? ` (Pass ID: ${existing.regId})` : '';
-          const err = new Error(
-            `Squad player "${playerName}" (Roll: ${matchedPlayer?.rollNo || pRoll}) is already registered for ${newRecord.sportTitle}${teamContext}${passInfo}. Each participant can be registered only once per event.`
-          );
-          err.code = 'DUPLICATE_REGISTRATION';
-          err.status = 409;
-          err.existingPass = existing;
-          throw err;
+
+          if (isAthletics) {
+            // In Athletics relay teams, squad members cannot be re-entered in the SAME relay sub-event,
+            // but can participate in other Athletics sub-events (e.g. 100m individual sprint).
+            if (hasAthleticsOverlap) {
+              const overlapNames = overlapping.length > 0 ? ` for ${overlapping.join(', ')}` : '';
+              const err = new Error(
+                `Squad player "${playerName}" (Roll: ${matchedPlayer?.rollNo || pRoll}) is already registered${overlapNames}${teamContext}${passInfo}. Each participant can be registered only once per sub-event.`
+              );
+              err.code = 'DUPLICATE_REGISTRATION';
+              err.status = 409;
+              err.existingPass = existing;
+              throw err;
+            }
+          } else {
+            const err = new Error(
+              `Squad player "${playerName}" (Roll: ${matchedPlayer?.rollNo || pRoll}) is already registered for ${newRecord.sportTitle}${teamContext}${passInfo}. Each participant can be registered only once per event.`
+            );
+            err.code = 'DUPLICATE_REGISTRATION';
+            err.status = 409;
+            err.existingPass = existing;
+            throw err;
+          }
         }
       }
     }

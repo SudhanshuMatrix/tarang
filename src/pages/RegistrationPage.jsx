@@ -241,6 +241,30 @@ export default function RegistrationPage({
   const userRoll = (formData.rollNo || participantUser?.rollNo || '').trim().toLowerCase();
   const userEmail = (formData.email || participantUser?.email || '').trim().toLowerCase();
   const currentSportTitleLower = (currentSport.title || '').trim().toLowerCase();
+  const isAthleticsSport = currentSport.id === 'athletics' || currentSportTitleLower.includes('athletic');
+
+  // Find all existing registrations this student has for Athletics
+  const userAthleticsRegistrations = isAthleticsSport
+    ? userEvents.filter((ev) => {
+        const sameSport = (ev.sportTitle || '').trim().toLowerCase().includes('athletic');
+        if (!sameSport) return false;
+        const matchRoll = userRoll && ev.rollNo && ev.rollNo.trim().toLowerCase() === userRoll;
+        const matchEmail = userEmail && ev.email && ev.email.trim().toLowerCase() === userEmail;
+        const matchRoster = userRoll && Array.isArray(ev.compiledRoster) && ev.compiledRoster.some(
+          (p) => p && p.rollNo && String(p.rollNo).trim().toLowerCase() === userRoll
+        );
+        return matchRoll || matchEmail || matchRoster;
+      })
+    : [];
+
+  const registeredAthleticsSubEvents = new Set();
+  userAthleticsRegistrations.forEach((reg) => {
+    if (Array.isArray(reg.selectedSubEvents)) {
+      reg.selectedSubEvents.forEach((sub) => {
+        if (sub) registeredAthleticsSubEvents.add(sub.trim());
+      });
+    }
+  });
 
   const existingRegistrationForCurrentSport = userEvents.find((ev) => {
     const sameSport = (ev.sportTitle || '').trim().toLowerCase() === currentSportTitleLower;
@@ -253,7 +277,16 @@ export default function RegistrationPage({
     return matchRoll || matchEmail || matchRoster;
   });
 
-  const isAlreadyRegistered = Boolean(existingRegistrationForCurrentSport);
+  // For Athletics: participant can enroll in both individual and team (relay) events across multiple passes.
+  // The sport is only locked overall if all available sub-events are already registered.
+  const allAthleticsSubEventsRegistered = isAthleticsSport &&
+    Array.isArray(currentSport.subEvents) &&
+    currentSport.subEvents.length > 0 &&
+    currentSport.subEvents.every((sub) => registeredAthleticsSubEvents.has(sub.trim()));
+
+  const isAlreadyRegistered = isAthleticsSport
+    ? allAthleticsSubEventsRegistered
+    : Boolean(existingRegistrationForCurrentSport);
 
   // Fetch registered events for the logged-in student
   const fetchUserEvents = async (user) => {
@@ -380,6 +413,10 @@ export default function RegistrationPage({
   }, [currentSport.id]);
 
   const handleSubEventToggle = (sub) => {
+    setDuplicateError(null);
+    if (isAthleticsSport && registeredAthleticsSubEvents.has(sub.trim())) {
+      return;
+    }
     setFormData((prev) => {
       const title = currentSport.title.toLowerCase();
       const isSingleSelect = title.includes('weight') || title.includes('push-up');
@@ -650,11 +687,29 @@ export default function RegistrationPage({
     }
 
     if (isAlreadyRegistered) {
-      setDuplicateError(
-        `You are already registered for ${currentSport.title}${existingRegistrationForCurrentSport?.regId ? ` (Pass ID: ${existingRegistrationForCurrentSport.regId})` : ''}. Each participant can register only once per event.`
-      );
+      if (isAthleticsSport) {
+        setDuplicateError(
+          `You have already registered for all available Athletics events.`
+        );
+      } else {
+        setDuplicateError(
+          `You are already registered for ${currentSport.title}${existingRegistrationForCurrentSport?.regId ? ` (Pass ID: ${existingRegistrationForCurrentSport.regId})` : ''}. Each participant can register only once per event.`
+        );
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
+    }
+
+    // In Athletics: participant can enroll in both individual and relay events, but cannot re-register for the same sub-event
+    if (isAthleticsSport) {
+      const alreadyRegSub = formData.selectedSubEvents.find((s) => registeredAthleticsSubEvents.has(s.trim()));
+      if (alreadyRegSub) {
+        setDuplicateError(
+          `You are already registered for "${alreadyRegSub}" in Athletics. You can register for other sub-events, but cannot re-register for the same sub-event.`
+        );
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
     }
 
     // ── Local Duplicate Check (Fast feedback) ──
@@ -670,10 +725,23 @@ export default function RegistrationPage({
         // Also check if present in existing team rosters
         const inExistingRoster = roll && Array.isArray(r.compiledRoster) &&
           r.compiledRoster.some(p => p && p.rollNo && p.rollNo.trim().toLowerCase() === roll);
-        return sameSport && (sameRoll || sameEmail || inExistingRoster);
+        if (!sameSport || (!sameRoll && !sameEmail && !inExistingRoster)) return false;
+
+        // If it's Athletics, allow distinct sub-events (e.g. 100m indi + 4x100m relay)
+        if (isAthleticsSport) {
+          const existingSubs = Array.isArray(r.selectedSubEvents) ? r.selectedSubEvents.map(s => String(s).trim().toLowerCase()) : [];
+          const newSubs = Array.isArray(formData.selectedSubEvents) ? formData.selectedSubEvents.map(s => String(s).trim().toLowerCase()) : [];
+          return newSubs.some(ns => existingSubs.includes(ns)) || (newSubs.length === 0 && existingSubs.length === 0);
+        }
+
+        return true;
       });
       if (alreadyRegistered) {
-        setDuplicateError(`You are already registered for ${currentSport.title}. Each participant can only register once per event.`);
+        if (isAthleticsSport) {
+          setDuplicateError(`You are already registered for one or more selected Athletics sub-events. Please choose distinct sub-events.`);
+        } else {
+          setDuplicateError(`You are already registered for ${currentSport.title}. Each participant can only register once per event.`);
+        }
         window.scrollTo({ top: 0, behavior: 'smooth' });
         return;
       }
@@ -789,10 +857,16 @@ export default function RegistrationPage({
           const sameSport = (r.sportTitle || '').trim().toLowerCase() === (currentSport.title || '').trim().toLowerCase();
           const sameRoll = roll && r.rollNo && r.rollNo.trim().toLowerCase() === roll;
           const sameEmail = em && r.email && r.email.trim().toLowerCase() === em;
-          return sameSport && (sameRoll || sameEmail);
+          if (!sameSport || (!sameRoll && !sameEmail)) return false;
+          if (isAthleticsSport) {
+            const existingSubs = Array.isArray(r.selectedSubEvents) ? r.selectedSubEvents.map(s => String(s).trim().toLowerCase()) : [];
+            const newSubs = Array.isArray(formData.selectedSubEvents) ? formData.selectedSubEvents.map(s => String(s).trim().toLowerCase()) : [];
+            return newSubs.some(ns => existingSubs.includes(ns)) || (newSubs.length === 0 && existingSubs.length === 0);
+          }
+          return true;
         });
         if (isOfflineDup) {
-          setDuplicateError(`You are already registered for ${currentSport.title}.`);
+          setDuplicateError(isAthleticsSport ? `You are already registered for one or more selected Athletics sub-events.` : `You are already registered for ${currentSport.title}.`);
           setIsSubmitting(false);
           window.scrollTo({ top: 0, behavior: 'smooth' });
           return;
@@ -1232,7 +1306,7 @@ export default function RegistrationPage({
                 </div>
 
                 {/* Already Registered Notification Banner */}
-                {isAlreadyRegistered && existingRegistrationForCurrentSport && (
+                {isAlreadyRegistered && (existingRegistrationForCurrentSport || (isAthleticsSport && userAthleticsRegistrations.length > 0)) && (
                   <div className="p-4 sm:p-6 rounded-3xl bg-gradient-to-r from-emerald-950/60 via-[#0e1713] to-black border-2 border-emerald-500/50 shadow-[0_0_35px_rgba(16,185,129,0.2)] space-y-4">
                     <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                       <div className="flex items-center gap-3">
@@ -1244,7 +1318,7 @@ export default function RegistrationPage({
                             Registration Confirmed
                           </span>
                           <h3 className="font-space font-black text-lg sm:text-xl text-white uppercase tracking-tight mt-1">
-                            YOU ARE ALREADY REGISTERED FOR {currentSport.title.toUpperCase()}
+                            YOU ARE ALREADY REGISTERED FOR {isAthleticsSport ? 'ALL ATHLETICS EVENTS' : currentSport.title.toUpperCase()}
                           </h3>
                         </div>
                       </div>
@@ -1253,13 +1327,17 @@ export default function RegistrationPage({
                           OFFICIAL PASS ID
                         </span>
                         <span className="font-space font-black text-base sm:text-lg text-amber-300 font-mono">
-                          {existingRegistrationForCurrentSport.regId}
+                          {existingRegistrationForCurrentSport?.regId || userAthleticsRegistrations[0]?.regId}
                         </span>
                       </div>
                     </div>
 
                     <p className="font-outfit text-xs sm:text-sm text-neutral-300 leading-relaxed">
-                      {existingRegistrationForCurrentSport.isTeamGame ? (
+                      {isAthleticsSport ? (
+                        <>
+                          You have officially registered for all eligible sub-events in <strong>Athletics</strong>. Per festival guidelines, each student cannot re-register for the same event.
+                        </>
+                      ) : existingRegistrationForCurrentSport?.isTeamGame ? (
                         <>
                           You are already registered for <strong>{currentSport.title}</strong> in team{' '}
                           <span className="text-amber-300 font-bold">"{existingRegistrationForCurrentSport.teamName || 'Your Team'}"</span>. Per festival rules, students can register only once per event.
@@ -1275,9 +1353,12 @@ export default function RegistrationPage({
                       <button
                         type="button"
                         onClick={() => {
-                          setRegistrationReceipt(existingRegistrationForCurrentSport);
-                          setSubmitted(true);
-                          window.scrollTo({ top: 0, behavior: 'smooth' });
+                          const passToOpen = existingRegistrationForCurrentSport || userAthleticsRegistrations[0];
+                          if (passToOpen) {
+                            setRegistrationReceipt(passToOpen);
+                            setSubmitted(true);
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                          }
                         }}
                         className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-amber-500 hover:from-emerald-400 hover:to-amber-400 text-black font-space font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 shadow-[0_0_20px_rgba(16,185,129,0.3)] cursor-pointer"
                       >
@@ -1293,6 +1374,61 @@ export default function RegistrationPage({
                         <span>All My Passes &amp; Dashboard</span>
                       </button>
                     </div>
+                  </div>
+                )}
+
+                {/* Athletics Active Sub-Events Enrollment Banner */}
+                {isAthleticsSport && !isAlreadyRegistered && userAthleticsRegistrations.length > 0 && (
+                  <div className="p-4 sm:p-5 rounded-3xl bg-gradient-to-r from-amber-950/40 via-[#15120a] to-black border-2 border-amber-500/40 shadow-[0_0_25px_rgba(245,158,11,0.15)] space-y-3">
+                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-400 flex items-center justify-center shrink-0">
+                          <Trophy className="w-5 h-5" />
+                        </div>
+                        <div>
+                          <span className="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/30 text-amber-300 text-[10px] font-space font-bold uppercase tracking-wider">
+                            Active Athletics Enrollment ({userAthleticsRegistrations.length} Pass{userAthleticsRegistrations.length > 1 ? 'es' : ''})
+                          </span>
+                          <h4 className="font-space font-bold text-sm sm:text-base text-white mt-0.5">
+                            You are enrolled in Athletics! Registering for other sub-events is open.
+                          </h4>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={onNavigateToMyEvents}
+                        className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-neutral-200 hover:text-white font-space text-[11px] uppercase tracking-wider transition-colors shrink-0 cursor-pointer"
+                      >
+                        All My Passes
+                      </button>
+                    </div>
+                    <div className="flex flex-wrap gap-2 pt-1">
+                      {userAthleticsRegistrations.map((reg, idx) => (
+                        <button
+                          key={reg.regId || idx}
+                          type="button"
+                          onClick={() => {
+                            setRegistrationReceipt(reg);
+                            setSubmitted(true);
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                          }}
+                          className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-black/60 border border-emerald-500/30 text-xs font-space text-neutral-300 hover:border-emerald-400/60 transition-colors cursor-pointer"
+                          title="Click to view pass"
+                        >
+                          <span className="text-emerald-400">✓</span>
+                          <span className="font-semibold text-white">
+                            {Array.isArray(reg.selectedSubEvents) && reg.selectedSubEvents.length > 0 ? reg.selectedSubEvents.join(', ') : 'Athletics Entry'}
+                          </span>
+                          {reg.isTeamGame && reg.teamName && (
+                            <span className="text-amber-400 font-normal">({reg.teamName})</span>
+                          )}
+                          <span className="text-[10px] font-mono text-neutral-500">[{reg.regId}]</span>
+                        </button>
+                      ))}
+                    </div>
+                    <p className="text-[11px] font-outfit text-neutral-400">
+                      Per tournament guidelines, athletes can register for both individual track &amp; field and team relay events across separate passes. Sub-events you are already registered for are locked below to prevent duplicates.
+                    </p>
                   </div>
                 )}
 
@@ -1487,18 +1623,23 @@ export default function RegistrationPage({
                         const isSingle = currentSport.title.toLowerCase().includes('weight') || currentSport.title.toLowerCase().includes('push-up');
                         const isGirlsCat = formData.category?.toLowerCase() === 'girls';
 
+                        const isAlreadyRegisteredSub = isAthleticsSport && registeredAthleticsSubEvents.has(sub.trim());
+
                         const isLocked = (!isChecked) && (
-                          isSingle
+                          isAlreadyRegisteredSub ||
+                          (isSingle
                             ? (isMen && isGirlsCat)
                             : (
                               (isMen && isGirlsCat) ||
                               (isMen && hasWomens) ||
                               (isWomen && hasMens) ||
                               (currentSport.id === 'athletics' && ((isRelayItem && hasNonRelay) || (!isRelayItem && hasRelay)))
-                            )
+                            ))
                         );
 
-                        const lockReason = (isMen && isGirlsCat)
+                        const lockReason = isAlreadyRegisteredSub
+                          ? "Already Registered"
+                          : (isMen && isGirlsCat)
                           ? "Locked for Girls category"
                           : (isMen && hasWomens)
                           ? "Women's selected"
@@ -1519,6 +1660,8 @@ export default function RegistrationPage({
                             className={`p-2.5 sm:p-3 rounded-xl border text-left text-xs font-space transition-all flex flex-col justify-between gap-1.5 ${
                               isChecked
                                 ? 'border-amber-400 bg-amber-500/15 text-amber-300 font-bold shadow-[0_0_15px_rgba(255,165,0,0.2)] cursor-pointer'
+                                : isAlreadyRegisteredSub
+                                ? 'border-emerald-500/40 bg-emerald-950/30 text-emerald-300/90 cursor-not-allowed shadow-[0_0_12px_rgba(16,185,129,0.15)]'
                                 : isLocked
                                 ? 'border-white/5 bg-black/20 text-neutral-500 opacity-40 cursor-not-allowed'
                                 : 'border-white/10 bg-black/40 text-neutral-300 hover:border-white/30 cursor-pointer'
@@ -1527,15 +1670,25 @@ export default function RegistrationPage({
                           >
                             <div className="flex items-center justify-between gap-2 w-full">
                               <span className="truncate">{sub}</span>
-                              <span className={`w-3.5 h-3.5 rounded flex items-center justify-center border text-[10px] shrink-0 ${isChecked ? 'border-amber-400 bg-amber-400 text-black' : 'border-neutral-500'}`}>
-                                {isChecked && '✓'}
+                              <span className={`w-3.5 h-3.5 rounded flex items-center justify-center border text-[10px] shrink-0 ${
+                                isChecked
+                                  ? 'border-amber-400 bg-amber-400 text-black'
+                                  : isAlreadyRegisteredSub
+                                  ? 'border-emerald-500/60 bg-emerald-500/20 text-emerald-300 font-bold'
+                                  : 'border-neutral-500'
+                              }`}>
+                                {(isChecked || isAlreadyRegisteredSub) && '✓'}
                               </span>
                             </div>
-                            {isLocked && lockReason && (
+                            {isAlreadyRegisteredSub ? (
+                              <span className="text-[9px] text-emerald-400 font-mono tracking-tight font-bold flex items-center gap-1">
+                                Registered ✓
+                              </span>
+                            ) : isLocked && lockReason ? (
                               <span className="text-[9px] text-amber-500/80 font-mono tracking-tight block">
                                 Locked: {lockReason}
                               </span>
-                            )}
+                            ) : null}
                           </button>
                         );
                       })}
@@ -2109,7 +2262,7 @@ export default function RegistrationPage({
                     >
                       <Lock className="w-4 h-4 text-amber-500/80 shrink-0" />
                       <span>
-                        ALREADY REGISTERED FOR {currentSport.title.toUpperCase()} (PASS: {existingRegistrationForCurrentSport?.regId})
+                        ALREADY REGISTERED FOR {isAthleticsSport ? 'ALL ATHLETICS EVENTS' : currentSport.title.toUpperCase()} {existingRegistrationForCurrentSport?.regId ? `(PASS: ${existingRegistrationForCurrentSport.regId})` : ''}
                       </span>
                     </button>
                     <p className="text-center text-[11px] font-outfit text-neutral-400">
@@ -2117,9 +2270,12 @@ export default function RegistrationPage({
                       <button
                         type="button"
                         onClick={() => {
-                          setRegistrationReceipt(existingRegistrationForCurrentSport);
-                          setSubmitted(true);
-                          window.scrollTo({ top: 0, behavior: 'smooth' });
+                          const passToShow = existingRegistrationForCurrentSport || userAthleticsRegistrations[0];
+                          if (passToShow) {
+                            setRegistrationReceipt(passToShow);
+                            setSubmitted(true);
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                          }
                         }}
                         className="text-amber-400 underline font-semibold hover:text-amber-300 cursor-pointer"
                       >
