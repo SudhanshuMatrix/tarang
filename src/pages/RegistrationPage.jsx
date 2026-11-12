@@ -1259,138 +1259,118 @@ export default function RegistrationPage({
                   </button>
                 </div>
 
-                {/* Tournament Event Selection Dropdown (Clutter-free on mobile & desktop) */}
-                <div className="relative p-3 sm:p-4 rounded-2xl bg-gradient-to-br from-black/80 via-[#0e131f] to-black/80 border border-white/10 shadow-lg space-y-2.5">
-                  <div className="flex items-center justify-between text-xs font-space">
-                    <div className="flex items-center gap-1.5">
-                      <span className="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0" />
-                      <span className="text-neutral-300 uppercase tracking-wider font-bold">
-                        Select Tournament Event:
-                      </span>
+                {/* Tournament Event Selection Dropdown (Symmetric, single-bar selector) */}
+                <div className="relative">
+                  <button
+                    type="button"
+                    onClick={() => setEventDropdownOpen(!eventDropdownOpen)}
+                    className={`w-full p-3 sm:p-4 rounded-2xl border text-left font-space transition-all cursor-pointer flex items-center justify-between gap-3 shadow-md ${
+                      eventDropdownOpen
+                        ? 'border-amber-400 bg-amber-500/10 shadow-[0_0_20px_rgba(255,180,0,0.15)]'
+                        : 'border-white/10 bg-gradient-to-r from-black/80 via-[#0e121c] to-black/80 hover:border-amber-400/40 hover:bg-black/90'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                      <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-300 flex items-center justify-center shrink-0">
+                        <Trophy className="w-4 h-4 sm:w-5 sm:h-5 text-amber-400" />
+                      </div>
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <span className="font-space font-bold text-white text-xs sm:text-sm truncate">
+                            {currentSport.title}
+                          </span>
+                          {userEvents.some(ev => (ev.sportTitle || '').trim().toLowerCase() === (currentSport.title || '').trim().toLowerCase()) && (
+                            <span className="px-1.5 py-0.2 rounded bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-[9px] font-space font-bold uppercase shrink-0">
+                              Enrolled
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-[11px] sm:text-xs text-neutral-400 font-outfit truncate mt-0.5">
+                          <span>{currentSport.category}</span>
+                          <span className="mx-1 text-neutral-600">•</span>
+                          <span className="text-amber-400/90 font-mono">12 Disciplines</span>
+                        </p>
+                      </div>
                     </div>
-                    <span className="text-[11px] font-mono shrink-0">
-                      {userEvents.length > 0 ? (
-                        <span className="text-emerald-400 font-semibold">{userEvents.length} Enrolled</span>
-                      ) : (
-                        <span className="text-neutral-500">12 Events</span>
-                      )}
-                    </span>
-                  </div>
 
-                  {/* Dropdown Trigger Button */}
-                  <div className="relative">
-                    <button
-                      type="button"
-                      onClick={() => setEventDropdownOpen(!eventDropdownOpen)}
-                      className={`w-full p-2.5 sm:p-3.5 rounded-xl border text-left font-space transition-all cursor-pointer flex items-center justify-between gap-2.5 ${
-                        eventDropdownOpen
-                          ? 'border-amber-400 bg-amber-500/10 shadow-[0_0_20px_rgba(255,180,0,0.2)]'
-                          : 'border-white/15 bg-black/60 hover:border-amber-400/50 hover:bg-black/80'
-                      }`}
-                    >
-                      <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                        <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-300 flex items-center justify-center shrink-0">
-                          <Trophy className="w-4 h-4 text-amber-400" />
-                        </div>
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <span className="font-bold text-white text-xs sm:text-base tracking-tight truncate">
-                              {currentSport.title}
-                            </span>
-                            <span className="text-[10px] font-space px-2 py-0.5 rounded-md border border-white/10 bg-white/5 text-neutral-300 shrink-0">
-                              {currentSport.category}
-                            </span>
-                            {userEvents.some(ev => (ev.sportTitle || '').trim().toLowerCase() === (currentSport.title || '').trim().toLowerCase()) && (
-                              <span className="text-[10px] font-space font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 shrink-0">
-                                ✓ Enrolled
-                              </span>
-                            )}
-                          </div>
-                          <p className="text-[11px] text-neutral-400 font-outfit truncate mt-0.5 hidden min-[360px]:block">
-                            {currentSport.tagline || currentSport.description?.slice(0, 50)}
-                          </p>
-                        </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span className="hidden sm:inline text-xs font-space uppercase tracking-wider text-amber-400 font-bold">
+                        {eventDropdownOpen ? 'Close' : 'Change Event'}
+                      </span>
+                      <div className={`w-8 h-8 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center transition-transform duration-200 ${eventDropdownOpen ? 'rotate-180 bg-amber-500/20 text-amber-300 border-amber-500/30' : 'text-neutral-400'}`}>
+                        <ChevronDown className="w-4 h-4" />
                       </div>
+                    </div>
+                  </button>
 
-                      <div className="flex items-center gap-2 shrink-0">
-                        <span className="hidden sm:inline-block text-[11px] text-amber-400 font-space uppercase tracking-wider font-bold">
-                          {eventDropdownOpen ? 'Close' : 'Change Event'}
-                        </span>
-                        <div className={`w-7 h-7 rounded-lg bg-white/5 flex items-center justify-center transition-transform duration-200 ${eventDropdownOpen ? 'rotate-180 bg-amber-500/20 text-amber-300' : 'text-neutral-400'}`}>
-                          <ChevronDown className="w-4 h-4" />
+                  {/* Dropdown Menu Overlay / Popover List */}
+                  {eventDropdownOpen && (
+                    <>
+                      <div
+                        className="fixed inset-0 z-40"
+                        onClick={() => setEventDropdownOpen(false)}
+                      />
+                      <div className="absolute left-0 right-0 top-full mt-2 z-50 rounded-2xl bg-[#0c101a] border border-amber-500/40 shadow-[0_15px_50px_rgba(0,0,0,0.9)] max-h-80 overflow-y-auto divide-y divide-white/5 backdrop-blur-xl">
+                        <div className="p-2.5 bg-black/60 text-[10.5px] font-space text-neutral-400 uppercase tracking-wider flex items-center justify-between sticky top-0 backdrop-blur-md z-10 border-b border-white/10">
+                          <span>Select Event From Roster</span>
+                          <span className="text-amber-400 font-mono">12 Disciplines</span>
                         </div>
-                      </div>
-                    </button>
-
-                    {/* Dropdown Menu Overlay / Popover List */}
-                    {eventDropdownOpen && (
-                      <>
-                        <div
-                          className="fixed inset-0 z-40"
-                          onClick={() => setEventDropdownOpen(false)}
-                        />
-                        <div className="absolute left-0 right-0 top-full mt-2 z-50 rounded-2xl bg-[#0c101a] border border-amber-500/40 shadow-[0_15px_50px_rgba(0,0,0,0.9)] max-h-80 overflow-y-auto divide-y divide-white/5 backdrop-blur-xl">
-                          <div className="p-2.5 bg-black/60 text-[10.5px] font-space text-neutral-400 uppercase tracking-wider flex items-center justify-between sticky top-0 backdrop-blur-md z-10 border-b border-white/10">
-                            <span>Select Event From Roster</span>
-                            <span className="text-amber-400 font-mono">12 Disciplines</span>
-                          </div>
-                          {eventsList.map((sport) => {
-                            const isSportActive = (currentSport.title || '').toLowerCase() === (sport.title || '').toLowerCase();
-                            const isSportReg = userEvents.some(
-                              (ev) => (ev.sportTitle || '').trim().toLowerCase() === (sport.title || '').trim().toLowerCase()
-                            );
-                            return (
-                              <button
-                                key={sport.id}
-                                type="button"
-                                onClick={() => {
-                                  setSelectedSportName(sport.title);
-                                  setAllowReRegister(false);
-                                  setDuplicateError('');
-                                  setSubmitError('');
-                                  setFormData((prev) => ({
-                                    ...prev,
-                                    selectedSubEvents: [],
-                                  }));
-                                  setEventDropdownOpen(false);
-                                }}
-                                className={`w-full p-2.5 sm:p-3 text-left font-space transition-colors flex items-center justify-between gap-2.5 cursor-pointer ${
-                                  isSportActive
-                                    ? 'bg-amber-500/15 text-white font-bold'
-                                    : 'hover:bg-white/5 text-neutral-300'
-                                }`}
-                              >
-                                <div className="flex items-center gap-2.5 min-w-0">
-                                  <span className={`w-2 h-2 rounded-full shrink-0 ${isSportActive ? 'bg-amber-400' : isSportReg ? 'bg-emerald-400' : 'bg-neutral-600'}`} />
-                                  <div className="min-w-0">
-                                    <div className="flex items-center gap-2">
-                                      <span className={`text-xs sm:text-sm font-bold truncate ${isSportActive ? 'text-amber-300' : 'text-white'}`}>
-                                        {sport.title}
-                                      </span>
-                                      <span className="text-[10px] text-neutral-400 border border-white/10 px-1.5 py-0.2 rounded font-normal shrink-0">
-                                        {sport.category}
-                                      </span>
-                                    </div>
+                        {eventsList.map((sport) => {
+                          const isSportActive = (currentSport.title || '').toLowerCase() === (sport.title || '').toLowerCase();
+                          const isSportReg = userEvents.some(
+                            (ev) => (ev.sportTitle || '').trim().toLowerCase() === (sport.title || '').trim().toLowerCase()
+                          );
+                          return (
+                            <button
+                              key={sport.id}
+                              type="button"
+                              onClick={() => {
+                                setSelectedSportName(sport.title);
+                                setAllowReRegister(false);
+                                setDuplicateError('');
+                                setSubmitError('');
+                                setFormData((prev) => ({
+                                  ...prev,
+                                  selectedSubEvents: [],
+                                }));
+                                setEventDropdownOpen(false);
+                              }}
+                              className={`w-full p-2.5 sm:p-3 text-left font-space transition-colors flex items-center justify-between gap-2.5 cursor-pointer ${
+                                isSportActive
+                                  ? 'bg-amber-500/15 text-white font-bold'
+                                  : 'hover:bg-white/5 text-neutral-300'
+                              }`}
+                            >
+                              <div className="flex items-center gap-2.5 min-w-0">
+                                <span className={`w-2 h-2 rounded-full shrink-0 ${isSportActive ? 'bg-amber-400' : isSportReg ? 'bg-emerald-400' : 'bg-neutral-600'}`} />
+                                <div className="min-w-0">
+                                  <div className="flex items-center gap-2">
+                                    <span className={`text-xs sm:text-sm font-bold truncate ${isSportActive ? 'text-amber-300' : 'text-white'}`}>
+                                      {sport.title}
+                                    </span>
+                                    <span className="text-[10px] text-neutral-400 border border-white/10 px-1.5 py-0.2 rounded font-normal shrink-0">
+                                      {sport.category}
+                                    </span>
                                   </div>
                                 </div>
+                              </div>
 
-                                <div className="flex items-center gap-2 shrink-0">
-                                  {isSportReg && (
-                                    <span className="text-[10px] font-space font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/30 text-emerald-300">
-                                      ✓ Enrolled
-                                    </span>
-                                  )}
-                                  {isSportActive && (
-                                    <span className="text-amber-400 text-xs font-bold">Selected</span>
-                                  )}
-                                </div>
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </>
-                    )}
-                  </div>
+                              <div className="flex items-center gap-2 shrink-0">
+                                {isSportReg && (
+                                  <span className="text-[10px] font-space font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/30 text-emerald-300">
+                                    ✓ Enrolled
+                                  </span>
+                                )}
+                                {isSportActive && (
+                                  <span className="text-amber-400 text-xs font-bold">Selected</span>
+                                )}
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </>
+                  )}
                 </div>
 
                 {/* Already Registered Notification Banner */}
@@ -1478,72 +1458,42 @@ export default function RegistrationPage({
                   </div>
                 )}
 
-                {/* Athletics Active Sub-Events Enrollment Banner (Clean, mobile-responsive, no color clash) */}
+                {/* Athletics Active Sub-Events Enrollment Bar (Symmetric & minimal) */}
                 {isAthleticsSport && !isAlreadyRegistered && userAthleticsRegistrations.length > 0 && (
-                  <div className="p-3.5 sm:p-5 rounded-2xl bg-gradient-to-r from-emerald-950/40 via-[#0e1614] to-black border border-emerald-500/35 shadow-[0_0_20px_rgba(16,185,129,0.12)] space-y-3">
-                    <div className="flex items-center justify-between gap-3">
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 flex items-center justify-center shrink-0">
-                          <Trophy className="w-4 h-4 text-emerald-400" />
-                        </div>
-                        <div className="min-w-0">
-                          <span className="text-[10px] font-space font-bold uppercase tracking-wider text-emerald-300 block">
-                            Athletics Enrollment ({userAthleticsRegistrations.length} Active Pass{userAthleticsRegistrations.length > 1 ? 'es' : ''})
-                          </span>
-                          <h4 className="font-space font-bold text-xs sm:text-sm text-white truncate">
-                            You're registered! Additional sub-events are open below.
-                          </h4>
-                        </div>
+                  <div className="p-3 sm:p-4 rounded-2xl bg-gradient-to-r from-emerald-950/30 via-[#0e1614] to-black/80 border border-emerald-500/30 flex items-center justify-between gap-3 shadow-md">
+                    <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                      <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 flex items-center justify-center shrink-0">
+                        <CheckCircle className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-400" />
                       </div>
-                      <button
-                        type="button"
-                        onClick={onNavigateToMyEvents}
-                        className="px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-neutral-200 hover:text-white font-space text-[10px] sm:text-[11px] uppercase tracking-wider transition-colors shrink-0 cursor-pointer"
-                      >
-                        All Passes
-                      </button>
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className="font-space font-bold text-white text-xs sm:text-sm truncate">
+                            Enrolled in Athletics
+                          </span>
+                          <span className="px-1.5 py-0.2 rounded bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-[9px] font-space font-bold uppercase shrink-0">
+                            {userAthleticsRegistrations.length} Pass{userAthleticsRegistrations.length > 1 ? 'es' : ''}
+                          </span>
+                        </div>
+                        <p className="text-[11px] sm:text-xs text-neutral-400 font-outfit truncate mt-0.5">
+                          <span className="text-emerald-300/90 font-medium">
+                            {userAthleticsRegistrations.flatMap(r => Array.isArray(r.selectedSubEvents) && r.selectedSubEvents.length > 0 ? r.selectedSubEvents : ['Athletics']).join(', ')}
+                          </span>
+                        </p>
+                      </div>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-0.5">
-                      {userAthleticsRegistrations.map((reg, idx) => (
-                        <button
-                          key={reg.regId || idx}
-                          type="button"
-                          onClick={() => {
-                            setRegistrationReceipt(reg);
-                            setSubmitted(true);
-                            window.scrollTo({ top: 0, behavior: 'smooth' });
-                          }}
-                          className="w-full p-2.5 rounded-xl bg-black/60 border border-emerald-500/30 hover:border-emerald-400/60 text-left font-space transition-colors cursor-pointer flex items-center justify-between gap-2 shadow-sm"
-                          title="Click to view pass"
-                        >
-                          <div className="flex items-center gap-2 min-w-0">
-                            <span className="w-4 h-4 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-[10px] font-bold shrink-0">
-                              ✓
-                            </span>
-                            <div className="min-w-0">
-                              <span className="font-bold text-white text-xs block truncate">
-                                {Array.isArray(reg.selectedSubEvents) && reg.selectedSubEvents.length > 0 ? reg.selectedSubEvents.join(', ') : 'Athletics Entry'}
-                              </span>
-                              {reg.isTeamGame && reg.teamName && (
-                                <span className="text-[11px] text-emerald-300/80 font-outfit block truncate">
-                                  Team: {reg.teamName}
-                                </span>
-                              )}
-                            </div>
-                          </div>
-                          <div className="flex items-center gap-1.5 shrink-0">
-                            <span className="text-[10px] font-mono text-emerald-300/90 bg-emerald-500/15 px-2 py-0.5 rounded border border-emerald-500/30">
-                              {reg.regId}
-                            </span>
-                          </div>
-                        </button>
-                      ))}
-                    </div>
-
-                    <p className="text-[11px] font-outfit text-neutral-400 leading-snug">
-                      Per tournament guidelines, athletes can register for multiple distinct track, field, or relay events. Sub-events already registered are locked below.
-                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setRegistrationReceipt(userAthleticsRegistrations[0]);
+                        setSubmitted(true);
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      className="px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 text-[11px] sm:text-xs font-space font-bold uppercase tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
+                    >
+                      <Trophy className="w-3.5 h-3.5 text-emerald-400" />
+                      <span>View Pass</span>
+                    </button>
                   </div>
                 )}
 
