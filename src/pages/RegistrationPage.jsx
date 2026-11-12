@@ -238,6 +238,7 @@ export default function RegistrationPage({
   });
 
   // Check if current participant has already registered for the active sport
+  const [allowReRegister, setAllowReRegister] = useState(false);
   const userRoll = (formData.rollNo || participantUser?.rollNo || '').trim().toLowerCase();
   const userEmail = (formData.email || participantUser?.email || '').trim().toLowerCase();
   const currentSportTitleLower = (currentSport.title || '').trim().toLowerCase();
@@ -284,7 +285,9 @@ export default function RegistrationPage({
     currentSport.subEvents.length > 0 &&
     currentSport.subEvents.every((sub) => registeredAthleticsSubEvents.has(sub.trim()));
 
-  const isAlreadyRegistered = isAthleticsSport
+  const isAlreadyRegistered = allowReRegister
+    ? false
+    : isAthleticsSport
     ? allAthleticsSubEventsRegistered
     : Boolean(existingRegistrationForCurrentSport);
 
@@ -717,7 +720,7 @@ export default function RegistrationPage({
     const roll = (formData.rollNo || '').trim().toLowerCase();
     const em = (formData.email || '').trim().toLowerCase();
     const sport = (currentSport.title || '').trim().toLowerCase();
-    if (roll || em) {
+    if ((roll || em) && !allowReRegister) {
       const alreadyRegistered = existingRegs.some(r => {
         const sameRoll = roll && r.rollNo && r.rollNo.trim().toLowerCase() === roll;
         const sameEmail = em && r.email && r.email.trim().toLowerCase() === em;
@@ -1276,6 +1279,7 @@ export default function RegistrationPage({
                           type="button"
                           onClick={() => {
                             setSelectedSportName(sport.title);
+                            setAllowReRegister(false);
                             setDuplicateError('');
                             setSubmitError('');
                             const isAthletics = sport.title.toLowerCase().includes('athletics');
@@ -1364,6 +1368,19 @@ export default function RegistrationPage({
                       >
                         <Trophy className="w-4 h-4 text-black" />
                         <span>View My Official Pass</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAllowReRegister(true);
+                          setDuplicateError(null);
+                        }}
+                        className="px-4 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 font-space font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer"
+                        title="Unlock form to register another participant or submit a new entry"
+                      >
+                        <Plus className="w-4 h-4 text-amber-400" />
+                        <span>Re-Register / New Entry</span>
                       </button>
 
                       <button
@@ -2283,6 +2300,19 @@ export default function RegistrationPage({
                       </button>{' '}
                       to view or print your tournament credential.
                     </p>
+                    <div className="pt-1.5 text-center">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAllowReRegister(true);
+                          setDuplicateError(null);
+                        }}
+                        className="text-xs font-space text-amber-400 hover:text-amber-300 underline font-semibold transition-colors cursor-pointer inline-flex items-center gap-1.5"
+                      >
+                        <Plus className="w-3.5 h-3.5" />
+                        <span>Submit Another Entry / Re-Register for {currentSport.title}</span>
+                      </button>
+                    </div>
                   </div>
                 ) : !settings.eventRegistration ? (
                   <button

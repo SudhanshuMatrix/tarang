@@ -68,6 +68,7 @@ export default function EventsSection({
   const [selectedCategory, setSelectedCategory] = useState('ALL');
   const [selectedEligibility, setSelectedEligibility] = useState('ALL');
   const [registeredSports, setRegisteredSports] = useState([]);
+  const [userRegisteredRecords, setUserRegisteredRecords] = useState([]);
   const [showClosedModal, setShowClosedModal] = useState(false);
 
   useEffect(() => {
@@ -91,7 +92,7 @@ export default function EventsSection({
     const email = (participantUser?.email || '').trim().toLowerCase();
 
     const loadRegs = async () => {
-      let regTitles = [];
+      let records = [];
 
       // Check local storage
       try {
@@ -102,8 +103,8 @@ export default function EventsSection({
           const matchRoster = roll && Array.isArray(r.compiledRoster) && r.compiledRoster.some(
             (p) => p && p.rollNo && String(p.rollNo).trim().toLowerCase() === roll
           );
-          if (matchRoll || matchEmail || matchRoster) {
-            if (r.sportTitle) regTitles.push(r.sportTitle.trim().toLowerCase());
+          if (matchRoll || matchEmail || matchRoster || (!roll && !email && r.sportTitle)) {
+            records.push(r);
           }
         });
       } catch (e) { }
@@ -116,17 +117,27 @@ export default function EventsSection({
             const data = await res.json();
             if (data.success && Array.isArray(data.events)) {
               data.events.forEach((ev) => {
-                if (ev.sportTitle) regTitles.push(ev.sportTitle.trim().toLowerCase());
+                if (!records.some(r => r.regId === ev.regId)) {
+                  records.push(ev);
+                }
               });
             }
           }
         } catch (e) { }
       }
 
+      setUserRegisteredRecords(records);
+      const regTitles = records.map(r => (r.sportTitle || '').trim().toLowerCase()).filter(Boolean);
       setRegisteredSports([...new Set(regTitles)]);
     };
 
     loadRegs();
+    window.addEventListener('storage', loadRegs);
+    window.addEventListener('focus', loadRegs);
+    return () => {
+      window.removeEventListener('storage', loadRegs);
+      window.removeEventListener('focus', loadRegs);
+    };
   }, [participantUser]);
 
   // Attempt to fetch fresh data from public/data/events.json if available
@@ -326,7 +337,21 @@ export default function EventsSection({
           {filteredEvents.map((event) => {
             const FallbackIcon = iconMap[event.icon] || Trophy;
             const customIconSrc = event.iconUrl || defaultEventIcons[event.id];
-            const isRegistered = registeredSports.includes(event.title.trim().toLowerCase());
+            const eventSportTitleLower = (event.title || '').trim().toLowerCase();
+            const isRegistered = registeredSports.includes(eventSportTitleLower);
+            const isAthletics = event.id === 'athletics' || eventSportTitleLower.includes('athletic');
+
+            // Collect all sub-events registered for this sport
+            const userRegisteredSubEvents = new Set();
+            userRegisteredRecords.forEach((r) => {
+              if ((r.sportTitle || '').trim().toLowerCase() === eventSportTitleLower) {
+                if (Array.isArray(r.selectedSubEvents)) {
+                  r.selectedSubEvents.forEach((s) => {
+                    if (s) userRegisteredSubEvents.add(s.trim().toLowerCase());
+                  });
+                }
+              }
+            });
 
             return (
               <div
@@ -359,7 +384,7 @@ export default function EventsSection({
                     <div className="flex flex-col items-end gap-1.5">
                       {isRegistered && (
                         <span className="text-[10px] font-space font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 shadow-[0_0_10px_rgba(16,185,129,0.3)]">
-                          ✓ Registered
+                          ✓ {isAthletics && userRegisteredSubEvents.size > 0 ? `${userRegisteredSubEvents.size} Enrolled` : 'Registered'}
                         </span>
                       )}
                       <span className="text-[10px] sm:text-[11px] font-space font-bold uppercase tracking-wider px-2 sm:px-2.5 py-1 rounded-lg border border-white/10 bg-white/5 text-neutral-300">
@@ -399,18 +424,33 @@ export default function EventsSection({
                   {/* Sub-events for Athletics */}
                   {event.subEvents && (
                     <div className="space-y-2 pt-2 border-t border-white/10">
-                      <span className="text-xs font-space font-bold text-amber-300 uppercase tracking-wider block">
-                        Included Track &amp; Field Events:
-                      </span>
-                      <div className="flex flex-wrap gap-1.5">
-                        {event.subEvents.map((sub) => (
-                          <span
-                            key={sub}
-                            className="px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg bg-orange-500/10 border border-orange-500/25 text-orange-200 text-[10.5px] sm:text-[11px] font-space"
-                          >
-                            {sub}
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] sm:text-xs font-space font-bold text-amber-300 uppercase tracking-wider block">
+                          Included Track &amp; Field Events:
+                        </span>
+                        {isAthletics && userRegisteredSubEvents.size > 0 && (
+                          <span className="text-[10px] font-space text-emerald-400 font-bold shrink-0">
+                            {userRegisteredSubEvents.size} Enrolled ✓
                           </span>
-                        ))}
+                        )}
+                      </div>
+                      <div className="flex flex-wrap gap-1.5">
+                        {event.subEvents.map((sub) => {
+                          const isSubEnrolled = userRegisteredSubEvents.has(sub.trim().toLowerCase());
+                          return (
+                            <span
+                              key={sub}
+                              className={`px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-lg text-[10.5px] sm:text-[11px] font-space flex items-center gap-1 transition-all ${
+                                isSubEnrolled
+                                  ? 'bg-emerald-500/25 border border-emerald-500/50 text-emerald-300 font-bold shadow-[0_0_10px_rgba(16,185,129,0.25)]'
+                                  : 'bg-orange-500/10 border border-orange-500/25 text-orange-200'
+                              }`}
+                            >
+                              {isSubEnrolled && <span className="text-emerald-400 font-bold text-[10px]">✓</span>}
+                              <span>{sub}</span>
+                            </span>
+                          );
+                        })}
                       </div>
                     </div>
                   )}
@@ -418,51 +458,64 @@ export default function EventsSection({
                 </div>
 
                 {/* Card Footer Action */}
-                <div className="p-3.5 sm:p-5 md:p-6 bg-black/40 border-t border-white/10 flex items-center justify-between mt-auto gap-2">
+                <div className="p-3 sm:p-4 md:p-5 bg-black/40 border-t border-white/10 flex flex-wrap items-center justify-between mt-auto gap-2">
                   {event.rulebookUrl ? (
                     <a
                       href={encodeURI(event.rulebookUrl)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl border border-amber-500/35 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 hover:text-amber-200 text-[11px] sm:text-xs font-space font-semibold tracking-wide transition-all active:scale-95 group/rule shadow-sm"
+                      className="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl border border-amber-500/35 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 hover:text-amber-200 text-[10.5px] sm:text-xs font-space font-semibold tracking-wide transition-all active:scale-95 group/rule shadow-sm shrink-0"
                       title={`View ${event.title} Official Rulebook (PDF)`}
                     >
-                      <FileText className="w-3.5 h-3.5 text-amber-400 group-hover/rule:scale-110 transition-transform" />
+                      <FileText className="w-3.5 h-3.5 text-amber-400 group-hover/rule:scale-110 transition-transform shrink-0" />
                       <span>Rulebook</span>
-                      <ExternalLink className="w-3 h-3 text-amber-400/70" />
+                      <ExternalLink className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-amber-400/70 shrink-0" />
                     </a>
                   ) : (
-                    <span className="text-[10px] sm:text-[11px] text-neutral-400 font-space tracking-wider uppercase">
+                    <span className="text-[10px] sm:text-[11px] text-neutral-400 font-space tracking-wider uppercase shrink-0">
                       Registration Open
                     </span>
                   )}
-                  {isRegistered ? (
-                    <button
-                      onClick={() => onSelectEventForRegister(event.title)}
-                      className="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 font-space font-bold text-[11px] sm:text-xs uppercase tracking-wider transition-colors cursor-pointer active:scale-95 ml-auto shadow-[0_0_15px_rgba(16,185,129,0.2)]"
-                    >
-                      <CheckCircle className="w-3.5 h-3.5 text-emerald-400" />
-                      <span>View Pass</span>
-                    </button>
-                  ) : isRegistrationOpen ? (
-                    <button
-                      onClick={() => onSelectEventForRegister(event.title)}
-                      className="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-space font-bold text-[11px] sm:text-xs uppercase tracking-wider transition-colors cursor-pointer active:scale-95 ml-auto"
-                    >
-                      <span>Register</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => setShowClosedModal(true)}
-                      className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-xl bg-neutral-900 border border-red-500/40 text-neutral-400 font-space font-semibold text-[11px] sm:text-xs uppercase tracking-wider transition-colors cursor-pointer ml-auto hover:bg-neutral-800"
-                      title="Registrations Closed"
-                    >
-                      <Lock className="w-3.5 h-3.5 text-red-400" />
-                      <span className="text-red-300">Closed</span>
-                    </button>
-                  )}
+
+                  <div className="flex items-center gap-1.5 sm:gap-2 ml-auto shrink-0 flex-wrap justify-end">
+                    {isRegistered && (
+                      <button
+                        type="button"
+                        onClick={() => onSelectEventForRegister(event.title)}
+                        className="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 font-space font-bold text-[10.5px] sm:text-xs uppercase tracking-wider transition-colors cursor-pointer active:scale-95 shadow-[0_0_12px_rgba(16,185,129,0.2)] shrink-0"
+                        title="View your registered official tournament pass"
+                      >
+                        <CheckCircle className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                        <span>View Pass</span>
+                      </button>
+                    )}
+
+                    {isRegistrationOpen ? (
+                      <button
+                        type="button"
+                        onClick={() => onSelectEventForRegister(event.title)}
+                        className={`inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl font-space font-bold text-[10.5px] sm:text-xs uppercase tracking-wider transition-all cursor-pointer active:scale-95 shrink-0 ${
+                          isRegistered
+                            ? 'bg-amber-400/15 hover:bg-amber-400 text-amber-300 hover:text-black border border-amber-400/50 hover:border-amber-400 shadow-[0_0_12px_rgba(255,180,0,0.15)]'
+                            : 'bg-amber-400 hover:bg-amber-300 text-black shadow-[0_0_15px_rgba(255,180,0,0.25)]'
+                        }`}
+                        title={isRegistered ? (isAthletics ? 'Register for additional Athletics sub-events' : 'Submit another entry / re-register') : `Register for ${event.title}`}
+                      >
+                        <span>{isRegistered ? (isAthletics ? '+ Register More' : 'Re-Register') : 'Register'}</span>
+                        <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+                      </button>
+                    ) : !isRegistered ? (
+                      <button
+                        type="button"
+                        onClick={() => setShowClosedModal(true)}
+                        className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-neutral-900 border border-red-500/40 text-neutral-400 font-space font-semibold text-[10.5px] sm:text-xs uppercase tracking-wider transition-colors cursor-pointer hover:bg-neutral-800 shrink-0"
+                        title="Registrations Closed"
+                      >
+                        <Lock className="w-3.5 h-3.5 text-red-400 shrink-0" />
+                        <span className="text-red-300">Closed</span>
+                      </button>
+                    ) : null}
+                  </div>
                 </div>
 
               </div>
