@@ -202,12 +202,12 @@ export default function RegistrationPage({
   });
 
   // Determine if this is a team game
-  // For Athletics: only relay sub-events make it a team game (leader + 3 squad runners)
-  const isRelayOnly = relaySubEvents.length > 0 &&
-    formData.selectedSubEvents.length > 0 &&
-    formData.selectedSubEvents.every(s => relaySubEvents.includes(s));
+  // For Athletics: selecting any relay sub-event activates team leader mode for the relay squad
+  const hasAthleticsRelay = currentSport.id === 'athletics' &&
+    relaySubEvents.length > 0 &&
+    formData.selectedSubEvents.some(s => relaySubEvents.includes(s));
 
-  const isAthleticsRelay = currentSport.id === 'athletics' && isRelayOnly;
+  const isAthleticsRelay = hasAthleticsRelay;
 
   const isTeamGame = Boolean(
     isAthleticsRelay ||
@@ -474,28 +474,13 @@ export default function RegistrationPage({
         return { ...prev, selectedSubEvents: [...prevSelected, sub] };
       }
 
-      // ── Relay sub-events: only one relay per registration (can't mix relay and non-relay in athletics) ──
-      const relayEvs = currentSport.relaySubEvents || [];
-      const isSubRelay = relayEvs.includes(sub);
-
+      // ── Athletics sub-events: allows individual and relay events to be selected together in one registration ──
       if (currentSport.id === 'athletics') {
         const prevSelected = prev.selectedSubEvents;
         const alreadySelected = prevSelected.includes(sub);
 
         if (alreadySelected) {
           return { ...prev, selectedSubEvents: prevSelected.filter(s => s !== sub) };
-        }
-
-        const hasRelaySelected = prevSelected.some(s => relayEvs.includes(s));
-        const hasNonRelaySelected = prevSelected.some(s => !relayEvs.includes(s));
-
-        if (isSubRelay && hasNonRelaySelected) {
-          alert("Relay events require team leader registration. Please deselect individual track/field events before selecting a relay.");
-          return prev;
-        }
-        if (!isSubRelay && hasRelaySelected) {
-          alert("Individual events cannot be combined with relay events. Please deselect relay events first.");
-          return prev;
         }
 
         return { ...prev, selectedSubEvents: [...prevSelected, sub] };
@@ -1089,11 +1074,21 @@ export default function RegistrationPage({
                         : 'Entered Track & Field Events:'}
                     </span>
                     <div className="flex flex-wrap gap-1.5 pt-1">
-                      {registrationReceipt.selectedSubEvents.map((ev) => (
-                        <span key={ev} className="px-2 py-0.5 rounded bg-amber-500/10 text-amber-300 print:bg-amber-100 print:text-amber-800 text-[11px] font-space font-semibold">
-                          {ev}
-                        </span>
-                      ))}
+                      {registrationReceipt.selectedSubEvents.map((ev) => {
+                        const isRelayEv = ev.toLowerCase().includes('relay');
+                        return (
+                          <span
+                            key={ev}
+                            className={`px-2 py-0.5 rounded text-[11px] font-space font-semibold ${
+                              isRelayEv
+                                ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30 print:bg-amber-100 print:text-amber-800'
+                                : 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/25 print:bg-emerald-100 print:text-emerald-800'
+                            }`}
+                          >
+                            {ev} {isRelayEv ? '(Team Relay)' : '(Individual)'}
+                          </span>
+                        );
+                      })}
                     </div>
                   </div>
                 )}
@@ -1662,11 +1657,18 @@ export default function RegistrationPage({
                 {/* Sub-Events Checkboxes / Weight Classes */}
                 {currentSport.subEvents && (
                   <div className="pt-4 border-t border-white/10 space-y-3">
-                    <label className="block text-xs font-space font-bold tracking-wider uppercase text-amber-400">
-                      {currentSport.title.toLowerCase().includes('weight') || currentSport.title.toLowerCase().includes('push-up')
-                        ? 'Select Weight Category to Compete In:'
-                        : 'Select Track & Field Events to Compete In:'}
-                    </label>
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                      <label className="block text-xs font-space font-bold tracking-wider uppercase text-amber-400">
+                        {currentSport.title.toLowerCase().includes('weight') || currentSport.title.toLowerCase().includes('push-up')
+                          ? 'Select Weight Category to Compete In:'
+                          : 'Select Track & Field Events to Compete In:'}
+                      </label>
+                      {currentSport.id === 'athletics' && (
+                        <span className="text-[11px] font-outfit text-emerald-400 font-medium">
+                          ✓ You can select both individual track/field and relay team events
+                        </span>
+                      )}
+                    </div>
                     <div className="grid grid-cols-1 min-[380px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-2.5">
                       {formData.selectedSubEvents.length === 0 && (
                         <div className="col-span-full text-[11px] font-outfit text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-xl px-3.5 py-2.5 mb-1 flex items-center gap-2">
@@ -1682,8 +1684,6 @@ export default function RegistrationPage({
                         const hasWomens = formData.selectedSubEvents.some(s => s.toLowerCase().startsWith("women's") || s.toLowerCase().startsWith("women:"));
                         const relayEvs = currentSport.relaySubEvents || [];
                         const isRelayItem = relayEvs.includes(sub);
-                        const hasRelay = currentSport.id === 'athletics' && formData.selectedSubEvents.some(s => relayEvs.includes(s));
-                        const hasNonRelay = currentSport.id === 'athletics' && formData.selectedSubEvents.some(s => !relayEvs.includes(s));
 
                         const isSingle = currentSport.title.toLowerCase().includes('weight') || currentSport.title.toLowerCase().includes('push-up');
                         const isGirlsCat = formData.category?.toLowerCase() === 'girls';
@@ -1697,8 +1697,7 @@ export default function RegistrationPage({
                             : (
                               (isMen && isGirlsCat) ||
                               (isMen && hasWomens) ||
-                              (isWomen && hasMens) ||
-                              (currentSport.id === 'athletics' && ((isRelayItem && hasNonRelay) || (!isRelayItem && hasRelay)))
+                              (isWomen && hasMens)
                             ))
                         );
 
@@ -1710,10 +1709,6 @@ export default function RegistrationPage({
                           ? "Women's selected"
                           : (isWomen && hasMens)
                           ? "Men's selected"
-                          : (isRelayItem && hasNonRelay)
-                          ? "Individual selected"
-                          : (hasRelay && !isRelayItem)
-                          ? "Relay selected"
                           : null;
 
                         return (
@@ -1752,6 +1747,10 @@ export default function RegistrationPage({
                             ) : isLocked && lockReason ? (
                               <span className="text-[9px] text-amber-500/80 font-mono tracking-tight block">
                                 Locked: {lockReason}
+                              </span>
+                            ) : isAthleticsSport ? (
+                              <span className={`text-[9px] font-mono tracking-tight block ${isRelayItem ? 'text-amber-400/80' : 'text-neutral-400'}`}>
+                                {isRelayItem ? 'Team Relay' : 'Individual'}
                               </span>
                             ) : null}
                           </button>
@@ -1816,10 +1815,28 @@ export default function RegistrationPage({
                   </div>
                   <div>
                     <h3 className="font-space font-bold text-sm text-amber-300 uppercase tracking-wide">
-                      TEAM LEADER REGISTRATION MODE
+                      {isRelay
+                        ? formData.selectedSubEvents.some(s => !relaySubEvents.includes(s))
+                          ? 'COMBINED INDIVIDUAL & RELAY SQUAD REGISTRATION'
+                          : 'RELAY SQUAD LEADER REGISTRATION'
+                        : 'TEAM LEADER REGISTRATION MODE'}
                     </h3>
                     <p className="font-outfit text-xs text-neutral-300 mt-0.5 leading-relaxed">
-                      For team games ({currentSport.title}), the <strong>Team Leader / Captain registers on behalf of all squad players</strong>. Fill in your details below as Team Leader, and register all squad members in the roster section.
+                      {isRelay ? (
+                        formData.selectedSubEvents.some(s => !relaySubEvents.includes(s)) ? (
+                          <>
+                            You are registering for <strong>individual track &amp; field events</strong> and also leading a <strong>4-runner relay squad</strong> in Athletics. Fill in your details below as the athlete/lead runner, enter your Relay Team Name, and roster your 3 relay squad runners below.
+                          </>
+                        ) : (
+                          <>
+                            For Relay events ({currentSport.title}), the <strong>Lead Runner registers on behalf of the 4-runner squad</strong>. Fill in your details below as Lead Runner, and roster your 3 squad runners in the roster section.
+                          </>
+                        )
+                      ) : (
+                        <>
+                          For team games ({currentSport.title}), the <strong>Team Leader / Captain registers on behalf of all squad players</strong>. Fill in your details below as Team Leader, and register all squad members in the roster section.
+                        </>
+                      )}
                     </p>
                   </div>
                 </div>
@@ -1836,18 +1853,20 @@ export default function RegistrationPage({
               {isTeamGame && (
                 <div className="p-5 rounded-2xl bg-white/[0.03] border border-amber-500/30 space-y-2">
                   <label className="block text-xs font-space tracking-wider uppercase text-amber-400 font-bold">
-                    Official Team Name <span className="text-red-400">*</span>
+                    {isRelay ? 'Official Relay Team Name' : 'Official Team Name'} <span className="text-red-400">*</span>
                   </label>
                   <input
                     type="text"
                     required
-                    placeholder="e.g. CSE Titans / Mechanical Strikers"
+                    placeholder={isRelay ? "e.g. Speed Striders / Lightning 4" : "e.g. CSE Titans / Mechanical Strikers"}
                     value={formData.teamName}
                     onChange={(e) => setFormData({ ...formData, teamName: e.target.value })}
                     className="w-full px-4 py-3 rounded-xl bg-black/60 border border-amber-500/40 text-white placeholder-neutral-500 focus:border-amber-400 focus:outline-none font-space text-sm font-semibold transition-colors"
                   />
                   <p className="text-[11px] font-outfit text-neutral-400">
-                    Your squad will compete and be recognized in official tournament fixtures under this name.
+                    {isRelay
+                      ? 'Your 4-runner relay squad will compete under this official team name in relay fixtures.'
+                      : 'Your squad will compete and be recognized in official tournament fixtures under this name.'}
                   </p>
                 </div>
               )}
@@ -1855,14 +1874,14 @@ export default function RegistrationPage({
               {/* Leader / Participant Details */}
               <div className="space-y-4">
                 <h4 className="font-space font-bold text-xs uppercase tracking-widest text-neutral-400 flex items-center gap-2">
-                  <span>{isTeamGame ? '1. TEAM LEADER / CAPTAIN CREDENTIALS' : '1. PARTICIPANT CREDENTIALS'}</span>
+                  <span>{isRelay ? '1. ATHLETE / RELAY LEAD RUNNER CREDENTIALS' : isTeamGame ? '1. TEAM LEADER / CAPTAIN CREDENTIALS' : '1. PARTICIPANT CREDENTIALS'}</span>
                 </h4>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                   {/* Name */}
                   <div className="space-y-1.5">
                     <label className="block text-xs font-space tracking-wider uppercase text-neutral-300 font-semibold">
-                      {isTeamGame ? "Team Leader / Captain's Full Name" : 'Full Name'} <span className="text-red-400">*</span>
+                      {isRelay ? "Lead Runner / Athlete's Full Name" : isTeamGame ? "Team Leader / Captain's Full Name" : 'Full Name'} <span className="text-red-400">*</span>
                     </label>
                     <input
                       type="text"
@@ -2383,6 +2402,8 @@ export default function RegistrationPage({
                     <span>
                       {isSubmitting
                         ? 'RECORDING REGISTRATION...'
+                        : isRelay && formData.selectedSubEvents.some(s => !relaySubEvents.includes(s))
+                        ? `CONFIRM & REGISTER FOR TRACK, FIELD & RELAY TEAM`
                         : isRelay
                         ? `REGISTER 4-RUNNER RELAY TEAM FOR ${currentSport.title.toUpperCase()}`
                         : isTeamGame
