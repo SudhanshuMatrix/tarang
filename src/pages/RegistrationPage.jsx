@@ -264,7 +264,7 @@ export default function RegistrationPage({
   userAthleticsRegistrations.forEach((reg) => {
     if (Array.isArray(reg.selectedSubEvents)) {
       reg.selectedSubEvents.forEach((sub) => {
-        if (sub) registeredAthleticsSubEvents.add(sub.trim());
+        if (sub) registeredAthleticsSubEvents.add(String(sub).trim().toLowerCase());
       });
     }
   });
@@ -285,7 +285,7 @@ export default function RegistrationPage({
   const allAthleticsSubEventsRegistered = isAthleticsSport &&
     Array.isArray(currentSport.subEvents) &&
     currentSport.subEvents.length > 0 &&
-    currentSport.subEvents.every((sub) => registeredAthleticsSubEvents.has(sub.trim()));
+    currentSport.subEvents.every((sub) => registeredAthleticsSubEvents.has(String(sub).trim().toLowerCase()));
 
   const isAlreadyRegistered = allowReRegister
     ? false
@@ -419,7 +419,7 @@ export default function RegistrationPage({
 
   const handleSubEventToggle = (sub) => {
     setDuplicateError(null);
-    if (isAthleticsSport && registeredAthleticsSubEvents.has(sub.trim())) {
+    if (isAthleticsSport && registeredAthleticsSubEvents.has(String(sub).trim().toLowerCase())) {
       return;
     }
     setFormData((prev) => {
@@ -692,7 +692,7 @@ export default function RegistrationPage({
 
     // In Athletics: participant can enroll in both individual and relay events, but cannot re-register for the same sub-event
     if (isAthleticsSport) {
-      const alreadyRegSub = formData.selectedSubEvents.find((s) => registeredAthleticsSubEvents.has(s.trim()));
+      const alreadyRegSub = formData.selectedSubEvents.find((s) => registeredAthleticsSubEvents.has(String(s).trim().toLowerCase()));
       if (alreadyRegSub) {
         setDuplicateError(
           `You are already registered for "${alreadyRegSub}" in Athletics. You can register for other sub-events, but cannot re-register for the same sub-event.`
@@ -1688,7 +1688,7 @@ export default function RegistrationPage({
                         const isSingle = currentSport.title.toLowerCase().includes('weight') || currentSport.title.toLowerCase().includes('push-up');
                         const isGirlsCat = formData.category?.toLowerCase() === 'girls';
 
-                        const isAlreadyRegisteredSub = isAthleticsSport && registeredAthleticsSubEvents.has(sub.trim());
+                        const isAlreadyRegisteredSub = isAthleticsSport && registeredAthleticsSubEvents.has(String(sub).trim().toLowerCase());
 
                         const isLocked = (!isChecked) && (
                           isAlreadyRegisteredSub ||

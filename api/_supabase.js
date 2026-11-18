@@ -508,6 +508,7 @@ export async function addRegistration(payload) {
     }
 
     // 2. Perform insert into Supabase registrations table
+    const isAthletics = (newRecord.sportTitle || '').trim().toLowerCase().includes('athletic');
     let insertResult = await supabase.from('registrations').insert([newRecord]).select();
     
     // Check for PostgreSQL unique constraint violation (error code 23505)
@@ -517,6 +518,49 @@ export async function addRegistration(payload) {
         insertResult.error.message?.toLowerCase().includes('duplicate key') ||
         insertResult.error.message?.toLowerCase().includes('unique constraint')
       ) {
+        // If Athletics, student can register in both Relay and Solo sub-events.
+        // If database unique constraint on (sportTitle, rollNo) triggers, seamlessly merge into the participant's existing pass!
+        if (isAthletics && newRecord.rollNo) {
+          try {
+            const { data: existingRows } = await supabase
+              .from('registrations')
+              .select('*')
+              .ilike('sportTitle', newRecord.sportTitle.trim())
+              .ilike('rollNo', newRecord.rollNo.trim());
+
+            const existingRec = existingRows && existingRows[0];
+            if (existingRec) {
+              const prevSubs = Array.isArray(existingRec.selectedSubEvents) ? existingRec.selectedSubEvents : [];
+              const mergedSubs = Array.from(new Set([...prevSubs, ...newRecord.selectedSubEvents]));
+              const isTeam = Boolean(existingRec.isTeamGame || newRecord.isTeamGame);
+              const teamName = existingRec.teamName || newRecord.teamName || '';
+              const compiledRoster = (Array.isArray(existingRec.compiledRoster) && existingRec.compiledRoster.length > 0)
+                ? existingRec.compiledRoster
+                : (newRecord.compiledRoster || []);
+
+              const updatePayload = {
+                selectedSubEvents: mergedSubs,
+                isTeamGame: isTeam,
+                teamName,
+                compiledRoster
+              };
+
+              const { data: updatedRows, error: updateErr } = await supabase
+                .from('registrations')
+                .update(updatePayload)
+                .eq('regId', existingRec.regId)
+                .select();
+
+              if (!updateErr && updatedRows && updatedRows[0]) {
+                return updatedRows[0];
+              }
+              return { ...existingRec, ...updatePayload };
+            }
+          } catch (mergeErr) {
+            console.warn('Athletics auto-merge on 23505 error:', mergeErr);
+          }
+        }
+
         const err = new Error(
           `You are already registered for ${newRecord.sportTitle}. Each participant can register only once per event.`
         );
@@ -538,6 +582,43 @@ export async function addRegistration(payload) {
         basicInsert.error?.message?.toLowerCase().includes('duplicate key') ||
         basicInsert.error?.message?.toLowerCase().includes('unique constraint')
       ) {
+        if (isAthletics && newRecord.rollNo) {
+          try {
+            const { data: existingRows } = await supabase
+              .from('registrations')
+              .select('*')
+              .ilike('sportTitle', newRecord.sportTitle.trim())
+              .ilike('rollNo', newRecord.rollNo.trim());
+
+            const existingRec = existingRows && existingRows[0];
+            if (existingRec) {
+              const prevSubs = Array.isArray(existingRec.selectedSubEvents) ? existingRec.selectedSubEvents : [];
+              const mergedSubs = Array.from(new Set([...prevSubs, ...newRecord.selectedSubEvents]));
+              const isTeam = Boolean(existingRec.isTeamGame || newRecord.isTeamGame);
+              const teamName = existingRec.teamName || newRecord.teamName || '';
+              const compiledRoster = (Array.isArray(existingRec.compiledRoster) && existingRec.compiledRoster.length > 0)
+                ? existingRec.compiledRoster
+                : (newRecord.compiledRoster || []);
+
+              const updatePayload = {
+                selectedSubEvents: mergedSubs,
+                isTeamGame: isTeam,
+                teamName,
+                compiledRoster
+              };
+
+              await supabase
+                .from('registrations')
+                .update(updatePayload)
+                .eq('regId', existingRec.regId);
+
+              return { ...existingRec, ...updatePayload };
+            }
+          } catch (mergeErr) {
+            console.warn('Athletics basicInsert auto-merge on 23505 error:', mergeErr);
+          }
+        }
+
         const err = new Error(
           `You are already registered for ${newRecord.sportTitle}. Each participant can register only once per event.`
         );
@@ -569,6 +650,29 @@ export async function addRegistration(payload) {
   // Local JSON duplicate check
   const list = getLocalRegistrations();
   checkDuplicateRegistration(newRecord, list);
+
+  if (isAthletics && newRecord.rollNo) {
+    const existingIdx = list.findIndex(r =>
+      (r.sportTitle || '').trim().toLowerCase().includes('athletic') &&
+      r.rollNo && r.rollNo.trim().toLowerCase() === newRecord.rollNo.trim().toLowerCase()
+    );
+    if (existingIdx !== -1) {
+      const existingRec = list[existingIdx];
+      const prevSubs = Array.isArray(existingRec.selectedSubEvents) ? existingRec.selectedSubEvents : [];
+      const mergedSubs = Array.from(new Set([...prevSubs, ...newRecord.selectedSubEvents]));
+      list[existingIdx] = {
+        ...existingRec,
+        selectedSubEvents: mergedSubs,
+        isTeamGame: Boolean(existingRec.isTeamGame || newRecord.isTeamGame),
+        teamName: existingRec.teamName || newRecord.teamName || '',
+        compiledRoster: (Array.isArray(existingRec.compiledRoster) && existingRec.compiledRoster.length > 0)
+          ? existingRec.compiledRoster
+          : (newRecord.compiledRoster || [])
+      };
+      saveLocalRegistrations(list);
+      return list[existingIdx];
+    }
+  }
 
   list.unshift(newRecord);
   saveLocalRegistrations(list);

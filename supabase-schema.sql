@@ -107,9 +107,11 @@ CREATE INDEX IF NOT EXISTS idx_jersey_orders_category ON jersey_orders(category)
 CREATE INDEX IF NOT EXISTS idx_jersey_orders_dept ON jersey_orders(department);
 
 -- Prevent duplicate registrations for the same sport by the same student (Roll Number)
+-- Note: Excludes Athletics because festival guidelines allow multi-event registration across distinct solo and relay sub-events
+DROP INDEX IF EXISTS idx_unique_sport_rollno;
 CREATE UNIQUE INDEX IF NOT EXISTS idx_unique_sport_rollno 
   ON registrations (LOWER(TRIM("sportTitle")), LOWER(TRIM("rollNo"))) 
-  WHERE "rollNo" IS NOT NULL AND TRIM("rollNo") != '';
+  WHERE "rollNo" IS NOT NULL AND TRIM("rollNo") != '' AND LOWER(TRIM("sportTitle")) NOT LIKE '%athletic%';
 
 -- 4. Enable Row Level Security (RLS) and allow public read/write access
 ALTER TABLE registrations ENABLE ROW LEVEL SECURITY;
