@@ -152,6 +152,7 @@ export default function AdminPage({ onBackToHome = () => {} }) {
     'Basketball',
     'Weightlifting',
     'Tug of War',
+    'Push-Ups',
   ];
 
   const categories = ['ALL', 'Boys', 'Girls', 'Faculty'];
@@ -482,7 +483,10 @@ export default function AdminPage({ onBackToHome = () => {} }) {
 
       const matchesSport =
         selectedSport === 'ALL' ||
-        (reg.sportTitle && reg.sportTitle.toLowerCase() === selectedSport.toLowerCase());
+        (reg.sportTitle &&
+          (reg.sportTitle.toLowerCase() === selectedSport.toLowerCase() ||
+           reg.sportTitle.toLowerCase().includes(selectedSport.toLowerCase()) ||
+           selectedSport.toLowerCase().includes(reg.sportTitle.toLowerCase())));
 
       const matchesCategory =
         selectedCategory === 'ALL' ||
@@ -2406,7 +2410,7 @@ export default function AdminPage({ onBackToHome = () => {} }) {
                                 {Boolean(reg.selectedSubEvents && reg.selectedSubEvents.length > 0) && (
                                   <div className="flex flex-wrap items-center gap-1 pt-0.5">
                                     <span className="text-[10px] font-space font-bold uppercase text-amber-400/80">
-                                      {reg.sportTitle?.toLowerCase().includes('weight') ? 'Weight:' : 'Sub:'}
+                                      {reg.sportTitle?.toLowerCase().includes('weight') || reg.sportTitle?.toLowerCase().includes('push') ? 'Weight:' : 'Sub:'}
                                     </span>
                                     <span className="text-amber-200 text-[11px] font-space font-semibold">
                                       {reg.selectedSubEvents.join(', ')}
@@ -3087,8 +3091,8 @@ export default function AdminPage({ onBackToHome = () => {} }) {
                   <div className="flex items-center gap-2">
                     <Trophy className="w-4 h-4 text-amber-400" />
                     <span className="text-amber-300 text-xs font-space font-bold uppercase tracking-wider">
-                      {selectedReg.sportTitle?.toLowerCase().includes('weight')
-                        ? 'Registered Weightlifting Category'
+                      {selectedReg.sportTitle?.toLowerCase().includes('weight') || selectedReg.sportTitle?.toLowerCase().includes('push')
+                        ? 'Registered Weight Category'
                         : 'Registered Sub Events / Disciplines'}
                     </span>
                   </div>
